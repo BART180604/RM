@@ -1,0 +1,184 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  WAITER
+  COOK
+  DELIVERY
+  CASHIER
+}
+
+enum OrderStatus {
+  NEW
+  IN_KITCHEN
+  READY
+  SERVED
+  PAID
+}
+
+enum OrderType {
+  DINE_IN
+  DELIVERY
+}
+
+enum TableStatus {
+  FREE
+  OCCUPIED
+  RESERVED
+}
+
+enum ReservationSatatus {
+  CONFIRMED
+  CANCELLED
+  NO_SHOW
+}
+
+enum DeliveryStatus {
+  ASSIGNED
+  ON_THE_WAY
+  DELIVERED
+  ISSUE
+}
+
+model User {
+  id         String   @id @default(uuid())
+  name       String
+  email      String   @unique
+  phone      String?
+  password   String
+  role       Role
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  orders     Order[]
+  deliveries Delivery[]
+  messages   Message[]  @relation("SentMessages")
+}
+
+model Table {
+  id       String      @id @default(uuid())
+  number   Int         @unique
+  capacity Int
+  zone     String?
+  status   TableStatus @default(FREE)
+
+  order        Order[]
+  reservations Reservation[]
+}
+
+model Category {
+  id    String @id @default(uuid())
+  name  String @unique
+  meals Meal[]
+}
+
+model Meal {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  photoUrl    String?
+  price       Float
+  prepTime    Int
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category   Category @relation(fields: [categoryId], references: [id])
+  categoryId String
+
+  orderLines OrderLine[]
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  status    OrderStatus @default(NEW)
+  type      OrderType   @default(DINE_IN)
+  total     Float       @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  table   Table?  @relation(fields: [tableId], references: [id])
+  tableId String?
+
+  waiter   User   @relation(fields: [waiterId], references: [id])
+  waiterId String
+
+  lines    OrderLine[]
+  delivery Delivery?
+  payment  Payment?
+}
+
+model OrderLine {
+  id          String  @id @default(uuid())
+  quantity    Int
+  unitPrice   Float
+  instruction String?
+
+  order   Order  @relation(fields: [orderId], references: [id])
+  orderId String
+  meal    Meal   @relation(fields: [mealId], references: [id])
+  mealId  String
+}
+
+model Reservation {
+  id         String             @id @default(uuid())
+  clientName String
+  phone      String
+  date       DateTime
+  covers     Int
+  status     ReservationSatatus @default(CONFIRMED)
+  note       String?
+  createdAt  DateTime           @default(now())
+
+  table   Table?  @relation(fields: [tableId], references: [id])
+  tableId String?
+}
+
+model Delivery {
+  id        String         @id @default(uuid())
+  address   String
+  status    DeliveryStatus @default(ASSIGNED)
+  gpsLat    Float?
+  gpsLng    Float?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  orderId String  @unique
+  user    User?   @relation(fields: [userId], references: [id])
+  userId  String?
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  amount    Float
+  method    String
+  ref       String?
+  createdAt DateTime @default(now())
+
+  order   Order  @relation(fields: [orderId], references: [id])
+  orderId String @unique
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  content   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  sender   User   @relation("SentMessages", fields: [senderId], references: [id])
+  senderId String
+}
