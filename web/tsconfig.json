@@ -19,8 +19,11 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
-    }
+     "@/*": ["./*"],
+     "@features/*": ["./features/*"],
+     "@shared/*": ["./shared/*"],
+     "@stores/*": ["./stores/*"]
+   }
   },
   "include": [
     "next-env.d.ts",

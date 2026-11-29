@@ -1,26 +1,103 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f7f3ea;
+  --surface: #fffdf8;
+  --surface-muted: #efe9dc;
+  --ink: #17332b;
+  --ink-soft: #4a6157;
+  --forest: #174c3a;
+  --forest-strong: #0f3a2b;
+  --sage: #7c9a83;
+  --sage-pale: #e3ece1;
+  --terracotta: #a94f31;
+  --terracotta-strong: #8b3d26;
+  --lavender: #b8a6d9;
+  --lavender-pale: #eee8f7;
+  --border: #d9d2c5;
+  --success: #2f6b4f;
+  --warning: #a46a16;
+  --danger: #b33a32;
+  --focus: #a94f31;
+  --radius-card-size: 1.25rem;
+  --radius-pill-size: 999px;
+  --shadow-card-token: 0 12px 32px -24px rgba(23, 76, 58, 0.45);
+  --shadow-float-token: 0 20px 45px -28px rgba(23, 51, 43, 0.55);
+  --display-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-forest: var(--forest);
+  --color-forest-strong: var(--forest-strong);
+  --color-sage: var(--sage);
+  --color-sage-pale: var(--sage-pale);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-strong: var(--terracotta-strong);
+  --color-lavender: var(--lavender);
+  --color-lavender-pale: var(--lavender-pale);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--display-family);
+  --radius-card: var(--radius-card-size);
+  --radius-pill: var(--radius-pill-size);
+  --shadow-card: var(--shadow-card-token);
+  --shadow-float: var(--shadow-float-token);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+    background-color: var(--canvas);
+  }
+
+  body {
+    min-height: 100%;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--sage-pale);
+    color: var(--forest-strong);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

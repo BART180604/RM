@@ -1,5 +1,22 @@
+# Dépendances et artefacts générés
 node_modules/
-.env
-.env.local
 dist/
+build/
+out/
 .next/
+generated/
+coverage/
+*.tsbuildinfo
+
+# Environnements : seuls les exemples sans secret sont versionnés
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Documentation de travail : jamais poussée
+docs/
+
+# Journaux et fichiers système
+*.log
+.DS_Store
