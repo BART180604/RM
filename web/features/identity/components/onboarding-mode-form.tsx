@@ -38,7 +38,7 @@ export function OnboardingModeForm() {
           {options.map(({ value, title, description, Icon }) => (
             <label
               key={value}
-              className={`flex cursor-pointer items-start gap-3 rounded-card border p-4 transition-colors duration-150 focus-within:outline focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus ${
+              className={`flex cursor-pointer items-start gap-3 rounded-card border p-4 transition-colors duration-quick focus-within:outline focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus ${
                 mode === value
                   ? "border-forest bg-sage-pale"
                   : "border-border bg-surface hover:bg-surface-muted"

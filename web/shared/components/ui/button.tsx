@@ -10,7 +10,7 @@ const variants = {
   primary: "bg-forest text-white shadow-sm hover:bg-forest-strong",
   secondary: "border border-border bg-surface text-ink hover:bg-surface-muted",
   ghost: "text-forest hover:bg-sage-pale",
-  terracotta: "bg-terracotta text-white shadow-sm hover:bg-terracotta-strong",
+  terracotta: "bg-brand text-white shadow-sm hover:bg-brand-strong",
 };
 
 const sizes = {
@@ -30,7 +30,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-pill font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${sizes[size]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-pill font-semibold transition-[transform,background-color,box-shadow] duration-ui ease-editorial active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${sizes[size]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     />
   );

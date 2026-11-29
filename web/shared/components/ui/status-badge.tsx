@@ -5,10 +5,10 @@ type StatusTone = "neutral" | "success" | "warning" | "danger" | "sage" | "laven
 const tones: Record<StatusTone, string> = {
   neutral: "bg-surface-muted text-ink",
   success: "bg-sage-pale text-forest-strong",
-  warning: "bg-[#f6ead1] text-[#6f470d]",
-  danger: "bg-[#f7dedb] text-[#82251f]",
+  warning: "bg-warning-surface text-warning-ink",
+  danger: "bg-danger-surface text-danger-ink",
   sage: "bg-sage-pale text-forest",
-  lavender: "bg-lavender-pale text-[#4b3c6b]",
+  lavender: "bg-lavender-pale text-lavender-ink",
 };
 
 export function StatusBadge({

@@ -31,7 +31,7 @@ export function TextField({
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={`min-h-12 w-full rounded-2xl border bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 transition-colors duration-150 focus:border-forest focus:outline-none ${
+          className={`min-h-12 w-full rounded-2xl border bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-soft transition-colors duration-quick focus:border-brand ${
             trailing ? "pr-12" : ""
           } ${error ? "border-danger" : "border-border"} ${className}`}
           {...props}

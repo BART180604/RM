@@ -3,11 +3,14 @@ import type { ReactNode } from "react";
 type CardProps = {
   children: ReactNode;
   className?: string;
+  variant?: "default" | "editorial";
 };
 
-export function Card({ children, className = "" }: CardProps) {
+export function Card({ children, className = "", variant = "default" }: CardProps) {
   return (
-    <section className={`rounded-card border border-border bg-surface shadow-card ${className}`}>
+    <section
+      className={`${variant === "editorial" ? "rounded-none border-0 bg-transparent shadow-none" : "rounded-card border border-border bg-surface shadow-card"} ${className}`}
+    >
       {children}
     </section>
   );

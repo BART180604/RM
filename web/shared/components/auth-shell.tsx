@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { DemoNote } from "./ui/demo-note";
-import { FoodIllustration } from "./food-illustration";
+import { FoodFrame } from "./ui/food-frame";
 
 export function AuthShell({
   eyebrow,
@@ -24,9 +24,7 @@ export function AuthShell({
             <span className="font-display text-xl text-ink">RestauManager</span>
           </div>
           <div className="mx-auto w-full max-w-md rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-terracotta">
-              {eyebrow}
-            </p>
+            <p className="eyebrow mb-2 text-brand">{eyebrow}</p>
             <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">{title}</h1>
             <p className="mt-3 text-sm text-ink-soft">{description}</p>
             <div className="mt-7">{children}</div>
@@ -40,17 +38,21 @@ export function AuthShell({
             <div className="absolute -right-24 bottom-8 h-96 w-96 rounded-full bg-terracotta blur-3xl" />
           </div>
           <div className="relative">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-lavender">
-              Pensé pour le service réel
-            </p>
-            <h2 className="mt-3 max-w-md font-display text-4xl leading-tight text-white">
+            <p className="eyebrow text-lavender">Pensé pour le service réel</p>
+            <h2 className="mt-3 max-w-md font-display text-3xl leading-tight text-white">
               Une cuisine plus claire, un service plus serein.
             </h2>
             <p className="mt-4 max-w-md text-sm leading-6 text-white/80">
               Commandes, production, livraisons et caisse restent lisibles sur le téléphone, même en pleine lumière.
             </p>
           </div>
-          <FoodIllustration />
+          <FoodFrame
+            src="/images/auth-hero.webp"
+            sizes="(max-width: 1024px) 0px, 42vw"
+            shape="portrait"
+            onDark
+            className="h-64 shrink-0 lg:h-[22rem]"
+          />
           <div className="relative flex flex-wrap gap-2">
             <span className="rounded-pill border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
               Mobile d’abord

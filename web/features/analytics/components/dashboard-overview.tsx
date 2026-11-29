@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
-import { Button, Card, CardContent, CardHeader, DemoNote, PageHeader, StatusBadge } from "@/shared/components/ui";
+import { Card, CardContent, CardHeader, DemoNote, FoodFrame, PageHeader, StatusBadge } from "@/shared/components/ui";
 import {
   AlertIcon,
   CheckIcon,
@@ -21,6 +22,7 @@ function KpiCard({
   badge,
   tone,
   Icon,
+  className,
 }: {
   label: string;
   value: string;
@@ -28,23 +30,65 @@ function KpiCard({
   badge: string;
   tone: Tone;
   Icon: ComponentType<{ className?: string }>;
+  className?: string;
 }) {
   return (
-    <Card className="p-5">
+    <div className={`min-w-0 px-3 py-4 sm:px-4 ${className ?? ""}`}>
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-soft">{label}</p>
-          <p className="mt-2 font-display text-3xl text-ink tabular-nums">{value}</p>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-micro text-ink-soft">{label}</p>
+          <p className="mt-2 font-display text-2xl text-ink tabular-nums sm:text-3xl">{value}</p>
         </div>
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage-pale text-forest">
-          <Icon className="h-5 w-5" />
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-inset text-forest sm:h-10 sm:w-10">
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
       </div>
-      <p className="mt-3 text-sm text-ink-soft">{detail}</p>
-      <div className="mt-4">
+      <p className="mt-2 text-xs leading-5 text-ink-soft sm:mt-3 sm:text-sm">{detail}</p>
+      <div className="mt-3">
         <StatusBadge tone={tone}>{badge}</StatusBadge>
       </div>
-    </Card>
+    </div>
+  );
+}
+
+function FeaturedDish() {
+  return (
+    <section
+      aria-labelledby="featured-dish-title"
+      className="full-bleed relative overflow-hidden"
+    >
+      <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[0.95fr_1.05fr] lg:px-8 lg:py-6">
+        <div className="relative z-10 py-2 lg:py-7">
+          <p className="eyebrow text-brand">À la une · notre cuisine</p>
+          <h2
+            id="featured-dish-title"
+            className="mt-3 max-w-lg font-display text-3xl leading-tight text-ink sm:text-4xl"
+          >
+            Le goût du jour,
+            <br />
+            <span className="italic text-brand">au cœur de la maison.</span>
+          </h2>
+          <p className="mt-4 max-w-md text-sm leading-6 text-ink-soft">
+            Le plat signature et son visuel pourront être choisis par votre établissement.
+          </p>
+          <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-ink-soft">
+            <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
+            Visuel culinaire de démonstration
+          </span>
+        </div>
+
+        <div className="relative -my-3 flex min-h-64 items-center justify-center sm:min-h-80 lg:-my-6 lg:min-h-[25rem]">
+          <FoodFrame
+            src="/images/production-hero.webp"
+            sizes="(max-width: 1023px) 92vw, 42vw"
+            shape="blend"
+            preload
+            quality={90}
+            className="relative h-64 min-w-0 w-full flex-1 sm:h-80 lg:h-[25rem]"
+          />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -63,7 +107,7 @@ function ActionRow({
 }) {
   return (
     <li className="flex items-start gap-3 border-b border-border py-3 last:border-0 last:pb-0">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-surface-muted text-forest">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-inset text-forest">
         {icon}
       </span>
       <div className="min-w-0 flex-1">
@@ -77,8 +121,8 @@ function ActionRow({
 
 function ProductionValue({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-canvas px-4 py-3">
-      <p className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-soft">{label}</p>
+    <div className="px-3 py-3 first:pl-0">
+      <p className="text-xs font-semibold uppercase tracking-micro text-ink-soft">{label}</p>
       <p className="mt-1 font-display text-2xl text-ink tabular-nums">{value}</p>
       {note ? <p className="mt-1 text-xs text-ink-soft">{note}</p> : null}
     </div>
@@ -107,24 +151,21 @@ export function DashboardOverview() {
   }).format(new Date());
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <PageHeader
           eyebrow="Vue d'ensemble"
           title="Bonjour, l'essentiel est là."
           description={today}
         />
-        <div className="hidden lg:block">
-          <Button
-            variant="terracotta"
-            size="lg"
-            disabled
-            title="Disponible au lot commandes"
-            className="shadow-float"
+        <div>
+          <Link
+            href="/commandes/nouvelle"
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-float transition-colors duration-ui hover:bg-brand-strong sm:min-h-12 sm:px-6 sm:py-3 sm:text-base"
           >
             <PlusIcon className="h-5 w-5" />
             Nouvelle commande
-          </Button>
+          </Link>
         </div>
       </div>
 
@@ -133,11 +174,13 @@ export function DashboardOverview() {
         <span className="text-xs text-ink-soft">Aperçu local : aucune opération n’est confirmée ici.</span>
       </div>
 
+      <FeaturedDish />
+
       <section aria-labelledby="kpi-title">
-        <h2 id="kpi-title" className="sr-only">
-          Indicateurs du jour
+        <h2 id="kpi-title" className="mb-3 font-display text-xl text-ink">
+          Repères du jour
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 border-y border-border/70 xl:grid-cols-4">
           <KpiCard
             label="Commandes à traiter"
             value="4"
@@ -145,6 +188,7 @@ export function DashboardOverview() {
             badge="À traiter"
             tone="warning"
             Icon={OrdersIcon}
+            className="border-b border-r border-border/70 pl-0 xl:border-b-0"
           />
           <KpiCard
             label="En préparation"
@@ -153,6 +197,7 @@ export function DashboardOverview() {
             badge="En cours"
             tone="sage"
             Icon={ProductionIcon}
+            className="border-b border-border/70 xl:border-b-0 xl:border-r"
           />
           <KpiCard
             label="Encaissements confirmés"
@@ -161,6 +206,7 @@ export function DashboardOverview() {
             badge="Confirmé"
             tone="success"
             Icon={FinanceIcon}
+            className="border-r border-border/70 pl-0"
           />
           <KpiCard
             label="Alertes"
@@ -174,7 +220,7 @@ export function DashboardOverview() {
       </section>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-        <Card>
+        <Card variant="editorial">
           <CardHeader
             title="À faire maintenant"
             description="Les actions les plus utiles pour éviter une attente en cuisine ou en livraison."
@@ -207,19 +253,19 @@ export function DashboardOverview() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="editorial">
           <CardHeader
             title="Résumé production"
             description="Saisies indicatives du jour, distinctes des ventes."
           />
           <CardContent className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 divide-x divide-y divide-border/70 border-y border-border/70">
               <ProductionValue label="Prévu" value="24" />
               <ProductionValue label="Préparé" value="22" />
               <ProductionValue label="Vendu" value="18" />
               <ProductionValue label="Restant" value="4" note="Décision à prendre" />
             </div>
-            <p className="rounded-2xl bg-surface-muted px-4 py-3 text-xs leading-5 text-ink-soft">
+            <p className="rounded-2xl bg-inset px-4 py-3 text-xs leading-5 text-ink-soft">
               Aucune revente automatique n’est proposée : l’invendu reste sous votre responsabilité.
             </p>
           </CardContent>
@@ -227,7 +273,7 @@ export function DashboardOverview() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <Card>
+        <Card variant="editorial">
           <CardHeader
             title="Livraisons du jour"
             description="Destinations professionnelles et créneaux à confirmer."
@@ -253,7 +299,7 @@ export function DashboardOverview() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="editorial">
           <CardHeader
             title="Résumé financier simple"
             description="Ventes, encaissements et attente sont affichés séparément."

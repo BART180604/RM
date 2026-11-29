@@ -6,7 +6,7 @@ import { TextField } from "../../../shared/components/ui";
 import { Button } from "../../../shared/components/ui";
 
 const fieldClass =
-  "min-h-12 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink transition-colors duration-150 focus:border-forest focus:outline-none";
+  "min-h-12 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink transition-colors duration-quick focus:border-brand";
 
 export function OnboardingEstablishmentForm() {
   const router = useRouter();

@@ -75,12 +75,12 @@ export function LoginForm() {
           role="alert"
           tabIndex={-1}
           aria-labelledby="login-error-title"
-          className="rounded-2xl border border-danger bg-[#f7dedb] px-4 py-3"
+          className="rounded-2xl border border-danger bg-danger-surface px-4 py-3"
         >
-          <h2 id="login-error-title" className="text-sm font-bold text-[#82251f]">
+          <h2 id="login-error-title" className="text-sm font-bold text-danger-ink">
             Corrigez les champs ci-dessous
           </h2>
-          <ul className="mt-2 space-y-1 text-sm text-[#82251f]">
+          <ul className="mt-2 space-y-1 text-sm text-danger-ink">
             {errors.email ? <li><a href="#login-email">{errors.email}</a></li> : null}
             {errors.password ? <li><a href="#login-password">{errors.password}</a></li> : null}
           </ul>
@@ -113,7 +113,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-surface-muted hover:text-forest"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-surface-muted hover:text-forest"
             aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           >
             {showPassword ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
