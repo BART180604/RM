@@ -20,6 +20,7 @@ import {
   SearchIcon,
   StockIcon,
   SyncIcon,
+  TeamIcon,
   UserIcon,
   XIcon,
 } from "./icons";
@@ -36,6 +37,7 @@ const navItems: NavItem[] = [
   { label: "Commandes", href: "/commandes", icon: OrdersIcon, available: true },
   { label: "Production", href: "/production", icon: ProductionIcon, available: true },
   { label: "Stocks", href: "/stocks", icon: StockIcon, available: true },
+  { label: "Équipe", href: "/equipe", icon: TeamIcon, available: true },
   { label: "Menu", href: "/menu", icon: MenuIcon },
   { label: "Livraisons", href: "/livraisons", icon: DeliveryIcon, available: true },
   { label: "Finances", href: "/finances", icon: FinanceIcon, available: true },
@@ -47,7 +49,7 @@ const mobileItems = navItems.filter((item) =>
 );
 
 const moreItems = navItems.filter((item) =>
-  ["Menu", "Stocks", "Finances", "Clients"].includes(item.label),
+  ["Menu", "Stocks", "Équipe", "Finances", "Clients"].includes(item.label),
 );
 
 function ConnectionStatus() {

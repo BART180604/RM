@@ -73,6 +73,16 @@ export function CustomersIcon({ className }: IconProps) {
   );
 }
 
+export function TeamIcon({ className }: IconProps) {
+  return (
+    <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3A4.5 4.5 0 0 1 15 18.5V20" />
+      <path d="M16 5.5a3 3 0 0 1 0 5.5M17.5 14a4.5 4.5 0 0 1 3.5 4.4V20" />
+    </svg>
+  );
+}
+
 export function MoreIcon({ className }: IconProps) {
   return (
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -249,6 +259,16 @@ export function PinIcon({ className }: IconProps) {
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" />
       <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+
+export function KeyIcon({ className }: IconProps) {
+  return (
+    <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="4" />
+      <path d="m11 11 9 9" />
+      <path d="m17 17 2-2M14.5 14.5l2-2" />
     </svg>
   );
 }
