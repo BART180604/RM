@@ -1,0 +1,308 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { useLocalPayments } from "@/features/payments/hooks/use-local-payments";
+import { demoPayments } from "@/features/payments/services/demo-payments";
+import { saveCorrection } from "@/features/payments/services/local-payments";
+import { paymentStatusLabel, paymentStatusTone } from "@/features/payments/services/payment-labels";
+import {
+  calculateCorrectedCents,
+  createPaymentCorrection,
+  formatPaymentAmount,
+  paymentMethodLabel,
+} from "@/features/payments/services/payment-rules";
+import type { CorrectionKind } from "@/features/payments/types/payments.types";
+import { AlertIcon, ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  DemoNote,
+  EmptyState,
+  PageHeader,
+  SelectField,
+  StatusBadge,
+  TextAreaField,
+  TextField,
+} from "@/shared/components/ui";
+
+const correctionOptions: { value: CorrectionKind; label: string }[] = [
+  { value: "ANNULATION", label: "Annulation" },
+  { value: "REMBOURSEMENT", label: "Remboursement" },
+];
+
+let fallbackCounter = 0;
+
+function localId(prefix: string): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  fallbackCounter += 1;
+  return `${prefix}-${Date.now()}-${fallbackCounter}`;
+}
+
+function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Africa/Porto-Novo",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+function correctionLabel(kind: CorrectionKind): string {
+  return correctionOptions.find((option) => option.value === kind)?.label ?? kind;
+}
+
+export function PaymentDetail({ paymentId }: { paymentId: string }) {
+  const { payments, corrections } = useLocalPayments();
+  const [kind, setKind] = useState<CorrectionKind>("ANNULATION");
+  const [amountCents, setAmountCents] = useState("");
+  const [reason, setReason] = useState("");
+  const [author, setAuthor] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const payment = [...payments, ...demoPayments].find((item) => item.id === paymentId) ?? null;
+
+  if (!payment) {
+    return (
+      <EmptyState
+        icon={<AlertIcon className="h-8 w-8" />}
+        title="Paiement introuvable"
+        description="Sélectionnez un paiement depuis la caisse ou l’encaissement de la commande."
+        action={
+          <Link
+            href="/finances"
+            className="inline-flex min-h-11 items-center rounded-pill bg-forest px-5 text-sm font-semibold text-white"
+          >
+            Retour à la caisse
+          </Link>
+        }
+      />
+    );
+  }
+
+  const paymentCorrections = corrections.filter((correction) => correction.paymentId === payment.id);
+  const correctedCents = calculateCorrectedCents(payment, paymentCorrections);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!payment) {
+      return;
+    }
+    setError("");
+    setSuccess("");
+    try {
+      const correction = createPaymentCorrection({
+        id: localId("CORR-LOCAL"),
+        payment,
+        kind,
+        amountCents: Number(amountCents),
+        reason,
+        author,
+        createdAt: new Date().toISOString(),
+      });
+      saveCorrection(correction);
+      setAmountCents("");
+      setReason("");
+      setSuccess("Correction enregistrée dans l’historique.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "La correction n’a pas pu être enregistrée.");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Caisse · FIN-03"
+        title={`Paiement ${payment.id}`}
+        description="Détail du paiement et corrections tracées, sans suppression de la transaction d’origine."
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <DemoNote />
+        <StatusBadge tone={paymentStatusTone(payment.status)}>{paymentStatusLabel(payment.status)}</StatusBadge>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
+        <div className="space-y-5">
+          <Card>
+            <CardHeader
+              title="Transaction"
+              description="Le montant est enregistré en unités entières."
+              action={
+                <StatusBadge tone={paymentStatusTone(payment.status)}>
+                  {paymentStatusLabel(payment.status)}
+                </StatusBadge>
+              }
+            />
+            <CardContent>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-inset px-3 py-3">
+                  <dt className="eyebrow text-ink-soft">Moyen</dt>
+                  <dd className="mt-2 text-sm font-semibold text-ink">{paymentMethodLabel(payment.method)}</dd>
+                </div>
+                <div className="rounded-2xl bg-inset px-3 py-3">
+                  <dt className="eyebrow text-ink-soft">Montant</dt>
+                  <dd className="mt-2 font-display text-xl text-forest tabular-nums">
+                    {formatPaymentAmount(payment.amountCents, payment.currency)}
+                  </dd>
+                </div>
+                <div className="rounded-2xl bg-inset px-3 py-3">
+                  <dt className="eyebrow text-ink-soft">Référence</dt>
+                  <dd className="mt-2 break-all text-sm font-semibold text-ink">{payment.reference || "—"}</dd>
+                </div>
+                <div className="rounded-2xl bg-inset px-3 py-3">
+                  <dt className="eyebrow text-ink-soft">Commande</dt>
+                  <dd className="mt-2 text-sm font-semibold text-ink">{payment.orderLabel}</dd>
+                </div>
+                <div className="rounded-2xl bg-inset px-3 py-3 sm:col-span-2">
+                  <dt className="eyebrow text-ink-soft">Clé d’idempotence</dt>
+                  <dd className="mt-2 break-all text-sm font-semibold text-ink">{payment.idempotencyKey}</dd>
+                </div>
+              </dl>
+              <p className="mt-4 text-xs leading-5 text-ink-soft">
+                Le paiement d’origine est conservé. Aucun bouton ne confirme un paiement électronique non vérifié.
+              </p>
+              <div className="mt-3">
+                <Link
+                  href={`/finances/encaissement/${payment.orderId}`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-sm font-semibold text-brand hover:bg-brand-tint"
+                >
+                  Voir l’encaissement
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Historique du paiement"
+              description="Événements conservés dans l’ordre d’enregistrement."
+            />
+            <CardContent>
+              <ol className="space-y-3">
+                {payment.history.map((event) => (
+                  <li key={event.id} className="border-l-2 border-border pl-4">
+                    <p className="text-sm font-semibold text-ink">{event.label}</p>
+                    <p className="mt-1 text-xs leading-5 text-ink-soft">{event.detail}</p>
+                    <p className="mt-1 text-xs text-ink-soft">{formatDate(event.createdAt)}</p>
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Corrections"
+              description="Annulations et remboursements tracés avec auteur et motif."
+              action={<StatusBadge tone="sage">{paymentCorrections.length} correction{paymentCorrections.length > 1 ? "s" : ""}</StatusBadge>}
+            />
+            <CardContent className="space-y-3">
+              <p className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+                Paiement d’origine conservé · cumul corrigé : {formatPaymentAmount(correctedCents, payment.currency)}
+              </p>
+              {paymentCorrections.length === 0 ? (
+                <p className="text-sm text-ink-soft">Aucune correction enregistrée pour ce paiement.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {paymentCorrections.map((correction) => (
+                    <li key={correction.id} className="rounded-2xl border border-border px-4 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-bold text-ink">{correctionLabel(correction.kind)}</p>
+                        <p className="font-display text-lg text-forest tabular-nums">
+                          {formatPaymentAmount(correction.amountCents, correction.currency)}
+                        </p>
+                      </div>
+                      <p className="mt-2 text-sm text-ink">{correction.reason}</p>
+                      <p className="mt-1 text-xs text-ink-soft">
+                        {correction.author} · {formatDate(correction.createdAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <aside className="space-y-5 xl:sticky xl:top-24 xl:self-start">
+          <Card>
+            <CardHeader
+              title="Nouvelle correction"
+              description="Saisissez un montant entier inférieur ou égal au paiement d’origine."
+            />
+            <CardContent>
+              <form onSubmit={submit} className="space-y-4" noValidate>
+                <SelectField
+                  id="correction-kind"
+                  label="Type de correction"
+                  value={kind}
+                  onChange={(event) => setKind(event.target.value as CorrectionKind)}
+                  options={correctionOptions}
+                />
+                <TextField
+                  id="correction-amount"
+                  label="Montant corrigé (F)"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={1}
+                  value={amountCents}
+                  onChange={(event) => setAmountCents(event.target.value)}
+                  placeholder="0"
+                />
+                <TextAreaField
+                  id="correction-reason"
+                  label="Motif"
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                  placeholder="Ex. : erreur de saisie validée par le responsable"
+                  required
+                />
+                <TextField
+                  id="correction-author"
+                  label="Auteur"
+                  value={author}
+                  onChange={(event) => setAuthor(event.target.value)}
+                  placeholder="Nom de la personne"
+                  required
+                />
+
+                {error ? (
+                  <p className="rounded-2xl bg-danger-surface px-4 py-3 text-sm font-medium text-danger-ink" role="alert">
+                    {error}
+                  </p>
+                ) : null}
+                {success ? (
+                  <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong" role="status">
+                    <CheckIcon className="h-5 w-5" />
+                    {success}
+                  </p>
+                ) : null}
+
+                <Button type="submit" variant="terracotta" size="lg" fullWidth>
+                  Enregistrer la correction
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Link
+            href="/finances"
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+          >
+            <FinanceIcon className="h-4 w-4" />
+            Retour à la caisse
+          </Link>
+        </aside>
+      </div>
+    </div>
+  );
+}

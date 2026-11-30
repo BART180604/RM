@@ -35,8 +35,8 @@ const navItems: NavItem[] = [
   { label: "Commandes", href: "/commandes", icon: OrdersIcon, available: true },
   { label: "Production", href: "/production", icon: ProductionIcon, available: true },
   { label: "Menu", href: "/menu", icon: MenuIcon },
-  { label: "Livraisons", href: "/livraisons", icon: DeliveryIcon },
-  { label: "Finances", href: "/finances", icon: FinanceIcon },
+  { label: "Livraisons", href: "/livraisons", icon: DeliveryIcon, available: true },
+  { label: "Finances", href: "/finances", icon: FinanceIcon, available: true },
   { label: "Clients", href: "/clients", icon: CustomersIcon },
 ];
 
@@ -310,16 +310,39 @@ export function AppShell({
             <div className="grid grid-cols-3 gap-2">
               {moreItems.map((item) => {
                 const Icon = item.icon;
-                return (
-                  <span
-                    key={item.label}
-                    className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-surface px-1 text-xs font-semibold text-ink-soft opacity-60"
-                    aria-disabled="true"
-                    title="Disponible dans un prochain lot"
-                  >
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const content = (
+                  <>
                     <Icon className="h-5 w-5" />
                     <span>{item.label}</span>
-                  </span>
+                  </>
+                );
+
+                if (!item.available) {
+                  return (
+                    <span
+                      key={item.label}
+                      className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-surface px-1 text-xs font-semibold text-ink-soft opacity-60"
+                      aria-disabled="true"
+                      title="Disponible dans un prochain lot"
+                    >
+                      {content}
+                    </span>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMoreOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border px-1 text-xs font-semibold transition-colors ${
+                      active ? "border-brand bg-brand-tint text-brand" : "bg-surface text-ink-soft hover:bg-sage-pale"
+                    }`}
+                  >
+                    {content}
+                  </Link>
                 );
               })}
             </div>
