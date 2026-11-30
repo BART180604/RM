@@ -1,0 +1,75 @@
+import type { Customer, CustomerDraftInput } from "../types/customers.types";
+
+export const demoCustomers: Customer[] = [
+  {
+    id: "CLI-DEMO-01",
+    name: "Awa S. — exemple",
+    phone: "+229 01 23 45 67 89",
+    email: "",
+    city: "Cotonou",
+    addresses: [
+      {
+        label: "Lieu de travail",
+        line: "Port de Cotonou, bâtiment des douanes",
+        landmark: "À côté du guichet B",
+      },
+    ],
+    notes: "Préfère que la livraison soit signalée par appel à l'arrivée.",
+    preferences: ["Port de Cotonou", "appel à l'arrivée"],
+    orderCount: 12,
+    lastOrderAt: "2026-11-28T12:40:00Z",
+    totalSpentCents: 48500,
+    currency: "XOF",
+    createdAt: "2026-10-14T08:00:00Z",
+    origin: "demo",
+  },
+  {
+    id: "CLI-DEMO-02",
+    name: "Kossi A. — exemple",
+    phone: "+229 96 12 34 56",
+    email: "",
+    city: "Cotonou",
+    addresses: [
+      {
+        label: "Bureau",
+        line: "CNSS Cotonou, accueil",
+        landmark: "Demander à la réception",
+      },
+    ],
+    notes: "Commande souvent pour le service de midi.",
+    preferences: ["CNSS", "midi"],
+    orderCount: 8,
+    lastOrderAt: "2026-11-26T10:15:00Z",
+    totalSpentCents: 31200,
+    currency: "XOF",
+    createdAt: "2026-10-20T08:00:00Z",
+    origin: "demo",
+  },
+  {
+    id: "CLI-DEMO-03",
+    name: "Marie D. — exemple",
+    phone: "+229 01 98 76 54 32",
+    email: "",
+    city: " Porto-Novo",
+    addresses: [],
+    notes: "Commande à emporter, sans sauce piquante.",
+    preferences: ["à emporter", "sans piquant"],
+    orderCount: 3,
+    lastOrderAt: "2026-11-22T19:05:00Z",
+    totalSpentCents: 11700,
+    currency: "XOF",
+    createdAt: "2026-11-02T08:00:00Z",
+    origin: "demo",
+  },
+];
+
+export const demoCustomerDrafts: CustomerDraftInput[] = demoCustomers.map((customer) => ({
+  name: customer.name,
+  phone: customer.phone,
+  email: customer.email,
+  city: customer.city,
+  addressLine: customer.addresses[0]?.line ?? "",
+  landmark: customer.addresses[0]?.landmark ?? "",
+  notes: customer.notes,
+  preferences: customer.preferences.join(", "),
+}));
