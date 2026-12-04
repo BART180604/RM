@@ -8,6 +8,7 @@ import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import {
   ArrowRightIcon,
   BellIcon,
+  CalendarIcon,
   ChevronLeftIcon,
   CustomersIcon,
   DeliveryIcon,
@@ -19,6 +20,7 @@ import {
   ProductionIcon,
   ReportIcon,
   SearchIcon,
+  SettingsIcon,
   StockIcon,
   SyncIcon,
   TeamIcon,
@@ -44,6 +46,8 @@ const navItems: NavItem[] = [
   { label: "Finances", href: "/finances", icon: FinanceIcon, available: true },
   { label: "Rapports", href: "/rapports", icon: ReportIcon, available: true },
   { label: "Clients", href: "/clients", icon: CustomersIcon, available: true },
+  { label: "Réservations", href: "/reservations", icon: CalendarIcon, available: true },
+  { label: "Paramètres", href: "/parametres", icon: SettingsIcon, available: true },
 ];
 
 const mobileItems = navItems.filter((item) =>
@@ -51,7 +55,16 @@ const mobileItems = navItems.filter((item) =>
 );
 
 const moreItems = navItems.filter((item) =>
-  ["Menu", "Stocks", "Équipe", "Finances", "Rapports", "Clients"].includes(item.label),
+  [
+    "Menu",
+    "Stocks",
+    "Équipe",
+    "Finances",
+    "Rapports",
+    "Clients",
+    "Réservations",
+    "Paramètres",
+  ].includes(item.label),
 );
 
 function ConnectionStatus() {

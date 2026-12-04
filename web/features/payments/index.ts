@@ -1,6 +1,7 @@
 export { CashRegisterOverview } from "./components/cash-register-overview";
 export { PaymentDetail } from "./components/payment-detail";
 export { PaymentForm } from "./components/payment-form";
+export { PaymentReceipt, paymentReceiptHref } from "./components/payment-receipt";
 export { useLocalPayments } from "./hooks/use-local-payments";
 export { findDemoPayment, demoPayments } from "./services/demo-payments";
 export { findPayment, saveCorrection, savePayment } from "./services/local-payments";

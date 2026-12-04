@@ -69,6 +69,22 @@ export function CashRegisterOverview() {
         eyebrow="Caisse · FIN-01"
         title="Encaissement"
         description="Répartition des paiements par commande, avec solde et résultat visibles selon les confirmations reçues."
+        actions={
+          <>
+            <Link
+              href="/finances/historique"
+              className="inline-flex min-h-11 items-center rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-ink hover:bg-inset"
+            >
+              Historique financier
+            </Link>
+            <Link
+              href="/finances/depenses"
+              className="inline-flex min-h-11 items-center rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-ink hover:bg-inset"
+            >
+              Dépenses
+            </Link>
+          </>
+        }
       />
 
       <div className="flex flex-wrap items-center gap-3">

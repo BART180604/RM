@@ -168,13 +168,19 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
               <p className="mt-4 text-xs leading-5 text-ink-soft">
                 Le paiement d’origine est conservé. Aucun bouton ne confirme un paiement électronique non vérifié.
               </p>
-              <div className="mt-3">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <Link
                   href={`/finances/encaissement/${payment.orderId}`}
                   className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-sm font-semibold text-brand hover:bg-brand-tint"
                 >
                   Voir l’encaissement
                   <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+                <Link
+                  href={`/finances/paiements/${payment.id}/recu`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border px-3 text-sm font-semibold text-forest hover:bg-sage-pale"
+                >
+                  Reçu imprimable
                 </Link>
               </div>
             </CardContent>
