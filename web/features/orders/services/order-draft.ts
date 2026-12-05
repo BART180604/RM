@@ -23,7 +23,7 @@ export function formatAmount(amountCents: number, currency: CurrencyCode): strin
     throw new Error("Un montant doit être exprimé en unités entières.");
   }
   if (currency !== "XOF") {
-    throw new Error("Seule la devise XOF est prise en charge dans cet aperçu.");
+    throw new Error("Cette interface prend uniquement en charge le XOF.");
   }
   const amount = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(amountCents);
   return `${amount} F`;
@@ -81,6 +81,7 @@ export function buildOrderLine({
     id,
     itemId: item.id,
     nameSnapshot: item.name,
+    imagePathsSnapshot: [...new Set([item.imagePath, ...(item.galleryImagePaths ?? [])].map((path) => path.trim()).filter(Boolean))],
     unitPriceCents: item.unitPriceCents,
     quantity,
     options: sortedSelections,
@@ -130,8 +131,8 @@ export function createOrderDraft({
   const history: HistoryEntry[] = [
     {
       id: `${id}-creation`,
-      label: "Brouillon créé localement",
-      detail: "Aucune donnée n'a été envoyée au serveur.",
+      label: "Brouillon créé ici",
+      detail: "Aucune donnée n'a quitté cet appareil.",
       createdAt,
     },
   ];

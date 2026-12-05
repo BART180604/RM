@@ -10,8 +10,8 @@ export default function LoginPage() {
   return (
     <AuthShell
       eyebrow="Accès à l'espace de gestion"
-      title="Reprenez le fil du service."
-      description="Connectez-vous pour retrouver vos commandes, votre production et votre caisse."
+      title="Accéder à RestauManager."
+      description="Entrez vos identifiants. Aucun compte ne sera vérifié à cette étape."
     >
       <LoginForm />
     </AuthShell>

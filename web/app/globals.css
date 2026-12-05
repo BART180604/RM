@@ -143,6 +143,221 @@
 }
 
 @layer components {
+  .orders-editorial {
+    --display-family: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+
+  .app-shell-sidebar__nav {
+    scrollbar-color: var(--lavender) transparent;
+    scrollbar-width: thin;
+  }
+
+  .app-shell-sidebar__nav::-webkit-scrollbar {
+    width: 0.3rem;
+  }
+
+  .app-shell-sidebar__nav::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-pill-size);
+    background-color: var(--lavender);
+  }
+
+  .orders-cover__image {
+    z-index: -2 !important;
+    object-fit: cover;
+    object-position: center 54%;
+    filter: saturate(0.78) contrast(1.04);
+  }
+
+  .orders-cover__veil {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(16, 35, 29, 0.94) 0%, rgba(23, 51, 43, 0.78) 44%, rgba(23, 51, 43, 0.22) 100%),
+      linear-gradient(0deg, rgba(16, 35, 29, 0.25), transparent 55%);
+  }
+
+  .orders-cover__eyebrow {
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .orders-list-scroll {
+    max-height: 34rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--sage) transparent;
+    scrollbar-width: thin;
+  }
+
+  .orders-list-scroll::-webkit-scrollbar {
+    width: 0.35rem;
+  }
+
+  .orders-list-scroll::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-pill-size);
+    background: var(--sage);
+  }
+
+  .order-photo-gallery {
+    min-width: 0;
+  }
+
+  .order-photo-gallery__stage {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 29rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  .order-photo-gallery__circle {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 0.35rem solid var(--surface);
+    border-radius: 50%;
+    background: var(--surface-muted);
+    padding: 0;
+    box-shadow: 0 16px 38px -32px rgba(23, 51, 43, 0.72);
+    transition:
+      left 420ms var(--ease-editorial-token),
+      top 420ms var(--ease-editorial-token),
+      width 420ms var(--ease-editorial-token),
+      transform 240ms var(--ease-editorial-token),
+      box-shadow 240ms var(--ease-editorial-token);
+  }
+
+  .order-photo-gallery__circle--main {
+    z-index: 2;
+  }
+
+  .order-photo-gallery__circle--secondary {
+    z-index: 3;
+    cursor: pointer;
+  }
+
+  .order-photo-gallery__circle--secondary:hover,
+  .order-photo-gallery__circle--secondary:focus-visible {
+    z-index: 4;
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 16px 36px -22px rgba(23, 51, 43, 0.6);
+  }
+
+  .order-photo-gallery__image {
+    object-fit: cover;
+    transform: scale(1.02);
+  }
+
+  .order-photo-gallery__fallback {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.8), transparent 45%),
+      var(--sage-pale);
+    color: var(--forest);
+    font-family: var(--display-family);
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    line-height: 1;
+  }
+
+  .order-photo-gallery__fallback small {
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .order-photo-gallery--compact .order-photo-gallery__stage {
+    width: 4.5rem;
+    height: 4.5rem;
+    flex: 0 0 4.5rem;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+
+  .order-photo-gallery__circle--compact {
+    border-width: 0.18rem;
+    box-shadow: 0 5px 12px -10px rgba(23, 51, 43, 0.8);
+  }
+
+  .order-photo-gallery__more {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    bottom: 0;
+    display: inline-flex;
+    min-width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-pill-size);
+    background: var(--forest);
+    padding-inline: 0.35rem;
+    color: var(--surface);
+    font-size: 0.68rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px -8px rgba(23, 51, 43, 0.7);
+  }
+
+  .order-photo-gallery__caption {
+    min-height: 1.25rem;
+    margin-top: 0.25rem;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+  }
+
+  .order-photo-gallery__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+    color: var(--ink-soft);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.68rem;
+  }
+
+  .order-photo-gallery__controls button {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-soft);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--forest);
+    transition:
+      border-color 200ms var(--ease-editorial-token),
+      background-color 200ms var(--ease-editorial-token);
+  }
+
+  .order-photo-gallery__controls button:hover {
+    border-color: var(--brand-accent, var(--terracotta));
+    background: var(--brand-tint, var(--surface-muted));
+  }
+
+  .orders-filters select,
+  .orders-filters input {
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
   .stamp {
     display: inline-flex;
     align-items: center;
@@ -532,6 +747,115 @@
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* Mode atelier : surfaces d'exploitation (commandes, production, caisse, stocks).
+   Bascule l'identité éditoriale vers une interface opérationnelle : sans empattements,
+   grain désactivé, ombres et rayons discrets, labels compacts mais lisibles.
+   Les surfaces de lecture (menu, rapports, paramètres…) restent en mode éditorial. */
+.mode-atelier {
+  --display-family: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --grain-opacity: 0;
+  --radius-card-size: 0.75rem;
+  --radius-inset-size: 0.5rem;
+  --tracking-eyebrow-token: 0.06em;
+  --tracking-micro-token: 0.05em;
+  --shadow-card-token: 0 1px 2px rgba(23, 51, 43, 0.08);
+  --shadow-float-token: 0 8px 18px -14px rgba(23, 51, 43, 0.35);
+  --shadow-soft-token: 0 1px 2px rgba(23, 51, 43, 0.06);
+  --shadow-lift-token: 0 10px 22px -18px rgba(15, 58, 43, 0.35);
+}
+
+.mode-atelier .eyebrow {
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.mode-atelier .texture-grain::after {
+  content: none;
+}
+
+.mode-atelier .service-card,
+.mode-atelier .service-card--sun {
+  box-shadow: 0 1px 2px rgba(23, 51, 43, 0.08);
+}
+
+.mode-atelier .service-card:hover,
+.mode-atelier .service-card--sun:hover {
+  transform: none;
+  box-shadow: 0 2px 6px rgba(23, 51, 43, 0.1);
+}
+
+/* En atelier, les en-têtes de page sont des repères, pas des couvertures. */
+.mode-atelier .page-header {
+  border-bottom-width: 1px;
+  padding-bottom: 0.75rem;
+}
+
+.mode-atelier .page-header h1 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .mode-atelier .page-header h1 {
+    font-size: 1.875rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .orders-cover {
+    border-radius: 1.25rem;
+  }
+
+  .orders-cover__veil {
+    background:
+      linear-gradient(90deg, rgba(16, 35, 29, 0.9), rgba(23, 51, 43, 0.44)),
+      linear-gradient(0deg, rgba(16, 35, 29, 0.3), transparent 70%);
+  }
+
+  .order-detail-gallery .order-photo-gallery__stage {
+    max-width: 23rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-photo-gallery__circle,
+  .order-photo-gallery__controls button,
+  .orders-list-row {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Héros de production en atelier : moins imposant, plus lisible à distance. */
+.mode-atelier .production-hero--atelier h1,
+.mode-atelier .production-hero--atelier .font-display {
+  font-size: 1.875rem !important;
+  line-height: 1.15 !important;
+}
+
+.mode-atelier .production-hero--atelier .font-display.text-3xl,
+.mode-atelier .production-hero--atelier .font-display.text-4xl,
+.mode-atelier .production-hero--atelier .font-display.text-5xl,
+.mode-atelier .production-hero--atelier .font-display.text-6xl {
+  font-size: 1.875rem !important;
+}
+
+.mode-atelier .production-hero--atelier p {
+  font-size: 0.875rem !important;
+}
+
+.mode-atelier .production-hero--atelier .rounded-card {
+  border-radius: var(--radius-card-size) !important;
+}
+
+@media (min-width: 640px) {
+  .mode-atelier .production-hero--atelier h1,
+  .mode-atelier .production-hero--atelier .font-display {
+    font-size: 2.25rem !important;
   }
 }
 

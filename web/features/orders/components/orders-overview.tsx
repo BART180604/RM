@@ -1,25 +1,74 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import type { OrderChannel } from "@/features/orders/types/order-draft";
-import { ArrowRightIcon, OrdersIcon, PlusIcon } from "@/shared/components/icons";
-import { Button, Card, DemoNote, EmptyState, PageHeader, StatusBadge, TextField } from "@/shared/components/ui";
+import type { OrderChannel, OrderDraft } from "@/features/orders/types/order-draft";
+import { ArrowRightIcon, OrdersIcon, PlusIcon, SearchIcon } from "@/shared/components/icons";
+import { EmptyState } from "@/shared/components/ui";
 import { demoOrders } from "../services/demo-orders";
 import { useLocalDrafts } from "../hooks/use-local-drafts";
-import { calculateOrderTotalCents, formatAmount, formatChannelLabel } from "../services/order-draft";
-import { statusEntries, statusLabel, statusTone } from "../services/status-labels";
+import {
+  calculateLineTotalCents,
+  calculateOrderTotalCents,
+  formatAmount,
+  formatChannelLabel,
+} from "../services/order-draft";
+import {
+  filterOrders,
+  getOrderCoverPhotos,
+  getOrderGalleryPhotos,
+  type OrderPeriod,
+  type PreparationFilter,
+} from "../services/order-presentation";
+import { statusLabel, statusTone } from "../services/status-labels";
+import { OrderPhotoGallery } from "./order-photo-gallery";
+import { OrderStatusSummary } from "./order-status-summary";
 
 const channelOptions: { value: "all" | OrderChannel; label: string }[] = [
-  { value: "all", label: "Tous les canaux" },
+  { value: "all", label: "Tous les modes" },
   { value: "sur-place", label: "Sur place" },
   { value: "a-emporter", label: "À emporter" },
   { value: "livraison", label: "Livraison" },
 ];
 
-function formatDate(iso: string): string {
+const periodOptions: { value: OrderPeriod; label: string }[] = [
+  { value: "all", label: "Toutes les périodes" },
+  { value: "today", label: "Aujourd’hui" },
+  { value: "7-days", label: "7 derniers jours" },
+  { value: "30-days", label: "30 derniers jours" },
+];
+
+const preparationOptions: { value: PreparationFilter; label: string }[] = [
+  { value: "all", label: "Toutes" },
+  { value: "NON_TRANSMISE", label: "Non transmises" },
+  { value: "A_PREPARER", label: "À préparer" },
+  { value: "EN_PREPARATION", label: "En préparation" },
+  { value: "PRETE", label: "Prêtes" },
+];
+
+const toneClasses = {
+  neutral: "bg-surface-muted text-ink-soft",
+  success: "bg-sage-pale text-forest-strong",
+  warning: "bg-warning-surface text-warning-ink",
+  danger: "bg-danger-surface text-danger-ink",
+  sage: "bg-sage-pale text-forest",
+  lavender: "bg-brand-tint text-ink",
+} as const;
+
+function formatOrderTime(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Africa/Porto-Novo",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+function formatOrderDate(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Africa/Porto-Novo",
+    day: "2-digit",
+    month: "short",
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(iso));
@@ -29,142 +78,349 @@ export function OrdersOverview() {
   const drafts = useLocalDrafts();
   const [search, setSearch] = useState("");
   const [channel, setChannel] = useState<"all" | OrderChannel>("all");
+  const [period, setPeriod] = useState<OrderPeriod>("all");
+  const [preparation, setPreparation] = useState<PreparationFilter>("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const orders = [...drafts, ...demoOrders];
-  const filtered = orders.filter((order) => {
-    const matchesChannel = channel === "all" || order.channel === channel;
-    const term = search.trim().toLocaleLowerCase("fr-FR");
-    const matchesSearch =
-      term.length === 0 ||
-      order.id.toLocaleLowerCase("fr-FR").includes(term) ||
-      order.customerLabel.toLocaleLowerCase("fr-FR").includes(term);
-    return matchesChannel && matchesSearch;
-  });
+  const baseFilters = { search, channel, period, preparation: "all" as const };
+  const matchingOrders = filterOrders(orders, baseFilters);
+  const filteredOrders = filterOrders(orders, { ...baseFilters, preparation });
+  const selectedOrder =
+    filteredOrders.find((order) => order.id === selectedId) ?? filteredOrders[0] ?? null;
+  const selectedIsLocal = selectedOrder !== null && drafts.some((draft) => draft.id === selectedOrder.id);
+  const heroPhoto = selectedOrder
+    ? getOrderCoverPhotos(selectedOrder.lines).find((photo) => photo.imagePath)?.imagePath
+    : undefined;
 
   function resetFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSearch("");
     setChannel("all");
+    setPeriod("all");
+    setPreparation("all");
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <PageHeader
-          eyebrow="Commandes · ORD-01 · ORD-09"
-          title="Commandes du jour"
-          description="Les brouillons locaux et les exemples sont clairement distingués."
-        />
-        <Link
-          href="/commandes/nouvelle"
-          className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-6 py-3 text-base font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-        >
-          <PlusIcon className="h-5 w-5" />
-          Nouvelle commande
-        </Link>
-      </div>
+    <div className="orders-editorial space-y-5 sm:space-y-7">
+      <header className="orders-cover relative isolate overflow-hidden rounded-[1.75rem] bg-forest px-5 py-6 text-white sm:px-8 sm:py-8 lg:min-h-48">
+        {heroPhoto ? (
+          <Image
+            src={heroPhoto}
+            alt=""
+            fill
+            priority
+            unoptimized
+            sizes="(max-width: 1023px) 100vw, 75vw"
+            className="orders-cover__image"
+          />
+        ) : null}
+        <div className="orders-cover__veil" aria-hidden="true" />
+        <div className="relative flex min-h-36 flex-col justify-between gap-6 sm:min-h-32 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <p className="orders-cover__eyebrow">Le service, en un regard</p>
+            <h1 className="mt-1 font-display text-4xl leading-none sm:text-5xl">Commandes</h1>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-white/85 sm:text-base">
+              Suivez, gérez et servez avec élégance.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link
+              href="/commandes/nouvelle"
+              className="hidden min-h-11 items-center gap-2 rounded-full bg-surface px-5 text-sm font-semibold text-forest transition-colors hover:bg-white lg:inline-flex"
+            >
+              <PlusIcon className="h-4 w-4" />
+              Nouvelle commande
+            </Link>
+          </div>
+        </div>
+      </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <DemoNote />
-        <span className="text-xs text-ink-soft">Aucune commande réelle n’est enregistrée par cet aperçu.</span>
+        <span className="text-xs text-ink-soft">
+          Les brouillons restent sur cet appareil. Les commandes d’exemple sont signalées.
+        </span>
       </div>
 
-      <Card variant="editorial">
-        <form
-          onSubmit={resetFilters}
-          className="grid gap-3 border-b border-border/70 pb-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto]"
-        >
-          <TextField
+      <form
+        onSubmit={resetFilters}
+        className="orders-filters grid gap-3 rounded-2xl border border-line-soft bg-surface/55 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-[minmax(15rem,1.4fr)_minmax(11rem,0.8fr)_minmax(11rem,0.8fr)_auto]"
+      >
+        <label className="relative block min-w-0">
+          <span className="sr-only">Rechercher par numéro ou client</span>
+          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
+          <input
             id="orders-search"
-            label="Rechercher"
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Numéro ou client"
+            placeholder="Rechercher un numéro ou un client…"
+            className="min-h-11 w-full rounded-full border border-line-soft bg-canvas/75 py-2 pl-11 pr-4 text-sm text-ink placeholder:text-ink-soft/80 focus:border-brand focus:outline-none"
           />
-          <div className="space-y-2">
-            <label htmlFor="orders-channel" className="block text-sm font-semibold text-ink">
-              Canal
-            </label>
-            <select
-              id="orders-channel"
-              value={channel}
-              onChange={(event) => setChannel(event.target.value as "all" | OrderChannel)}
-              className="min-h-12 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink focus:border-brand"
+        </label>
+        <label className="min-w-0">
+          <span className="sr-only">Filtrer par mode de service</span>
+          <select
+            id="orders-channel"
+            value={channel}
+            onChange={(event) => setChannel(event.target.value as "all" | OrderChannel)}
+            className="min-h-11 w-full rounded-full border border-line-soft bg-canvas/75 px-4 text-sm text-ink focus:border-brand focus:outline-none"
+          >
+            {channelOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="min-w-0">
+          <span className="sr-only">Filtrer par période</span>
+          <select
+            id="orders-period"
+            value={period}
+            onChange={(event) => setPeriod(event.target.value as OrderPeriod)}
+            className="min-h-11 w-full rounded-full border border-line-soft bg-canvas/75 px-4 text-sm text-ink focus:border-brand focus:outline-none"
+          >
+            {periodOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="submit"
+          className="min-h-11 rounded-full px-4 text-sm font-semibold text-forest transition-colors hover:bg-surface-muted"
+        >
+          Réinitialiser
+        </button>
+      </form>
+
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par état de préparation">
+        {preparationOptions.map((option) => {
+          const count =
+            option.value === "all"
+              ? matchingOrders.length
+              : matchingOrders.filter((order) => order.statuses.preparationState === option.value).length;
+          const active = preparation === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setPreparation(option.value)}
+              aria-pressed={active}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors ${
+                active
+                  ? "bg-forest text-white"
+                  : "border border-line-soft bg-surface/45 text-ink-soft hover:bg-surface"
+              }`}
             >
-              {channelOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-end">
-            <Button type="submit" variant="secondary" fullWidth>
-              Réinitialiser
-            </Button>
-          </div>
-        </form>
+              {option.label}
+              <span className={active ? "text-white/75" : "text-ink-soft"}>({count})</span>
+            </button>
+          );
+        })}
+      </div>
 
-        <div>
-          {filtered.length === 0 ? (
-            <EmptyState
-              icon={<OrdersIcon className="h-8 w-8" />}
-              title="Aucune commande affichée"
-              description="Modifiez les filtres ou créez un brouillon local pour vérifier le parcours."
-            />
-          ) : (
-            filtered.map((order) => {
-              const local = drafts.some((draft) => draft.id === order.id);
-              return (
-                <article key={order.id} className="border-b border-border/70 py-5 last:border-0">
-                  <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          href={`/commandes/${order.id}`}
-                          className="font-display text-xl text-ink decoration-brand underline-offset-4 hover:underline"
+      {filteredOrders.length === 0 ? (
+        <EmptyState
+          icon={<OrdersIcon className="h-8 w-8" />}
+          title="Aucune commande affichée"
+          description="Modifiez la période ou les filtres, ou créez une commande."
+        />
+      ) : (
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(18rem,0.82fr)_minmax(0,1.38fr)]">
+          <section
+            className="orders-list-panel min-w-0 overflow-hidden rounded-[1.5rem] border border-line-soft bg-surface/50"
+            aria-label="Liste des commandes"
+          >
+            <header className="flex items-center justify-between border-b border-line-soft px-4 py-4 sm:px-5">
+              <div>
+                <h2 className="font-display text-2xl text-ink">À suivre</h2>
+                <p className="mt-0.5 text-xs text-ink-soft">
+                  {filteredOrders.length} commande{filteredOrders.length > 1 ? "s" : ""}
+                </p>
+              </div>
+              <span className="font-mono text-xs text-ink-soft">F CFA</span>
+            </header>
+
+            <div className="orders-list-scroll divide-y divide-line-soft/70">
+              {filteredOrders.map((order) => {
+                const isSelected = selectedOrder?.id === order.id;
+                const local = drafts.some((draft) => draft.id === order.id);
+                const coverPhotos = getOrderCoverPhotos(order.lines);
+                const preparationTone = statusTone(order.statuses.preparationState);
+
+                return (
+                  <article
+                    key={order.id}
+                    className={`orders-list-row grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-1 px-2 py-2 transition-colors sm:px-3 ${
+                      isSelected ? "bg-brand-tint/55" : "hover:bg-canvas/65"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(order.id)}
+                      aria-pressed={isSelected}
+                      className="flex min-w-0 items-center gap-3 rounded-xl p-2 text-left focus-visible:outline-offset-2"
+                    >
+                      <OrderPhotoGallery photos={coverPhotos} mode="compact" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="font-mono text-xs font-semibold text-ink">
+                            #{order.id.replace(/^CMD(?:-DEMO)?-?/i, "")}
+                          </span>
+                          {local ? (
+                            <span className="rounded-full bg-warning-surface px-2 py-0.5 text-[0.62rem] font-semibold text-warning-ink">
+                              Ici
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[0.62rem] font-semibold text-ink-soft">
+                              Exemple
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-1 block truncate text-sm font-medium text-ink">
+                          {order.customerLabel}
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.7rem] text-ink-soft">
+                          <span>{formatOrderTime(order.createdAt)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{formatChannelLabel(order.channel)}</span>
+                        </span>
+                        <span
+                          className={`mt-2 inline-flex max-w-full rounded-full px-2.5 py-1 text-[0.64rem] font-semibold leading-4 ${toneClasses[preparationTone]}`}
                         >
-                          {order.id}
-                        </Link>
-                        {local ? <StatusBadge tone="lavender">Brouillon local</StatusBadge> : null}
-                        {!local ? <StatusBadge tone="neutral">Exemple</StatusBadge> : null}
-                      </div>
-                      <p className="mt-1 text-sm text-ink-soft">
-                        {order.customerLabel} · {formatChannelLabel(order.channel)} · {formatDate(order.createdAt)}
-                      </p>
-                    </div>
-                    <p className="font-display text-2xl text-ink tabular-nums">
-                      {formatAmount(calculateOrderTotalCents(order.lines), order.currency)}
-                    </p>
-                  </div>
-
-                  <dl className="mt-4 grid gap-x-4 gap-y-3 border-t border-border/60 pt-3 sm:grid-cols-2 xl:grid-cols-4">
-                    {statusEntries(order.statuses).map((entry) => (
-                      <div key={entry.key} className="flex items-center justify-between gap-2">
-                        <dt className="text-xs font-semibold text-ink-soft">{entry.label}</dt>
-                        <dd>
-                          <StatusBadge tone={statusTone(entry.value)}>{statusLabel(entry.value)}</StatusBadge>
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <div className="mt-4 flex justify-end">
+                          {statusLabel(order.statuses.preparationState)}
+                        </span>
+                      </span>
+                      <span className="hidden shrink-0 text-right sm:block">
+                        <span className="block font-display text-lg font-semibold tabular-nums text-ink">
+                          {formatAmount(calculateOrderTotalCents(order.lines), order.currency)}
+                        </span>
+                        <span className="mt-1 block text-[0.65rem] text-ink-soft">
+                          {order.lines.reduce((total, line) => total + line.quantity, 0)} article
+                          {order.lines.reduce((total, line) => total + line.quantity, 0) === 1 ? "" : "s"}
+                        </span>
+                      </span>
+                    </button>
                     <Link
                       href={`/commandes/${order.id}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-sm font-semibold text-brand transition-colors hover:bg-brand-tint"
+                      aria-label={`Ouvrir la commande ${order.id}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-forest transition-colors hover:bg-surface-muted focus-visible:outline-offset-1"
                     >
-                      Ouvrir la commande
                       <ArrowRightIcon className="h-4 w-4" />
                     </Link>
-                  </div>
-                </article>
-              );
-            })
-          )}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          {selectedOrder ? (
+            <QuickOrderPreview
+              key={selectedOrder.id}
+              order={selectedOrder}
+              isLocal={selectedIsLocal}
+            />
+          ) : null}
         </div>
-      </Card>
+      )}
     </div>
+  );
+}
+
+function QuickOrderPreview({ order, isLocal }: { order: OrderDraft; isLocal: boolean }) {
+  const photos = getOrderGalleryPhotos(order.lines);
+  const totalCents = calculateOrderTotalCents(order.lines);
+  const articleCount = order.lines.reduce((total, line) => total + line.quantity, 0);
+
+  return (
+    <section className="orders-preview min-w-0 rounded-[1.5rem] border border-line-soft bg-surface/65 p-4 sm:p-5 lg:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft pb-4">
+        <div>
+          <p className="eyebrow text-brand">Aperçu de la commande</p>
+          <h2 className="mt-1 font-display text-2xl leading-tight text-ink sm:text-3xl">
+            #{order.id.replace(/^CMD(?:-DEMO)?-?/i, "")}
+          </h2>
+          <p className="mt-1 text-xs text-ink-soft">{formatOrderDate(order.createdAt)}</p>
+        </div>
+        <span
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+            isLocal ? "bg-warning-surface text-warning-ink" : "bg-surface-muted text-ink-soft"
+          }`}
+        >
+          {isLocal ? "Brouillon sur cet appareil" : "Exemple"}
+        </span>
+      </header>
+
+      <div className="grid items-center gap-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(12rem,0.78fr)] lg:gap-6">
+        <div className="orders-preview__gallery rounded-[1.25rem] bg-canvas/65 px-2 py-3 sm:px-4">
+          <OrderPhotoGallery photos={photos} mode="interactive" />
+        </div>
+
+        <div className="min-w-0">
+          <p className="eyebrow text-ink-soft">Client / service</p>
+          <p className="mt-1 font-display text-2xl leading-tight text-ink">{order.customerLabel}</p>
+          <p className="mt-2 text-sm text-ink-soft">{formatChannelLabel(order.channel)}</p>
+
+          <div className="mt-5 border-t border-line-soft pt-4">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+              Total des articles
+            </p>
+            <p className="mt-1 font-display text-3xl leading-none tabular-nums text-forest">
+              {formatAmount(totalCents, order.currency)}
+            </p>
+            <p className="mt-1 text-xs text-ink-soft">
+              {articleCount} article{articleCount > 1 ? "s" : ""}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-line-soft py-4">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h3 className="font-display text-xl text-ink">Articles commandés</h3>
+          <span className="text-xs text-ink-soft">{order.lines.length} ligne{order.lines.length > 1 ? "s" : ""}</span>
+        </div>
+        <ul className="divide-y divide-line-soft/70">
+          {order.lines.map((line) => (
+            <li key={line.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <OrderPhotoGallery
+                photos={getOrderCoverPhotos([line])}
+                mode="compact"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-ink">
+                  {line.quantity} × {line.nameSnapshot}
+                </p>
+                <p className="mt-0.5 truncate text-xs text-ink-soft">
+                  {line.options.map((option) => option.choiceLabel).join(" · ") || "Sans personnalisation"}
+                </p>
+              </div>
+              <p className="shrink-0 text-sm font-medium tabular-nums text-ink">
+                {formatAmount(calculateLineTotalCents(line), order.currency)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {order.instruction ? (
+        <p className="border-t border-line-soft py-3 text-sm leading-5 text-ink-soft">
+          <span className="font-semibold text-ink">Instruction :</span> {order.instruction}
+        </p>
+      ) : null}
+
+      <OrderStatusSummary statuses={order.statuses} />
+
+      <Link
+        href={`/commandes/${order.id}`}
+        className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong sm:w-auto"
+      >
+        Ouvrir la fiche complète
+        <ArrowRightIcon className="h-4 w-4" />
+      </Link>
+    </section>
   );
 }

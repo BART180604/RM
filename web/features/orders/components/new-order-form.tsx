@@ -121,7 +121,7 @@ export function NewOrderForm() {
           <Card>
             <CardHeader
               title="Récapitulatif"
-              description="Le prix est affiché en XOF, sans décimale."
+              description="Le prix est affiché en F CFA, sans décimale."
               action={<StatusBadge tone="sage">{lines.length} ligne{lines.length > 1 ? "s" : ""}</StatusBadge>}
             />
             <CardContent className="space-y-4">
@@ -170,7 +170,7 @@ export function NewOrderForm() {
               </div>
 
               <p className="text-xs leading-5 text-ink-soft">
-                Canal : {formatChannelLabel(channel)}. Le paiement n’est pas traité dans cet aperçu.
+                Canal : {formatChannelLabel(channel)}. Le paiement n’est pas traité ici.
               </p>
 
               {error ? (
@@ -180,7 +180,7 @@ export function NewOrderForm() {
               ) : null}
 
               <Button type="submit" variant="terracotta" size="lg" fullWidth disabled={lines.length === 0}>
-                Enregistrer le brouillon local
+                Enregistrer le brouillon ici
               </Button>
             </CardContent>
           </Card>

@@ -132,7 +132,8 @@ export function LoginForm() {
       </Button>
 
       <p id="recuperation" className="rounded-2xl bg-surface-muted px-4 py-3 text-xs leading-5 text-ink-soft">
-        La récupération du mot de passe sera activée avec le service d’identité. Cet aperçu n’envoie aucune donnée.
+        Aucun compte n&apos;est vérifié à cette étape et vos identifiants ne sont pas transmis.
+        La récupération du mot de passe n&apos;est pas disponible.
       </p>
     </form>
   );

@@ -45,13 +45,13 @@ export const demoOrders: OrderDraft[] = [
       {
         id: "CMD-DEMO-1042-h1",
         label: "Commande enregistrée",
-        detail: "Données fictives de démonstration.",
+        detail: "Commande d’exemple enregistrée.",
         createdAt: "2026-11-29T10:15:00.000Z",
       },
       {
         id: "CMD-DEMO-1042-h2",
         label: "Préparation commencée",
-        detail: "Transition fictive pour montrer les états indépendants.",
+        detail: "Transition d’exemple pour illustrer les états indépendants.",
         createdAt: "2026-11-29T10:22:00.000Z",
       },
     ],
@@ -100,7 +100,7 @@ export const demoOrders: OrderDraft[] = [
       {
         id: "CMD-DEMO-1041-h1",
         label: "Commande enregistrée",
-        detail: "Données fictives de démonstration.",
+        detail: "Commande d’exemple enregistrée.",
         createdAt: "2026-11-29T10:02:00.000Z",
       },
       {
@@ -148,7 +148,7 @@ export const demoOrders: OrderDraft[] = [
       {
         id: "CMD-DEMO-1040-h1",
         label: "Commande enregistrée",
-        detail: "Données fictives de démonstration.",
+        detail: "Commande d’exemple enregistrée.",
         createdAt: "2026-11-29T09:45:00.000Z",
       },
     ],

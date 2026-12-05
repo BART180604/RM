@@ -21,6 +21,7 @@ export type OrderLine = {
   id: string;
   itemId: string;
   nameSnapshot: string;
+  imagePathsSnapshot?: string[];
   unitPriceCents: number;
   quantity: number;
   options: OptionSelection[];

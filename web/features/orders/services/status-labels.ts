@@ -3,7 +3,7 @@ import type { OrderStatuses } from "../types/order-draft";
 type Tone = "neutral" | "success" | "warning" | "danger" | "sage" | "lavender";
 
 const labels: Record<string, string> = {
-  BROUILLON_LOCAL: "Brouillon local",
+  BROUILLON_LOCAL: "Brouillon ici",
   CONFIRME: "Confirmée",
   ANNULE: "Annulée",
   NON_TRANSMISE: "Non transmise",

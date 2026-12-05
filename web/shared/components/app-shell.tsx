@@ -103,11 +103,11 @@ function SidebarNavItem({
   compact: boolean;
 }) {
   const Icon = item.icon;
-  const className = `flex min-h-11 items-center gap-3 rounded-[0.5rem] px-3 py-2.5 text-sm font-semibold transition-all duration-quick ${
+  const className = `group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-quick ${
     active
-      ? "border-2 border-brand bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)]"
-      : "border-2 border-transparent text-ink-soft hover:bg-sun-soft hover:text-forest-strong"
-  } ${compact ? "justify-center px-2" : ""}`;
+      ? "bg-lavender-ink text-white shadow-[0_6px_14px_-10px_rgba(75,60,107,0.8)]"
+      : "text-ink-soft hover:bg-surface hover:text-lavender-ink"
+  } ${compact ? "mx-auto w-11 justify-center px-0" : ""}`;
   const content = (
     <>
       <Icon className="h-5 w-5" />
@@ -122,14 +122,23 @@ function SidebarNavItem({
 
   if (!item.available) {
     return (
-      <span className={`${className} cursor-not-allowed opacity-60`} aria-disabled="true" title="Disponible dans un prochain lot">
+      <span
+        className={`${className} cursor-not-allowed opacity-60`}
+        aria-disabled="true"
+        title={compact ? item.label : "Disponible dans un prochain lot"}
+      >
         {content}
       </span>
     );
   }
 
   return (
-    <Link href={item.href} className={className} aria-current={active ? "page" : undefined}>
+    <Link
+      href={item.href}
+      className={className}
+      aria-current={active ? "page" : undefined}
+      title={compact ? item.label : undefined}
+    >
       {content}
     </Link>
   );
@@ -175,11 +184,26 @@ function BrandMark({
   compact?: boolean;
   mobile?: boolean;
 }) {
+  const compactSidebar = compact && !mobile;
+  const markSize = compactSidebar ? 32 : 44;
+
   return (
     <span className="flex items-center gap-2.5">
-      <span className="-rotate-2 overflow-hidden rounded-[0.4rem] border-2 border-ink bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)] flex h-11 w-11 items-center justify-center">
+      <span
+        className={`flex shrink-0 items-center justify-center overflow-hidden bg-brand text-white ${
+          compactSidebar
+            ? "h-8 w-8 rounded-full border border-lavender/30 shadow-sm"
+            : "h-11 w-11 -rotate-2 rounded-[0.4rem] border-2 border-ink shadow-[3px_3px_0_var(--sun-soft)]"
+        }`}
+      >
         {brand.logoUrl ? (
-          <Image src={brand.logoUrl} alt="" width={44} height={44} className="h-11 w-11 object-cover" />
+          <Image
+            src={brand.logoUrl}
+            alt=""
+            width={markSize}
+            height={markSize}
+            className={compactSidebar ? "h-8 w-8 object-cover" : "h-11 w-11 object-cover"}
+          />
         ) : (
           <span className="font-display text-lg leading-none">{brand.monogram}</span>
         )}
@@ -210,25 +234,28 @@ export function AppShell({
   primaryAction?: ReactNode;
 }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-canvas">
       <aside
-        className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border/70 bg-surface px-4 py-5 transition-[width] duration-ui lg:flex ${
-          collapsed ? "w-20" : "w-72"
+        className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden min-h-0 flex-col overflow-hidden border-r border-lavender/40 bg-lavender-pale transition-[width] duration-ui lg:flex ${
+          collapsed ? "w-20 px-2 py-4" : "w-72 px-4 py-5"
         }`}
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className={`flex shrink-0 items-center gap-1 ${collapsed ? "justify-center" : "justify-between"}`}>
           <Link href="/tableau-de-bord" aria-label={`${brand.displayName}, retour à l'accueil`}>
             <BrandMark brand={brand} compact={collapsed} />
           </Link>
           <button
             type="button"
             onClick={() => setCollapsed((value) => !value)}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl text-ink-soft transition-colors hover:bg-sage-pale hover:text-forest"
+            className={`flex shrink-0 items-center justify-center rounded-xl text-lavender-ink transition-colors hover:bg-white ${
+              collapsed ? "h-7 w-7" : "h-10 w-10"
+            }`}
             aria-label={collapsed ? "Déployer la navigation" : "Réduire la navigation"}
+            title={collapsed ? "Déployer la navigation" : "Réduire la navigation"}
             aria-expanded={!collapsed}
           >
             {collapsed ? <ArrowRightIcon className="h-5 w-5" /> : <ChevronLeftIcon className="h-5 w-5" />}
@@ -236,18 +263,32 @@ export function AppShell({
         </div>
 
         <div
-          className={`mt-6 rounded-[0.35rem] border-[1.5px] border-ink bg-sun-soft px-3 py-3 shadow-[4px_4px_0_var(--sage-pale)] ${collapsed ? "text-center" : ""}`}
+          className={`mt-5 flex min-h-10 shrink-0 items-center gap-2 border-b border-lavender/40 pb-4 ${
+            collapsed ? "justify-center" : ""
+          }`}
         >
-          <p className={`eyebrow text-ink-soft ${collapsed ? "sr-only" : ""}`}>
-            Établissement actif
-          </p>
-          <p className={`mt-1 text-sm font-semibold text-ink ${collapsed ? "sr-only" : ""}`}>
-            {brand.displayName}
-          </p>
-          {collapsed ? <HomeIcon className="mx-auto h-5 w-5 text-brand" /> : null}
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-lavender-ink"
+            aria-hidden="true"
+          >
+            <HomeIcon className="h-4 w-4" />
+          </span>
+          {collapsed ? (
+            <span className="sr-only">Établissement actif : {brand.displayName}</span>
+          ) : (
+            <span className="min-w-0">
+              <span className="eyebrow block text-ink-soft">Établissement actif</span>
+              <span className="mt-0.5 block truncate text-sm font-semibold text-ink">
+                {brand.displayName}
+              </span>
+            </span>
+          )}
         </div>
 
-        <nav className="mt-6 flex-1 space-y-1.5" aria-label="Navigation principale">
+        <nav
+          className="app-shell-sidebar__nav mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1"
+          aria-label="Navigation principale"
+        >
           {navItems.map((item) => (
             <SidebarNavItem
               key={item.label}
@@ -258,11 +299,18 @@ export function AppShell({
           ))}
         </nav>
 
-        <div className={`mt-4 border-t border-border pt-4 ${collapsed ? "text-center" : ""}`}>
-          <p className={`text-xs text-ink-soft ${collapsed ? "sr-only" : ""}`}>
-            Démo · tout reste ici
-          </p>
-          {collapsed ? <UserIcon className="mx-auto mt-2 h-5 w-5 text-forest" /> : null}
+        <div
+          className={`mt-3 flex shrink-0 items-center gap-2 border-t border-lavender/40 pt-3 text-xs text-ink-soft ${
+            collapsed ? "justify-center" : ""
+          }`}
+        >
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-lavender-ink"
+            title="Profil utilisateur"
+          >
+            <UserIcon className="h-4 w-4" />
+          </span>
+          {collapsed ? <span className="sr-only">Espace établissement</span> : <span>Espace établissement</span>}
         </div>
       </aside>
 
