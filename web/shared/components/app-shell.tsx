@@ -41,7 +41,7 @@ const navItems: NavItem[] = [
   { label: "Production", href: "/production", icon: ProductionIcon, available: true },
   { label: "Stocks", href: "/stocks", icon: StockIcon, available: true },
   { label: "Équipe", href: "/equipe", icon: TeamIcon, available: true },
-  { label: "Menu", href: "/menu", icon: MenuIcon },
+  { label: "Menu", href: "/menu", icon: MenuIcon, available: true },
   { label: "Livraisons", href: "/livraisons", icon: DeliveryIcon, available: true },
   { label: "Finances", href: "/finances", icon: FinanceIcon, available: true },
   { label: "Rapports", href: "/rapports", icon: ReportIcon, available: true },

@@ -1,5 +1,9 @@
 export type CurrencyCode = "XOF";
 
+export type CatalogOrigin = "demo" | "local";
+
+export type CatalogAvailability = "DISPONIBLE" | "INDISPONIBLE";
+
 export type CatalogOptionChoice = {
   id: string;
   label: string;
@@ -15,12 +19,59 @@ export type CatalogOptionGroup = {
   choices: CatalogOptionChoice[];
 };
 
+export type CatalogAvailabilityEntry = {
+  at: string;
+  availability: CatalogAvailability;
+  reason: string;
+  author: string;
+};
+
 export type CatalogItem = {
   id: string;
   name: string;
   description: string;
-  category: string;
+  categoryId: string;
   unitPriceCents: number;
   currency: CurrencyCode;
   optionGroups: CatalogOptionGroup[];
+  prepMinutes: number;
+  availability: CatalogAvailability;
+  availabilityReason: string;
+  availabilityHistory: CatalogAvailabilityEntry[];
+  imagePath: string;
+  origin: CatalogOrigin;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CatalogCategoryClosure = {
+  at: string;
+  reason: string;
+  author: string;
+};
+
+export type CatalogCategory = {
+  id: string;
+  name: string;
+  position: number;
+  active: boolean;
+  note: string;
+  closures: CatalogCategoryClosure[];
+  origin: CatalogOrigin;
+  createdAt: string;
+};
+
+export type CatalogItemDraft = {
+  name: string;
+  description: string;
+  categoryId: string;
+  unitPriceCents: number;
+  prepMinutes: number;
+  imagePath: string;
+  optionGroups: CatalogOptionGroup[];
+};
+
+export type CatalogCategoryDraft = {
+  name: string;
+  note: string;
 };

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { findCatalogItem, demoCatalog } from "@/features/catalog/services/catalog.service";
+import { useMemo, useState, type FormEvent } from "react";
+import { useLocalMenu } from "@/features/catalog/hooks/use-local-menu";
 import { useLocalDrafts } from "@/features/orders/hooks/use-local-drafts";
 import { demoOrders } from "@/features/orders/services/demo-orders";
 import { ArrowRightIcon, PlusIcon, ProductionIcon } from "@/shared/components/icons";
@@ -42,9 +42,14 @@ function QuantityBlock({ label, value, hint }: { label: string; value: number; h
 export function ProductionOverview() {
   const local = useLocalProductionState();
   const drafts = useLocalDrafts();
+  const { items: menuItems } = useLocalMenu();
+  const availableMenu = useMemo(
+    () => menuItems.filter((item) => item.availability === "DISPONIBLE"),
+    [menuItems],
+  );
   const [service, setService] = useState<ServiceFilter>("Tous");
   const [search, setSearch] = useState("");
-  const [productId, setProductId] = useState(demoCatalog[0]?.id ?? "");
+  const [productId, setProductId] = useState(availableMenu[0]?.id ?? "");
   const [quantity, setQuantity] = useState("");
   const [message, setMessage] = useState("");
 
@@ -75,9 +80,13 @@ export function ProductionOverview() {
 
   function submitAnticipatedPlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const item = findCatalogItem(productId);
+    const item = menuItems.find((entry) => entry.id === productId);
     if (!item) {
       setMessage("Choisissez un produit du catalogue.");
+      return;
+    }
+    if (item.availability !== "DISPONIBLE") {
+      setMessage("Ce plat est indisponible : choisissez un plat en service.");
       return;
     }
     try {
@@ -133,7 +142,7 @@ export function ProductionOverview() {
                 onChange={(event) => setProductId(event.target.value)}
                 className="min-h-12 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink focus:border-brand"
               >
-                {demoCatalog.map((item) => (
+                {availableMenu.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name}
                   </option>

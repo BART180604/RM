@@ -3,7 +3,14 @@ export type ActivityEntry = {
   at: string;
   actor: string;
   action: string;
-  targetType: "RESERVATION" | "PAIEMENT" | "DEPENSE" | "PARAMETRE" | "EQUIPE";
+  targetType:
+    | "RESERVATION"
+    | "PAIEMENT"
+    | "DEPENSE"
+    | "PARAMETRE"
+    | "EQUIPE"
+    | "MENU"
+    | "CATALOGUE";
   targetId: string;
   detail: string;
   origin: "local" | "demo";

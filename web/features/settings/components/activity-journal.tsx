@@ -23,6 +23,8 @@ const filters: { value: Filter; label: string }[] = [
   { value: "DEPENSE", label: "Dépenses" },
   { value: "PARAMETRE", label: "Paramètres" },
   { value: "EQUIPE", label: "Équipe" },
+  { value: "MENU", label: "Menu" },
+  { value: "CATALOGUE", label: "Catégories" },
 ];
 
 const targetLabels: Record<ActivityEntry["targetType"], string> = {
@@ -31,6 +33,8 @@ const targetLabels: Record<ActivityEntry["targetType"], string> = {
   DEPENSE: "Dépense",
   PARAMETRE: "Paramètre",
   EQUIPE: "Équipe",
+  MENU: "Plat",
+  CATALOGUE: "Catégorie",
 };
 
 function formatActivityDate(value: string): string {

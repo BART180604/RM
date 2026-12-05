@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { demoCatalog } from "@/features/catalog/services/catalog.service";
+import { useMemo, useState } from "react";
+import { useLocalMenu } from "@/features/catalog/hooks/use-local-menu";
 import type { CatalogOptionGroup } from "@/features/catalog/types/catalog.types";
 import type { OptionSelection, OrderLine } from "@/features/orders/types/order-draft";
 import { CheckIcon, PlusIcon } from "@/shared/components/icons";
@@ -9,13 +9,18 @@ import { Button, Card, CardContent, CardHeader, StatusBadge, TextAreaField, Text
 import { buildOrderLine, calculateLineTotalCents, formatAmount } from "../../orders/services/order-draft";
 
 export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
+  const { items } = useLocalMenu();
+  const availableCatalog = useMemo(
+    () => items.filter((entry) => entry.availability === "DISPONIBLE"),
+    [items],
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selections, setSelections] = useState<Record<string, string[]>>({});
   const [quantity, setQuantity] = useState(1);
   const [instruction, setInstruction] = useState("");
   const [error, setError] = useState("");
 
-  const item = demoCatalog.find((entry) => entry.id === selectedId);
+  const item = availableCatalog.find((entry) => entry.id === selectedId);
 
   function selectItem(id: string) {
     setSelectedId(id);
@@ -99,12 +104,18 @@ export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
     <Card>
       <CardHeader
         title="Choisir un plat"
-        description="Catalogue fictif : les prix et les options servent à vérifier le parcours."
+        description="Catalogue local : seuls les plats disponibles sont proposés, avec leurs prix et options."
         action={<StatusBadge tone="lavender">MENU-01 · MENU-04</StatusBadge>}
       />
       <CardContent className="space-y-4">
+        {availableCatalog.length === 0 ? (
+          <p className="border-l-2 border-warning bg-warning-surface/50 px-4 py-3 text-sm text-ink">
+            Aucun plat n&apos;est disponible. Rendez un plat disponible depuis la carte avant de
+            composer une commande.
+          </p>
+        ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
-          {demoCatalog.map((entry) => {
+          {availableCatalog.map((entry) => {
             const active = entry.id === selectedId;
             return (
               <button
