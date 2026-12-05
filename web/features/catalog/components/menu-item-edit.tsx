@@ -13,7 +13,7 @@ export function MenuItemEdit({ itemId }: { itemId: string }) {
     return (
       <EmptyState
         title="Plat introuvable"
-        description="Ce plat n'est pas disponible dans l'aperçu local."
+        description="Ce plat n'est pas disponible dans la démo."
         action={
           <Link
             href="/menu"

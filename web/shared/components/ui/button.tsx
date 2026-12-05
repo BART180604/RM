@@ -7,10 +7,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants = {
-  primary: "bg-forest text-white shadow-sm hover:bg-forest-strong",
-  secondary: "border border-border bg-surface text-ink hover:bg-surface-muted",
-  ghost: "text-forest hover:bg-sage-pale",
-  terracotta: "bg-brand text-white shadow-sm hover:bg-brand-strong",
+  primary:
+    "border-2 border-forest bg-forest text-white shadow-[3px_3px_0_var(--sun-soft)] hover:-translate-y-0.5 hover:bg-forest-strong",
+  secondary:
+    "border-2 border-ink bg-surface text-ink hover:-translate-y-0.5 hover:bg-sun-soft",
+  ghost: "border-2 border-transparent text-forest hover:bg-sun-soft",
+  terracotta:
+    "border-2 border-brand bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)] hover:-translate-y-0.5 hover:bg-brand-strong",
 };
 
 const sizes = {
@@ -30,7 +33,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-pill font-semibold transition-[transform,background-color,box-shadow] duration-ui ease-editorial active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${sizes[size]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-pill font-semibold transition-[transform,background-color,box-shadow] duration-ui ease-editorial active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 ${variants[variant]} ${sizes[size]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     />
   );

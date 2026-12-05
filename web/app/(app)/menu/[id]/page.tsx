@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MenuItemDetail } from "@/features/catalog";
 
 export const metadata: Metadata = {
-  title: "Fiche plat",
+  title: "Détail du plat",
 };
 
 export default async function MenuItemDetailPage({

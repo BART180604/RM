@@ -39,6 +39,10 @@ export type CatalogItem = {
   availabilityReason: string;
   availabilityHistory: CatalogAvailabilityEntry[];
   imagePath: string;
+  galleryImagePaths?: string[];
+  ingredients?: string[];
+  allergens?: string[];
+  dietaryTags?: string[];
   origin: CatalogOrigin;
   createdAt: string;
   updatedAt: string;
@@ -68,6 +72,10 @@ export type CatalogItemDraft = {
   unitPriceCents: number;
   prepMinutes: number;
   imagePath: string;
+  galleryImagePaths?: string[];
+  ingredients?: string[];
+  allergens?: string[];
+  dietaryTags?: string[];
   optionGroups: CatalogOptionGroup[];
 };
 

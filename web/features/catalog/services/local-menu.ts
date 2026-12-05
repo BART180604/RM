@@ -10,6 +10,8 @@ function isCatalogItem(value: unknown): value is CatalogItem {
     return false;
   }
   const item = value as Partial<CatalogItem>;
+  const isStringList = (entries: unknown) =>
+    entries === undefined || (Array.isArray(entries) && entries.every((entry) => typeof entry === "string"));
   return (
     typeof item.id === "string" &&
     typeof item.name === "string" &&
@@ -20,6 +22,12 @@ function isCatalogItem(value: unknown): value is CatalogItem {
     (item.availability === "DISPONIBLE" || item.availability === "INDISPONIBLE") &&
     Array.isArray(item.optionGroups) &&
     Array.isArray(item.availabilityHistory) &&
+    (item.galleryImagePaths === undefined ||
+      (Array.isArray(item.galleryImagePaths) &&
+        item.galleryImagePaths.every((path) => typeof path === "string"))) &&
+    isStringList(item.ingredients) &&
+    isStringList(item.allergens) &&
+    isStringList(item.dietaryTags) &&
     typeof item.createdAt === "string"
   );
 }

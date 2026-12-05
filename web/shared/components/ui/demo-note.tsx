@@ -2,11 +2,11 @@ import { AlertIcon } from "../icons";
 
 export function DemoNote({ className = "" }: { className?: string }) {
   return (
-    <div
-      className={`inline-flex min-h-8 items-center gap-2 rounded-pill border border-lavender bg-lavender-pale px-3 py-1 text-xs font-semibold text-lavender-ink ${className}`}
+    <span
+      className={`stamp inline-flex min-h-8 items-center gap-2 border-ink bg-sun-soft px-3 py-1.5 text-[0.68rem] text-forest-strong ${className}`}
     >
-      <AlertIcon className="h-4 w-4" />
-      Données fictives de démonstration
-    </div>
+      <AlertIcon className="h-3.5 w-3.5" />
+      Démo · exemples
+    </span>
   );
 }

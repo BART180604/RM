@@ -5,10 +5,10 @@ type StatusTone = "neutral" | "success" | "warning" | "danger" | "sage" | "laven
 const tones: Record<StatusTone, string> = {
   neutral: "bg-surface-muted text-ink",
   success: "bg-sage-pale text-forest-strong",
-  warning: "bg-warning-surface text-warning-ink",
+  warning: "bg-sun-soft text-warning-ink",
   danger: "bg-danger-surface text-danger-ink",
   sage: "bg-sage-pale text-forest",
-  lavender: "bg-lavender-pale text-lavender-ink",
+  lavender: "bg-brand-tint text-ink",
 };
 
 export function StatusBadge({
@@ -20,7 +20,7 @@ export function StatusBadge({
 }) {
   return (
     <span
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-pill px-3 py-1 text-xs font-semibold ${tones[tone]}`}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-[0.2rem] border-[1.5px] border-current/25 px-2.5 py-0.5 text-[0.68rem] font-bold uppercase leading-4 tracking-[0.08em] ${tones[tone]}`}
     >
       {children}
     </span>

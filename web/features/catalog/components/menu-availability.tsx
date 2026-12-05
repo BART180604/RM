@@ -61,7 +61,7 @@ export function MenuAvailability() {
             <DemoNote />
             <span className="text-xs text-ink-soft">
               {unavailable.length} plat{unavailable.length > 1 ? "s" : ""} indisponible
-              {unavailable.length > 1 ? "s" : ""} dans cet aperçu.
+              {unavailable.length > 1 ? "s" : ""} dans cette démo.
             </span>
           </div>
         </div>

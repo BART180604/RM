@@ -1,0 +1,25 @@
+These are illustrative demo photos, not photos of the restaurant's actual dish.
+
+All three files are marked CC0 on Wikimedia Commons:
+
+- chicken-braise-demo-plate.jpg
+  "Roast Chicken Hot Plate.jpg" — safaritravelplus
+  https://commons.wikimedia.org/wiki/File:Roast_Chicken_Hot_Plate.jpg
+- chicken-braise-demo-leg.jpg
+  "Chicken leg quarter 20260412 145303.jpg" — Vauia Rex
+  https://commons.wikimedia.org/wiki/File:Chicken_leg_quarter_20260412_145303.jpg
+- chicken-braise-demo-rice.jpg
+  "Classical Meitei chicken & rice dish — served along with fresh onions — Traditional Meetei cuisine of Kangleipak (Manipur).jpg"
+  https://commons.wikimedia.org/wiki/File:Classical_Meitei_chicken_%26_rice_dish_%E2%80%94_served_along_with_fresh_onions_%E2%80%94_Traditional_Meetei_cuisine_of_Kangleipak_(Manipur).jpg
+
+Additional menu-card demo photos, also marked CC0 on Wikimedia Commons:
+
+- menu-poisson-demo.jpg
+  "Grilled plated salmon fillet.jpg"
+  https://commons.wikimedia.org/wiki/File:Grilled_plated_salmon_fillet.jpg
+- menu-brochettes-demo.jpg
+  "Barbec' brochettes.jpg"
+  https://commons.wikimedia.org/wiki/File:Barbec'_brochettes.jpg
+- menu-salade-demo.jpg
+  "Salad combined together and made on the plate.jpg"
+  https://commons.wikimedia.org/wiki/File:Salad_combined_together_and_made_on_the_plate.jpg

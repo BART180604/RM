@@ -214,6 +214,10 @@ function cloneOptionGroups(groups: CatalogOptionGroup[]): CatalogOptionGroup[] {
   }));
 }
 
+function normalizeCatalogList(values: string[] | undefined): string[] {
+  return (values ?? []).map((value) => value.trim()).filter(Boolean);
+}
+
 export function createCategory(
   input: CatalogCategoryDraft,
   { id, createdAt, existing = [] }: { id: string; createdAt: string; existing?: CatalogCategory[] },
@@ -275,6 +279,10 @@ export function createMenuItem(
       },
     ],
     imagePath: input.imagePath.trim(),
+    galleryImagePaths: (input.galleryImagePaths ?? []).map((path) => path.trim()).filter(Boolean),
+    ingredients: normalizeCatalogList(input.ingredients),
+    allergens: normalizeCatalogList(input.allergens),
+    dietaryTags: normalizeCatalogList(input.dietaryTags),
     origin: "local",
     createdAt,
     updatedAt: createdAt,
@@ -301,6 +309,10 @@ export function updateMenuItem(
     optionGroups: cloneOptionGroups(input.optionGroups),
     prepMinutes: input.prepMinutes,
     imagePath: input.imagePath.trim(),
+    galleryImagePaths: (input.galleryImagePaths ?? []).map((path) => path.trim()).filter(Boolean),
+    ingredients: normalizeCatalogList(input.ingredients),
+    allergens: normalizeCatalogList(input.allergens),
+    dietaryTags: normalizeCatalogList(input.dietaryTags),
     updatedAt,
   };
 }
@@ -313,6 +325,10 @@ export function menuItemToDraft(item: CatalogItem): CatalogItemDraft {
     unitPriceCents: item.unitPriceCents,
     prepMinutes: item.prepMinutes,
     imagePath: item.imagePath,
+    galleryImagePaths: item.galleryImagePaths ?? [],
+    ingredients: item.ingredients ?? [],
+    allergens: item.allergens ?? [],
+    dietaryTags: item.dietaryTags ?? [],
     optionGroups: cloneOptionGroups(item.optionGroups),
   };
 }

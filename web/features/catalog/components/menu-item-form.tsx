@@ -52,8 +52,36 @@ const emptyDraft: CatalogItemDraft = {
   unitPriceCents: 0,
   prepMinutes: 15,
   imagePath: "",
+  galleryImagePaths: [],
+  ingredients: [],
+  allergens: [],
+  dietaryTags: [],
   optionGroups: [],
 };
+
+const catalogFactFields = [
+  {
+    key: "ingredients",
+    id: "menu-item-ingredients",
+    label: "Ingrédients connus",
+    hint: "Une entrée par ligne. N’indiquez que les ingrédients confirmés par la cuisine.",
+    placeholder: "Ex. : riz, tomate, poulet",
+  },
+  {
+    key: "allergens",
+    id: "menu-item-allergens",
+    label: "Allergènes identifiés",
+    hint: "Une entrée par ligne. Faites confirmer ces informations avant le service.",
+    placeholder: "Ex. : arachide, lait",
+  },
+  {
+    key: "dietaryTags",
+    id: "menu-item-dietary-tags",
+    label: "Caractéristiques alimentaires",
+    hint: "Une entrée par ligne, uniquement si elle est vérifiée.",
+    placeholder: "Ex. : végétarien, sans gluten",
+  },
+] as const;
 
 export function MenuItemForm({ item }: { item?: CatalogItem }) {
   const router = useRouter();
@@ -238,7 +266,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
     label: category.active ? category.name : `${category.name} (fermée)`,
   }));
   const selectedCategory = menu.categories.find((category) => category.id === draft.categoryId);
-  const previewImage = previewUrl || item?.imagePath || "";
+  const previewImage = previewUrl || item?.imagePath || item?.galleryImagePaths?.[0] || "";
 
   return (
     <div className="space-y-10">
@@ -278,7 +306,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
               index="01"
               eyebrow="Identité"
               title="Ce que le client lit"
-              description="Le prix est un entier en XOF, sans décimale. Le temps de préparation guide le service."
+              description="Le prix est un entier en F CFA, sans décimale. Le temps de préparation guide le service."
             >
               <div className="grid gap-5 sm:grid-cols-2">
                 <TextField
@@ -307,7 +335,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                   value={draft.unitPriceCents}
                   onChange={(event) => update("unitPriceCents", Number(event.target.value))}
                   error={errors.unitPriceCents}
-                  hint="Entier en XOF : 1500, jamais 1500,00."
+                  hint="Entier en F CFA : 1 500, jamais 1 500,00."
                   required
                 />
                 <TextField
@@ -335,20 +363,47 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                   hint="280 caractères maximum. Restez factuel : aucun argument non vérifiable."
                 />
               </div>
+              <div className="mt-6 grid gap-5 md:grid-cols-3">
+                {catalogFactFields.map((field) => (
+                  <div key={field.key} className="space-y-2">
+                    <label htmlFor={field.id} className="block text-sm font-semibold text-ink">
+                      {field.label}
+                    </label>
+                    <textarea
+                      id={field.id}
+                      value={(draft[field.key] ?? []).join("\n")}
+                      onChange={(event) =>
+                        update(
+                          field.key,
+                          event.target.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
+                        )
+                      }
+                      rows={3}
+                      maxLength={1000}
+                      placeholder={field.placeholder}
+                      className="min-h-24 w-full resize-y border border-border bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                      aria-describedby={`${field.id}-hint`}
+                    />
+                    <p id={`${field.id}-hint`} className="text-xs leading-5 text-ink-soft">
+                      {field.hint}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </LedgerSection>
 
             <LedgerSection
               index="02"
               eyebrow="Photo"
               title="Une image, sans promesse trompeuse"
-              description="L'aperçu reste local. L'envoi et le recadrage définitif viendront avec le stockage serveur."
+              description="La démo reste sur cet appareil. L'envoi et le recadrage définitif viendront avec la version en ligne."
             >
               <div className="grid gap-5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
                 <div
                   className="flex aspect-[4/3] items-center justify-center border border-ink/15 bg-inset bg-cover bg-center"
                   style={previewImage ? { backgroundImage: `url(${previewImage})` } : undefined}
                   role={previewImage ? "img" : undefined}
-                  aria-label={previewImage ? `Aperçu de ${draft.name || "la photo du plat"}` : undefined}
+                  aria-label={previewImage ? `Vue de ${draft.name || "la photo du plat"}` : undefined}
                 >
                   {previewImage ? null : <ImageIcon className="h-8 w-8 text-ink-soft" />}
                 </div>
@@ -366,7 +421,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                     />
                     <p className="text-xs text-ink-soft">
                       {imageName
-                        ? `${imageName} — aperçu local, non enregistré.`
+                        ? `${imageName} — aperçu, non enregistré.`
                         : "JPEG, PNG ou WebP, 2 Mo maximum."}
                     </p>
                     {imageError ? (
@@ -381,8 +436,30 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                     value={draft.imagePath}
                     onChange={(event) => update("imagePath", event.target.value)}
                     placeholder="/images/plats/riz-poulet.webp"
-                    hint="Chemin public utilisé par l'aperçu. Aucun fichier n'est envoyé."
+                    hint="Photo principale. Chemin public utilisé par la démo ; aucun fichier n'est envoyé."
                   />
+                  <div className="space-y-2">
+                    <label htmlFor="menu-item-gallery-paths" className="block text-sm font-semibold text-ink">
+                      Autres photos (facultatif)
+                    </label>
+                    <textarea
+                      id="menu-item-gallery-paths"
+                      value={(draft.galleryImagePaths ?? []).join("\n")}
+                      onChange={(event) =>
+                        update(
+                          "galleryImagePaths",
+                          event.target.value.split(/\r?\n/).map((path) => path.trim()).filter(Boolean),
+                        )
+                      }
+                      rows={3}
+                      placeholder={"/images/plats/riz-poulet-detail-1.webp\n/images/plats/riz-poulet-detail-2.webp"}
+                      className="min-h-24 w-full resize-y border border-border bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                      aria-describedby="menu-item-gallery-hint"
+                    />
+                    <p id="menu-item-gallery-hint" className="text-xs text-ink-soft">
+                      Une référence publique par ligne. Les anciennes fiches sans galerie restent compatibles.
+                    </p>
+                  </div>
                 </div>
               </div>
             </LedgerSection>
@@ -531,7 +608,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
           </div>
 
           <aside className="space-y-8">
-            <LedgerSection index="04" eyebrow="Aperçu client" title="Ce qui sera proposé">
+            <LedgerSection index="04" eyebrow="Vue client" title="Ce qui sera proposé">
               <div className="border border-border bg-surface p-4">
                 <div
                   className="mb-3 aspect-[4/3] border border-ink/10 bg-inset bg-cover bg-center"
@@ -597,11 +674,11 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
           <p className="max-w-xl text-xs text-ink-soft">
-            Aperçu local : le plat reste dans ce navigateur. Aucun fichier, prix ou statut n&apos;est
-            envoyé au serveur et aucune migration n&apos;est déclenchée.
+            Démo : le plat reste sur cet appareil. Aucun fichier, prix ou statut n&apos;est
+            envoyé et aucune mise à jour n&apos;est déclenchée.
           </p>
           <Button type="submit" variant="terracotta" size="lg">
-            {item ? "Enregistrer les corrections" : "Créer le plat local"}
+            {item ? "Enregistrer les corrections" : "Créer le plat"}
           </Button>
         </div>
       </form>

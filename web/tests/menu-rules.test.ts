@@ -228,6 +228,57 @@ describe("fiche plat et options", () => {
     assert.equal(item.unitPriceCents, riz.unitPriceCents);
   });
 
+  it("conserve la galerie et les repères alimentaires sur une création et une modification", () => {
+    const item = createMenuItem(
+      {
+        ...menuItemToDraft(riz),
+        name: "Riz de la maison",
+        galleryImagePaths: ["/images/plats/riz-detail.webp", "  /images/plats/riz-service.webp  ", ""],
+        ingredients: ["Riz", " tomate ", ""],
+        allergens: ["Arachide"],
+        dietaryTags: ["  Sans gluten  "],
+      },
+      {
+        id: "PLAT-LOCAL-GALERIE",
+        createdAt: "2026-12-05T09:00:00.000Z",
+        categories: demoMenuCategories,
+        existing: demoMenuItems,
+      },
+    );
+    assert.deepEqual(item.galleryImagePaths, [
+      "/images/plats/riz-detail.webp",
+      "/images/plats/riz-service.webp",
+    ]);
+    assert.deepEqual(item.ingredients, ["Riz", "tomate"]);
+    assert.deepEqual(item.allergens, ["Arachide"]);
+    assert.deepEqual(item.dietaryTags, ["Sans gluten"]);
+
+    const updated = updateMenuItem(
+      item,
+      {
+        ...menuItemToDraft(item),
+        galleryImagePaths: ["/images/plats/riz-corrige.webp"],
+        allergens: ["Lait"],
+      },
+      {
+        categories: demoMenuCategories,
+        existing: [...demoMenuItems, item],
+        updatedAt: "2026-12-05T10:00:00.000Z",
+      },
+    );
+    assert.deepEqual(updated.galleryImagePaths, ["/images/plats/riz-corrige.webp"]);
+    assert.deepEqual(updated.allergens, ["Lait"]);
+    const legacyDraft = menuItemToDraft({
+      ...riz,
+      galleryImagePaths: undefined,
+      ingredients: undefined,
+      allergens: undefined,
+      dietaryTags: undefined,
+    });
+    assert.deepEqual(legacyDraft.galleryImagePaths, []);
+    assert.deepEqual(legacyDraft.ingredients, []);
+  });
+
   it("modifie le prix et les options sans perdre l'état de disponibilité", () => {
     const draft = menuItemToDraft(brochettes);
     const updated = updateMenuItem(

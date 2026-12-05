@@ -86,7 +86,7 @@ export function MenuCategories() {
       });
       setName("");
       setNote("");
-      setFeedback("Catégorie ajoutée à l'aperçu local.");
+      setFeedback("Catégorie ajoutée à la démo.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "La catégorie n'a pas pu être créée.");
     }
@@ -139,7 +139,7 @@ export function MenuCategories() {
         targetId: category.id,
         detail: `${category.name} — ${direction === "up" ? "montée" : "descendue"}.`,
       });
-      setFeedback("Ordre des catégories enregistré localement.");
+      setFeedback("Ordre des catégories enregistré ici.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "L'ordre n'a pas pu être modifié.");
     }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MenuOverview } from "@/features/catalog";
 
 export const metadata: Metadata = {
-  title: "Carte et catalogue",
+  title: "La carte",
 };
 
 export default function MenuPage() {

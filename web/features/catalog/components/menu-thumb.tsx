@@ -10,13 +10,14 @@ function initials(name: string): string {
 }
 
 export function MenuThumb({ item, className = "h-16 w-16" }: { item: CatalogItem; className?: string }) {
-  if (item.imagePath) {
+  const imagePath = item.imagePath || item.galleryImagePaths?.[0];
+  if (imagePath) {
     return (
       <span
         role="img"
         aria-label={`Photo de ${item.name}`}
         className={`shrink-0 border border-ink/15 bg-inset bg-cover bg-center ${className}`}
-        style={{ backgroundImage: `url(${item.imagePath})` }}
+        style={{ backgroundImage: `url(${imagePath})` }}
       />
     );
   }

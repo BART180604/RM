@@ -83,7 +83,7 @@ function ConnectionStatus() {
 
   return (
     <div
-      className="inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-soft"
+      className="inline-flex min-h-8 items-center gap-1.5 rounded-[0.35rem] border border-ink/20 bg-surface px-2.5 py-1 text-xs font-bold text-ink-soft"
       aria-live="polite"
       aria-label={online ? "En ligne" : "Hors ligne"}
     >
@@ -103,8 +103,10 @@ function SidebarNavItem({
   compact: boolean;
 }) {
   const Icon = item.icon;
-  const className = `flex min-h-11 items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors duration-quick ${
-    active ? "bg-brand text-white" : "text-ink-soft hover:bg-sage-pale hover:text-forest-strong"
+  const className = `flex min-h-11 items-center gap-3 rounded-[0.5rem] px-3 py-2.5 text-sm font-semibold transition-all duration-quick ${
+    active
+      ? "border-2 border-brand bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)]"
+      : "border-2 border-transparent text-ink-soft hover:bg-sun-soft hover:text-forest-strong"
   } ${compact ? "justify-center px-2" : ""}`;
   const content = (
     <>
@@ -175,7 +177,7 @@ function BrandMark({
 }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-brand text-white ring-1 ring-inset ring-white/20">
+      <span className="-rotate-2 overflow-hidden rounded-[0.4rem] border-2 border-ink bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)] flex h-11 w-11 items-center justify-center">
         {brand.logoUrl ? (
           <Image src={brand.logoUrl} alt="" width={44} height={44} className="h-11 w-11 object-cover" />
         ) : (
@@ -234,7 +236,7 @@ export function AppShell({
         </div>
 
         <div
-          className={`mt-6 rounded-card border border-border border-l-2 border-l-brand bg-inset px-3 py-3 ${collapsed ? "text-center" : ""}`}
+          className={`mt-6 rounded-[0.35rem] border-[1.5px] border-ink bg-sun-soft px-3 py-3 shadow-[4px_4px_0_var(--sage-pale)] ${collapsed ? "text-center" : ""}`}
         >
           <p className={`eyebrow text-ink-soft ${collapsed ? "sr-only" : ""}`}>
             Établissement actif
@@ -258,7 +260,7 @@ export function AppShell({
 
         <div className={`mt-4 border-t border-border pt-4 ${collapsed ? "text-center" : ""}`}>
           <p className={`text-xs text-ink-soft ${collapsed ? "sr-only" : ""}`}>
-            Aperçu local · aucune donnée envoyée
+            Démo · tout reste ici
           </p>
           {collapsed ? <UserIcon className="mx-auto mt-2 h-5 w-5 text-forest" /> : null}
         </div>
@@ -272,7 +274,7 @@ export function AppShell({
 
           <form
             role="search"
-            className="hidden min-h-11 flex-1 items-center gap-2 rounded-pill border border-border bg-canvas px-4 md:flex"
+            className="hidden min-h-11 flex-1 items-center gap-2 rounded-pill border-[1.5px] border-ink bg-surface px-4 md:flex"
             onSubmit={(event) => event.preventDefault()}
           >
             <SearchIcon className="h-4 w-4 text-ink-soft" />
@@ -288,13 +290,13 @@ export function AppShell({
             <ConnectionStatus />
             <button
               type="button"
-              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-surface text-ink-soft transition-colors hover:bg-sage-pale hover:text-forest"
+              className="flex h-11 w-11 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest"
               aria-label="Notifications"
               title="Notifications à venir"
             >
               <BellIcon className="h-5 w-5" />
             </button>
-            <div className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-brand text-sm font-bold text-white sm:flex">
+            <div className="hidden h-11 w-11 rotate-2 items-center justify-center rounded-[0.4rem] border-2 border-ink bg-brand text-sm font-bold text-white shadow-[3px_3px_0_var(--sun-soft)] sm:flex">
               RM
             </div>
           </div>
@@ -305,12 +307,12 @@ export function AppShell({
         </main>
       </div>
 
-      {primaryAction && pathname !== "/tableau-de-bord" ? (
+      {primaryAction && pathname !== "/tableau-de-bord" && !pathname.startsWith("/menu") ? (
         <div className="fixed bottom-24 right-4 z-40 lg:hidden">{primaryAction}</div>
       ) : null}
 
       <nav
-        className="app-shell-mobile-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="app-shell-mobile-nav fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-ink bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
         aria-label="Navigation mobile"
       >
         {moreOpen ? (

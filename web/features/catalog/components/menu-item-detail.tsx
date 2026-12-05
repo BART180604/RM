@@ -21,7 +21,7 @@ import {
   StatusBadge,
 } from "@/shared/components/ui";
 import { AvailabilityControl } from "./availability-control";
-import { MenuThumb } from "./menu-thumb";
+import { DishGallery } from "./dish-gallery";
 
 export function MenuItemDetail({ itemId }: { itemId: string }) {
   const menu = useLocalMenu();
@@ -32,7 +32,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
     return (
       <EmptyState
         title="Plat introuvable"
-        description="Ce plat n'existe pas dans l'aperçu local. Il peut avoir été créé dans un autre navigateur."
+        description="Ce plat n'existe pas dans la démo. Il peut avoir été créé sur un autre appareil."
         action={
           <Link
             href="/menu"
@@ -46,39 +46,29 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
   }
 
   const history = [...item.availabilityHistory].reverse();
+  const photos = [item.imagePath, ...(item.galleryImagePaths ?? [])].filter(Boolean);
 
   return (
-    <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div className="flex min-w-0 items-start gap-5">
-          <MenuThumb item={item} className="h-20 w-20 font-display text-2xl" />
-          <div className="min-w-0">
-            <p className="eyebrow text-brand">Fiche plat · MENU-05</p>
-            <h1 className="mt-2 break-words font-display text-4xl leading-tight text-ink sm:text-5xl">
-              {item.name}
-            </h1>
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-              <span>{category?.name ?? "Catégorie inconnue"}</span>
-              <span aria-hidden="true">·</span>
-              <span>{formatPrepMinutes(item.prepMinutes)}</span>
-              <StatusBadge tone={availabilityTone(item.availability)}>
-                {availabilityLabel(item.availability)}
-              </StatusBadge>
-              {item.origin === "demo" ? <StatusBadge tone="lavender">Exemple</StatusBadge> : null}
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6 sm:space-y-14">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4">
+        <Link
+          href="/menu"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink transition-colors hover:text-brand"
+        >
+          <ArrowRightIcon className="h-4 w-4 rotate-180" />
+          Retour à la carte
+        </Link>
         <div className="flex flex-wrap gap-3">
           <Link
             href={`/menu/${item.id}/modifier`}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink bg-transparent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
+            className="inline-flex min-h-11 items-center justify-center gap-2 border-b border-ink/30 px-1 text-sm font-semibold text-ink transition-colors hover:text-brand"
           >
             <PencilIcon className="h-4 w-4" />
             Corriger la fiche
           </Link>
           <Link
             href="/commandes/nouvelle"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-terracotta px-6 py-3 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-strong"
           >
             Utiliser en commande
             <ArrowRightIcon className="h-4 w-4" />
@@ -90,42 +80,67 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
         <div className="flex flex-wrap items-center gap-3">
           <DemoNote />
           <span className="text-xs text-ink-soft">
-            Les modifications faites ici créent une copie locale de cet exemple.
+            Les modifications créent une copie de cet exemple sur cet appareil.
           </span>
         </div>
       ) : null}
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
+      <section className="grid items-center gap-8 xl:grid-cols-[minmax(0,1.12fr)_minmax(22rem,0.88fr)] xl:gap-12">
+        <DishGallery
+          key={`${item.id}:${JSON.stringify(photos)}`}
+          dishName={item.name}
+          imagePaths={photos}
+          isDemo={item.origin === "demo"}
+        />
+
+        <div className="min-w-0 py-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="eyebrow text-brand">{category?.name ?? "Catégorie inconnue"}</p>
+            <StatusBadge tone={availabilityTone(item.availability)}>
+              {availabilityLabel(item.availability)}
+            </StatusBadge>
+            {item.origin === "demo" ? <StatusBadge tone="lavender">Exemple</StatusBadge> : null}
+          </div>
+          <h1 className="mt-4 max-w-2xl break-words font-display text-5xl leading-[0.98] text-ink sm:text-6xl xl:text-7xl">
+            {item.name}
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft">
+            {item.description || "Aucune description renseignée pour ce plat."}
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-y border-border/80 py-5">
+            <div>
+              <p className="eyebrow text-ink-soft">Prix à la carte</p>
+              <p className="mt-1 font-display text-4xl leading-none text-forest tabular-nums sm:text-5xl">
+                {formatXofAmount(item.unitPriceCents, item.currency)}
+              </p>
+            </div>
+            <p className="text-sm text-ink-soft">{formatPrepMinutes(item.prepMinutes)}</p>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p className="eyebrow text-ink-soft">Personnalisations</p>
+              <p className="mt-1 font-semibold text-ink">
+                {optionChoiceCount(item)} choix disponibles
+              </p>
+            </div>
+            <div>
+              <p className="eyebrow text-ink-soft">Photos</p>
+              <p className="mt-1 font-semibold text-ink">
+                {photos.length} photo{photos.length === 1 ? "" : "s"} renseignée{photos.length === 1 ? "" : "s"}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)]">
         <div className="space-y-10">
           <LedgerSection
             index="01"
-            eyebrow="Le plat"
-            title="Prix et service"
-            description="Le prix affiché est celui du catalogue actuel. Une commande passée conserve son prix d'origine."
-          >
-            <div className="grid gap-5 sm:grid-cols-2">
-              <LedgerFigure value={formatXofAmount(item.unitPriceCents, item.currency)} label="Prix actuel" />
-              <LedgerFigure value={formatPrepMinutes(item.prepMinutes)} label="Temps de préparation" />
-            </div>
-            {item.description ? (
-              <p className="mt-5 border-l-4 border-terracotta bg-brand-tint/50 px-4 py-3 text-sm text-ink">
-                {item.description}
-              </p>
-            ) : (
-              <p className="mt-5 text-sm text-ink-soft">Aucune description renseignée.</p>
-            )}
-            <dl className="mt-4">
-              <LedgerField label="Catégorie" value={category?.name ?? "Inconnue"} detail={category && !category.active ? "Catégorie fermée" : undefined} />
-              <LedgerField label="Créé le" value={formatDate(item.createdAt)} />
-              <LedgerField label="Dernière modification" value={formatDate(item.updatedAt)} />
-              <LedgerField label="Photo" value={item.imagePath || "Aucune référence"} />
-            </dl>
-          </LedgerSection>
-
-          <LedgerSection
-            index="02"
-            eyebrow="Options"
-            title="Personnalisations proposées"
+            eyebrow="Personnalisation"
+            title="Options proposées"
             description="Les minimums et maximums sont vérifiés avant l'ajout à la commande."
           >
             {item.optionGroups.length === 0 ? (
@@ -133,48 +148,49 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
                 Aucune option : le plat est ajouté tel quel.
               </p>
             ) : (
-              <div className="space-y-5">
+              <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
                 {item.optionGroups.map((group) => (
-                  <div key={group.id} className="border-t border-border pt-4">
+                  <section key={group.id} className="border-t border-border pt-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-display text-xl text-ink">{group.label}</h3>
+                      <h3 className="font-display text-2xl text-ink">{group.label}</h3>
                       <p className="text-xs text-ink-soft">
                         {group.required ? "Obligatoire" : "Facultatif"} · {group.minSelections} à{" "}
                         {group.maxSelections} choix
                       </p>
                     </div>
-                    <ul className="mt-2 flex flex-wrap gap-2">
+                    <ul className="mt-3 space-y-2">
                       {group.choices.map((choice) => (
                         <li
                           key={choice.id}
-                          className="border border-border bg-surface px-3 py-1.5 text-xs text-ink"
+                          className="flex items-baseline justify-between gap-3 border-b border-border/50 py-2 text-sm"
                         >
-                          {choice.label}
+                          <span className="text-ink">{choice.label}</span>
                           {choice.priceDeltaCents > 0 ? (
-                            <span className="ml-2 font-semibold text-forest tabular-nums">
+                            <span className="shrink-0 font-semibold text-forest tabular-nums">
                               +{formatXofAmount(choice.priceDeltaCents)}
                             </span>
-                          ) : null}
+                          ) : (
+                            <span className="text-xs text-ink-soft">Inclus</span>
+                          )}
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </section>
                 ))}
               </div>
             )}
           </LedgerSection>
 
           <LedgerSection
-            index="03"
-            eyebrow="Disponibilité"
-            title="Décisions et motifs"
-            description="Chaque changement de disponibilité est conservé, du plus récent au plus ancien."
-            action={<AvailabilityControl item={item} />}
+            index="02"
+            eyebrow="Service"
+            title="Historique de disponibilité"
+            description="Chaque changement est conservé avec son auteur et son motif."
           >
             {history.length === 0 ? (
               <p className="text-sm text-ink-soft">Aucun changement enregistré.</p>
             ) : (
-              <ol className="space-y-0">
+              <ol>
                 {history.map((entry, index) => (
                   <li
                     key={`${entry.at}-${index}`}
@@ -198,34 +214,66 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="04" eyebrow="Repères" title="Lecture rapide">
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-              <LedgerFigure
-                value={String(optionChoiceCount(item))}
-                label="Choix d'options"
-                note={`${item.optionGroups.length} groupe${item.optionGroups.length > 1 ? "s" : ""}`}
-              />
-              <LedgerFigure
-                value={String(history.length)}
-                label="Changements de disponibilité"
-                note="Historique conservé localement."
-              />
+          <LedgerSection index="03" eyebrow="Repères" title="Informations pratiques">
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
+              <LedgerFigure value={formatPrepMinutes(item.prepMinutes)} label="Préparation" />
+              <LedgerFigure value={String(optionChoiceCount(item))} label="Choix proposés" />
             </div>
-            <dl className="mt-6">
-              <LedgerField label="État actuel" value={availabilityLabel(item.availability)} />
-              <LedgerField
-                label="Motif en cours"
-                value={item.availabilityReason || "Aucun"}
-              />
+            <dl className="mt-5">
+              <LedgerField label="Catégorie" value={category?.name ?? "Inconnue"} detail={category && !category.active ? "Catégorie fermée" : undefined} />
+              <LedgerField label="Créé le" value={formatDate(item.createdAt)} />
+              <LedgerField label="Modifié le" value={formatDate(item.updatedAt)} />
+              <LedgerField label="Photos" value={String(photos.length)} />
             </dl>
+            <div className="mt-5 border-t border-border/60 pt-5">
+              <p className="eyebrow text-ink-soft">Disponibilité du service</p>
+              <div className="mt-3">
+                <AvailabilityControl item={item} />
+              </div>
+              {item.availabilityReason ? (
+                <p className="mt-3 text-sm text-ink-soft">Motif : {item.availabilityReason}</p>
+              ) : null}
+            </div>
           </LedgerSection>
 
-          <SignalStrip label="Aucune suppression" tone="neutral">
-            Retirer un plat du service ne l&apos;efface pas. La fiche, ses options et son historique
-            restent consultables.
+          <LedgerSection index="04" eyebrow="Composition" title="Repères alimentaires">
+            <div className="space-y-5">
+              <FoodFact label="Ingrédients" values={item.ingredients ?? []} />
+              <FoodFact label="Allergènes identifiés" values={item.allergens ?? []} />
+              <FoodFact label="Caractéristiques" values={item.dietaryTags ?? []} />
+            </div>
+            <p className="mt-5 border-t border-border/60 pt-4 text-xs leading-5 text-ink-soft">
+              Les informations sont saisies par l&apos;établissement. Faites confirmer les ingrédients
+              et allergènes auprès de la cuisine avant le service.
+            </p>
+          </LedgerSection>
+
+          <SignalStrip label="Allergènes : confirmation requise" tone="warning">
+            Une liste vide signifie « non renseigné », pas « sans allergène ». Ne déduisez jamais
+            la composition à partir du nom ou de la description.
           </SignalStrip>
         </aside>
       </div>
+    </div>
+  );
+}
+
+function FoodFact({ label, values }: { label: string; values: string[] }) {
+  return (
+    <div className="border-b border-border/60 pb-4 last:border-b-0 last:pb-0">
+      <h3 className="eyebrow text-ink-soft">{label}</h3>
+      {values.length > 0 ? (
+        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-ink">
+          {values.map((value, index) => (
+            <li key={`${value}-${index}`}>
+              {value}
+              {index < values.length - 1 ? <span className="ml-3 text-brand" aria-hidden="true">·</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-ink-soft">Non renseignés dans la fiche.</p>
+      )}
     </div>
   );
 }

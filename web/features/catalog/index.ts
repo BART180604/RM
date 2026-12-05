@@ -6,6 +6,7 @@ export { MenuItemEdit } from "./components/menu-item-edit";
 export { MenuItemForm } from "./components/menu-item-form";
 export { MenuOverview } from "./components/menu-overview";
 export { MenuThumb } from "./components/menu-thumb";
+export { DishGallery } from "./components/dish-gallery";
 export { useLocalMenu } from "./hooks/use-local-menu";
 export {
   availabilityLabel,
