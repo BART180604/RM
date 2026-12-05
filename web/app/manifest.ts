@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "RestauManager",
     short_name: "RestauManager",
     description: "Gestion des commandes, de la production, des livraisons et de la caisse",
-    start_url: "/",
+    start_url: "/connexion",
     display: "standalone",
     orientation: "portrait",
     background_color: "#F1ECDF",
