@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CustomersIcon, UserIcon } from "../../../shared/components/icons";
 import { Button } from "../../../shared/components/ui";
+import { useLocalOnboarding } from "../../onboarding/hooks/use-local-onboarding";
+import { saveOnboarding } from "../../onboarding/services/local-onboarding";
 
 const options = [
   {
@@ -22,13 +24,24 @@ const options = [
 
 export function OnboardingModeForm() {
   const router = useRouter();
+  const onboarding = useLocalOnboarding();
+  const hydrated = useRef(false);
   const [mode, setMode] = useState("independant");
+
+  useEffect(() => {
+    if (hydrated.current) {
+      return;
+    }
+    hydrated.current = true;
+    setMode(onboarding.mode === "EQUIPE" ? "equipe" : "independant");
+  }, [onboarding.mode]);
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        router.push(`/onboarding/etablissement?mode=${mode}`);
+        saveOnboarding({ mode: mode === "equipe" ? "EQUIPE" : "INDEPENDANT" });
+        router.push("/onboarding/etablissement");
       }}
       className="space-y-5"
     >

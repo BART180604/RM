@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function OnboardingModePage() {
   return (
     <AuthShell
-      eyebrow="Configuration · étape 1 sur 2"
+      eyebrow="Configuration · étape 1 sur 7"
       title="Comment souhaitez-vous travailler ?"
       description="Une question simple pour adapter les écrans. Vous pourrez changer ce choix plus tard."
     >

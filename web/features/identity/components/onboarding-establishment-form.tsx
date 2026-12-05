@@ -2,28 +2,61 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { TextField } from "../../../shared/components/ui";
 import { Button } from "../../../shared/components/ui";
+import { useLocalOnboarding } from "../../onboarding/hooks/use-local-onboarding";
+import { saveOnboarding } from "../../onboarding/services/local-onboarding";
+import { hasErrors, validateRestaurant } from "../../onboarding/services/onboarding-rules";
+import type { OnboardingRestaurant } from "../../onboarding/types/onboarding.types";
 
 const fieldClass =
   "min-h-12 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink transition-colors duration-quick focus:border-brand";
 
 export function OnboardingEstablishmentForm() {
   const router = useRouter();
+  const onboarding = useLocalOnboarding();
+  const hydrated = useRef(false);
+  const [restaurant, setRestaurant] = useState<OnboardingRestaurant>(onboarding.restaurant);
+  const [errors, setErrors] = useState<Partial<Record<"name" | "phone" | "city" | "address", string>>>(
+    {},
+  );
+
+  useEffect(() => {
+    if (hydrated.current) {
+      return;
+    }
+    hydrated.current = true;
+    setRestaurant(onboarding.restaurant);
+  }, [onboarding.restaurant]);
+
+  function update(field: keyof OnboardingRestaurant, value: string) {
+    setRestaurant((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const state = { ...onboarding, restaurant };
+    const nextErrors = validateRestaurant(state);
+    setErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      return;
+    }
+    saveOnboarding({ restaurant });
+    router.push("/onboarding/activite");
+  }
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        router.push("/tableau-de-bord");
-      }}
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit} className="space-y-5">
       <TextField
         id="etablissement-nom"
         label="Nom du restaurant"
         name="nom"
         placeholder="Ex. Nom du restaurant"
+        value={restaurant.name}
+        onChange={(event) => update("name", event.target.value)}
+        error={errors.name}
         required
       />
 
@@ -31,7 +64,13 @@ export function OnboardingEstablishmentForm() {
         <label htmlFor="etablissement-activite" className="mb-2 block text-sm font-semibold text-ink">
           Type d’activité
         </label>
-        <select id="etablissement-activite" name="activite" className={fieldClass} defaultValue="restauration">
+        <select
+          id="etablissement-activite"
+          name="activite"
+          className={fieldClass}
+          value={restaurant.activity}
+          onChange={(event) => update("activity", event.target.value)}
+        >
           <option value="restauration">Restauration sur place et à emporter</option>
           <option value="livraison">Repas préparés et livraison</option>
           <option value="traiteur">Traiteur et commandes spéciales</option>
@@ -45,6 +84,9 @@ export function OnboardingEstablishmentForm() {
         type="tel"
         inputMode="tel"
         placeholder="+229 00 00 00 00"
+        value={restaurant.phone}
+        onChange={(event) => update("phone", event.target.value)}
+        error={errors.phone}
         required
       />
 
@@ -54,6 +96,9 @@ export function OnboardingEstablishmentForm() {
           label="Ville"
           name="ville"
           placeholder="Cotonou"
+          value={restaurant.city}
+          onChange={(event) => update("city", event.target.value)}
+          error={errors.city}
           required
         />
         <TextField
@@ -61,6 +106,9 @@ export function OnboardingEstablishmentForm() {
           label="Adresse ou repère"
           name="adresse"
           placeholder="Quartier, rue, repère connu"
+          value={restaurant.address}
+          onChange={(event) => update("address", event.target.value)}
+          error={errors.address}
         />
       </div>
 
@@ -96,7 +144,7 @@ export function OnboardingEstablishmentForm() {
 
       <div className="flex flex-col gap-3 sm:flex-row-reverse">
         <Button type="submit" size="lg" fullWidth>
-          Accéder à l’accueil
+          Continuer
         </Button>
         <Link
           href="/onboarding"
