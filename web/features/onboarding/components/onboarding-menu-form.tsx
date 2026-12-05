@@ -139,7 +139,7 @@ export function OnboardingMenuForm() {
       setName("");
       setPrice(0);
       setFeedback(
-        `« ${item.name} » ajouté à la carte locale. Vous pourrez préciser la description et les options plus tard.`,
+        `« ${item.name} » ajouté à la carte. Vous pourrez préciser la description et les options plus tard.`,
       );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Le plat n'a pas pu être ajouté.");
@@ -149,7 +149,7 @@ export function OnboardingMenuForm() {
   return (
     <div className="space-y-6">
       <p className="rounded-2xl bg-surface-muted px-4 py-3 text-xs leading-5 text-ink-soft">
-        Ajoutez un ou deux plats pour rendre la démonstration lisible. Vous pourrez compléter la
+        Ajoutez un ou deux plats pour donner une première forme à votre carte. Vous pourrez compléter la
         carte, les options et les photos depuis l&apos;écran Menu.
       </p>
 
@@ -191,7 +191,7 @@ export function OnboardingMenuForm() {
             setErrors((current) => ({ ...current, priceCents: undefined }));
           }}
           error={errors.priceCents}
-          hint="Entier en XOF : 1500, jamais 1500,00."
+          hint="Entier en F CFA : 1 500, jamais 1 500,00."
           required
         />
 

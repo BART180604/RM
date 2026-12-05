@@ -78,7 +78,7 @@ export function RestaurantProfile() {
       action: "Paramètres du restaurant mis à jour",
       targetType: "PARAMETRE",
       targetId: "restaurant",
-      detail: `${draft.displayName.trim()} · ${draft.city.trim()} · horaires conservés localement.`,
+      detail: `${draft.displayName.trim()} · ${draft.city.trim()} · horaires conservés ici.`,
     });
     setFeedback("Paramètres du restaurant enregistrés sur cet appareil.");
   }
@@ -214,14 +214,14 @@ export function RestaurantProfile() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">
-              Devise fixe : XOF, montants entiers sans décimale. Fuseau : Africa/Porto-Novo.
+              Devise fixe : F CFA, montants entiers sans décimale. Fuseau : Africa/Porto-Novo.
             </p>
             <Button type="submit">Enregistrer le restaurant</Button>
           </div>
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Aperçu" title="Ce que verra le client">
+          <LedgerSection index="03" eyebrow="Vue" title="Ce que verra le client">
             <p className="font-display text-2xl text-ink">
               {draft.displayName || "Nom du restaurant"}
             </p>
@@ -240,14 +240,14 @@ export function RestaurantProfile() {
 
           <LedgerSection index="04" eyebrow="Réglages fixes" title="Non modifiables ici">
             <dl>
-              <LedgerField label="Devise" value="XOF · sans décimale" />
+              <LedgerField label="Devise" value="F CFA · sans décimale" />
               <LedgerField label="Fuseau horaire" value="Africa/Porto-Novo" />
               <LedgerField label="Logo" value="Monogramme" detail="Envoi de fichier différé." />
             </dl>
           </LedgerSection>
 
           <SignalStrip label="Portée réelle" tone="neutral">
-            Modifier ces valeurs ne change ni le nom du tenant ni les droits d&apos;accès. Le backend
+            Modifier ces valeurs ne change ni le nom du restaurant ni les droits d&apos;accès. La version en ligne
             devra valider l&apos;appartenance avant toute écriture.
           </SignalStrip>
         </aside>

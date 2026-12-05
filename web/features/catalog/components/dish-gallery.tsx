@@ -36,7 +36,7 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
     return (
       <Image
         src={path}
-        alt={`${isDemo ? "Visuel de démonstration" : dishName} — photo ${index + 1}`}
+        alt={`${isDemo ? "Photographie d'exemple" : dishName} — photo ${index + 1}`}
         fill
         preload={main}
         unoptimized
@@ -75,7 +75,7 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
           </div>
         </div>
         <p className="dish-gallery__caption">
-          {isDemo ? "Visuel de démonstration · à remplacer" : "Photographie du plat"}
+          {isDemo ? "Photographie d'exemple" : "Photographie du plat"}
         </p>
       </div>
     );
@@ -132,7 +132,7 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
         </div>
       ) : (
         <p className="dish-gallery__caption">
-          {isDemo ? "Visuel de démonstration · à remplacer" : "Photographie du plat"}
+          {isDemo ? "Photographie d'exemple" : "Photographie du plat"}
         </p>
       )}
     </section>

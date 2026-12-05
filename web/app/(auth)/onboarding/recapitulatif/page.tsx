@@ -11,7 +11,7 @@ export default function OnboardingSummaryPage() {
     <OnboardingShell
       step={7}
       title="Tout est prêt pour un premier service."
-      description="Vérifiez les choix, corrigez ce qui doit l'être, puis terminez la configuration locale."
+      description="Vérifiez les choix, corrigez ce qui doit l'être, puis terminez la configuration sur cet appareil."
     >
       <OnboardingSummary />
     </OnboardingShell>

@@ -75,7 +75,7 @@ export function OnboardingPaymentForm() {
         </legend>
         <p className="mt-1 text-sm text-ink-soft">
           Choisissez uniquement ce qui existe réellement dans votre restaurant. Les intégrations
-          seront ajoutées côté serveur.
+          seront ajoutées dans la version en ligne.
         </p>
         <div className="mt-3 space-y-3">
           {methodOrder.map((method) => {

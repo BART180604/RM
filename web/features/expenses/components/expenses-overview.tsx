@@ -107,7 +107,7 @@ export function ExpensesOverview() {
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <DemoNote />
             <span className="text-xs text-ink-soft">
-              Les montants sont des entiers en XOF, sans décimale.
+              Les montants sont des entiers en F CFA, sans décimale.
             </span>
           </div>
         </div>
@@ -227,7 +227,7 @@ export function ExpensesOverview() {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-display text-xl text-ink">{expense.label}</p>
                         <StatusBadge tone={expense.origin === "demo" ? "lavender" : "sage"}>
-                          {expense.origin === "demo" ? "Exemple" : "Local"}
+                          {expense.origin === "demo" ? "Exemple" : "Ici"}
                         </StatusBadge>
                         <StatusBadge tone={expense.status === "ANNULEE" ? "danger" : "neutral"}>
                           {expense.status === "ANNULEE" ? "Annulée" : "Enregistrée"}

@@ -246,8 +246,8 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         <footer className="pt-4 text-center text-xs text-ink-soft">
           <p className="font-semibold text-ink">{paymentOutcomeLabel(outcome)}</p>
           <p className="mt-2">
-            Document de démonstration, sans valeur fiscale. Les montants sont en francs CFA
-            (XOF), sans décimale.
+            Document indicatif, sans valeur fiscale. Les montants sont en francs CFA
+            (F CFA), sans décimale.
           </p>
           <p className="mt-1">
             Imprimé depuis cet appareil · {formatDateTime(new Date().toISOString())}
@@ -259,9 +259,8 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         <SignalStrip label="Pas une facture certifiée" tone="warning">
           <span className="inline-flex items-start gap-2">
             <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-            Ce reçu ne remplace pas une facture normalisée ni une preuve de paiement prestataire. Il
-            doit rester marqué comme document de démonstration tant que la numérotation et la
-            signature ne viennent pas du serveur.
+            Ce reçu ne remplace pas une facture normalisée ni une preuve de paiement du prestataire.
+            La numérotation et la signature doivent être confirmées par le service compétent.
           </span>
         </SignalStrip>
       </div>

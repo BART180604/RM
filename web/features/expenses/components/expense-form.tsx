@@ -140,7 +140,7 @@ export function ExpenseForm() {
                 value={draft.amount}
                 onChange={(event) => update("amount", event.target.value)}
                 placeholder="42 500"
-                hint="Entier, sans décimale. La devise XOF ne se saisit pas."
+                hint="Entier, sans décimale. La devise F CFA ne se saisit pas."
                 error={errors.amount}
                 required
               />
@@ -190,7 +190,7 @@ export function ExpenseForm() {
             index="02"
             eyebrow="Auteur"
             title="Qui engage la dépense"
-            description="Le nom saisi reste indicatif dans cet aperçu. En production, l'auteur viendra de la session serveur."
+            description="Le nom saisi est indicatif. Pour une dépense partagée, l'auteur doit être lié à une session sécurisée."
           >
             <TextField
               id="expense-author"
@@ -210,7 +210,7 @@ export function ExpenseForm() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Aperçu" title="Ligne qui sera ajoutée">
+          <LedgerSection index="03" eyebrow="Vue" title="Ligne qui sera ajoutée">
             <p className="font-display text-xl text-ink">{draft.label || "Libellé à compléter"}</p>
             <p className="mt-1 text-sm text-ink-soft">
               {draft.category ? expenseCategoryLabels[draft.category] : "Catégorie à choisir"} ·{" "}

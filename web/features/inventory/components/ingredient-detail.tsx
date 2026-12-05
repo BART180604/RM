@@ -32,7 +32,7 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
     return (
       <EmptyState
         title="Ingrédient introuvable"
-        description="Cet ingrédient n'existe pas dans l'aperçu local."
+        description="Cet ingrédient n'est pas disponible sur cet appareil."
         action={
           <Link
             href="/stocks"
@@ -142,7 +142,7 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
               <LedgerField
                 label="Coût unitaire estimé"
                 value={formatXofAmount(ingredient.costPerUnitCents, "XOF")}
-                detail="Coût saisi dans l'aperçu, pas un prix d'achat confirmé."
+                detail="Coût indicatif, pas un prix d'achat confirmé."
               />
               <LedgerField label="Fournisseur" value={ingredient.supplier || "Non renseigné"} />
               <LedgerField label="État" value={ingredient.active ? "Actif" : "Désactivé"} />

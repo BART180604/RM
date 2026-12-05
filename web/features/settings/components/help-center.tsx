@@ -15,14 +15,14 @@ import {
 
 const faq = [
   {
-    question: "Les données de cet aperçu sont-elles envoyées quelque part ?",
+    question: "Où sont conservées les données ?",
     answer:
-      "Non. Les commandes, paiements, réservations, dépenses et réglages restent dans le stockage local de ce navigateur. Aucun appel à l'API n'est effectué.",
+      "Les commandes, paiements, réservations, dépenses et réglages saisis ici restent sur cet appareil. Aucun envoi automatique n'est effectué.",
   },
   {
     question: "Un paiement mobile money peut-il apparaître « payé » hors ligne ?",
     answer:
-      "Non. Un paiement électronique ne sera déclaré confirmé qu'après vérification du prestataire. Hors ligne, seul un brouillon avec clé idempotente peut être conservé.",
+      "Non. Un paiement électronique ne sera déclaré confirmé qu'après vérification du prestataire. Hors ligne, seul un brouillon avec protection anti-doublon peut être conservé.",
   },
   {
     question: "Faut-il utiliser les réservations et le plan de salle ?",
@@ -37,17 +37,17 @@ const faq = [
   {
     question: "Qui peut voir les montants et les rôles ?",
     answer:
-      "Dans cet aperçu, toute personne ayant accès au navigateur. En production, l'API devra filtrer par tenant et par rôle, et journaliser les actions sensibles.",
+      "Toute personne ayant accès à cet appareil. Dans un espace partagé, limitez les accès par restaurant et par rôle, et gardez une trace des actions sensibles.",
   },
   {
     question: "Les notifications sont-elles réellement envoyées ?",
     answer:
-      "Non. Les préférences décrivent seulement une intention. Les canaux SMS, e-mail, WhatsApp et push nécessiteront un fournisseur configuré côté serveur.",
+      "Non. Les préférences décrivent une intention. Aucun canal SMS, e-mail, WhatsApp ou notification n'est connecté depuis cet écran.",
   },
   {
     question: "Peut-on restaurer une sauvegarde depuis cet écran ?",
     answer:
-      "Non. La sauvegarde et l'exercice de restauration se préparent hors de l'application, selon la procédure d'exploitation. Un bouton local ne prouverait rien.",
+      "Non. La sauvegarde et l'exercice de restauration se préparent selon la procédure d'exploitation, en dehors de cet écran.",
   },
 ];
 
@@ -98,8 +98,8 @@ export function HelpCenter() {
     <div className="space-y-10">
       <SettingsPageHeader
         code="SET-09"
-        title="Comprendre l'aperçu avant de le confondre avec le service."
-        description="Les réponses ci-dessous décrivent ce que cette version locale fait réellement, et ce qui restera à brancher et à valider."
+        title="Des réponses claires pour votre service."
+        description="Retrouvez les repères utiles sur les données, les accès, les paiements et les opérations."
       />
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
@@ -107,7 +107,7 @@ export function HelpCenter() {
           <LedgerSection
             index="01"
             eyebrow="Questions fréquentes"
-            title="Ce que l'aperçu fait, et ne fait pas"
+            title="Les règles de fonctionnement"
             description="Chaque réponse peut être lue sans jargon et sans supposer une connexion."
           >
             <div className="divide-y divide-border/70">
@@ -140,7 +140,7 @@ export function HelpCenter() {
             index="02"
             eyebrow="Support"
             title="Préparer un signalement utile"
-            description="Le contact exact sera fixé avec le restaurant pilote. En attendant, rassembler ces éléments évite les allers-retours."
+            description="Le contact exact sera fixé avec le restaurant. En attendant, rassembler ces éléments évite les allers-retours."
           >
             <ol className="space-y-3 text-sm text-ink-soft">
               <li>1. Noter l&apos;écran et l&apos;action tentée, en français simple.</li>
@@ -152,7 +152,7 @@ export function HelpCenter() {
             <div className="mt-6 border-l-4 border-l-forest bg-surface px-4 py-3">
               <p className="eyebrow text-ink-soft">Contact</p>
               <p className="mt-1 text-sm text-ink">
-                Adresse et numéro de support à confirmer avec le pilote. Aucun contact fictif
+                Adresse et numéro de support à confirmer avec le restaurant. Aucun contact inventé
                 n&apos;est affiché pour éviter un faux canal.
               </p>
             </div>
@@ -172,22 +172,22 @@ export function HelpCenter() {
                 }
                 detail="Aucun envoi automatique n'est déclenché."
               />
-              <LedgerField label="Devise" value="XOF · montants entiers" />
+              <LedgerField label="Devise" value="F CFA · montants entiers" />
               <LedgerField label="Fuseau" value="Africa/Porto-Novo" />
               <LedgerField label="Mode" value={modeLabels[settings.preferences.mode]} />
               <LedgerField
                 label="Modules actifs"
                 value={String(activeModuleCount(settings.preferences))}
               />
-              <LedgerField label="Version" value="Aperçu local" detail="Sans API ni migration." />
+              <LedgerField label="Données" value="Sur cet appareil" detail="Aucune synchronisation automatique." />
             </dl>
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Stockage" title="Données présentes">
+          <LedgerSection index="04" eyebrow="Sur cet appareil" title="Données présentes">
             <p className="text-sm text-ink-soft">
               {presentKeys.length === 0
                 ? "Aucune donnée métier n'est encore enregistrée sur cet appareil."
-                : `${presentKeys.length} espace${presentKeys.length > 1 ? "s" : ""} de stockage local détecté${presentKeys.length > 1 ? "s" : ""}.`}
+                : `${presentKeys.length} espace${presentKeys.length > 1 ? "s" : ""} de données présent${presentKeys.length > 1 ? "s" : ""} sur cet appareil.`}
             </p>
             <ul className="mt-3 space-y-2 text-xs text-ink-soft">
               {stores.map((store) => {
@@ -208,7 +208,7 @@ export function HelpCenter() {
             </ul>
           </LedgerSection>
 
-          <SignalStrip label="À valider par le pilote" tone="warning">
+          <SignalStrip label="À confirmer avec le restaurant" tone="warning">
             <span className="inline-flex items-start gap-2">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
               Aucune de ces réponses ne remplace un essai terrain. Les observations doivent être

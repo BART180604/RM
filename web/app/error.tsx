@@ -19,8 +19,8 @@ export default function ErrorPage({
   return (
     <SystemNotice
       code="Erreur inattendue"
-      title="L'écran n'a pas pu s'afficher."
-      description="Le travail déjà enregistré dans ce navigateur reste intact. Vous pouvez réessayer, ou revenir à la présentation pour reprendre le parcours."
+      title="Oups. L'écran a calé."
+      description="Le travail déjà enregistré sur cet appareil reste intact. Réessayez, ou revenez à l'accueil pour reprendre le parcours."
       actions={
         <>
           <Button onClick={() => retry()} size="lg">
@@ -28,9 +28,9 @@ export default function ErrorPage({
           </Button>
           <Link
             href="/"
-            className="inline-flex min-h-12 items-center justify-center rounded-pill border border-border bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-surface-muted"
+            className="inline-flex min-h-12 items-center justify-center rounded-pill border-2 border-ink bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
           >
-            Retour à la présentation
+            Retour à l&apos;accueil
           </Link>
         </>
       }

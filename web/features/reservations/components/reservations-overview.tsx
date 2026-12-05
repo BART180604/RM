@@ -114,7 +114,7 @@ export function ReservationsOverview() {
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
         <span className="text-xs text-ink-soft">
-          Les réservations d&apos;exemple sont fictives ; aucune confirmation n&apos;est envoyée.
+          Les réservations d&apos;exemple sont illustratives ; aucune confirmation n&apos;est envoyée.
         </span>
       </div>
 

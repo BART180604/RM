@@ -53,7 +53,7 @@ function summaryCsv(
   categories: { label: string; amountCents: number; count: number }[],
 ): string {
   const lines = [
-    ["Rapport financier local", `${from} au ${to}`],
+    ["Rapport financier indicatif", `${from} au ${to}`],
     ["Encaissements confirmés", summary.confirmedIncomeCents],
     ["Paiements en attente", summary.pendingCents],
     ["Corrections", summary.correctionCents],
@@ -150,7 +150,7 @@ export function FinancialReport() {
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <DemoNote />
-            <span className="text-xs text-ink-soft">Montants entiers en XOF, fuseau Porto-Novo.</span>
+            <span className="text-xs text-ink-soft">Montants entiers en F CFA, fuseau Porto-Novo.</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -194,7 +194,7 @@ export function FinancialReport() {
                 financialMovementsToCsv(periodMovements),
                 `restaumanager-mouvements-${from}-${to}.csv`,
               );
-              setFeedback("Mouvements exportés en CSV local. Aucun envoi serveur.");
+              setFeedback("Mouvements exportés en CSV local. Rien n'est envoyé.");
             }}
             disabled={periodMovements.length === 0}
           >
@@ -208,7 +208,7 @@ export function FinancialReport() {
                 summaryCsv(from, to, summary, categories),
                 `restaumanager-rapport-${from}-${to}.csv`,
               );
-              setFeedback("Synthèse exportée en CSV local. Aucun envoi serveur.");
+              setFeedback("Synthèse exportée en CSV local. Rien n'est envoyé.");
             }}
           >
             <DownloadIcon className="h-4 w-4" />
@@ -378,10 +378,10 @@ export function FinancialReport() {
             </dl>
           </LedgerSection>
 
-          <SignalStrip label="Aperçu local" tone="warning">
+          <SignalStrip label="Exemple" tone="warning">
             <span className="inline-flex items-start gap-2">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              Ce rapport agrège des données locales et fictives. Il ne doit pas servir de base à
+              Ce rapport agrège des exemples locaux. Il ne doit pas servir de base à
               une déclaration fiscale ou à un partage avec un tiers.
             </span>
           </SignalStrip>
@@ -391,7 +391,7 @@ export function FinancialReport() {
           <div className="border-l-4 border-l-forest bg-surface px-4 py-3">
             <p className="eyebrow text-ink-soft">Suite</p>
             <p className="mt-1 text-sm text-ink">
-              Le rapport définitif sera calculé côté serveur, avec les mêmes filtres de tenant et
+              Le rapport définitif sera calculé dans la version en ligne, avec les mêmes filtres de restaurant et
               d&apos;établissement que le reste de l&apos;application.
             </p>
           </div>

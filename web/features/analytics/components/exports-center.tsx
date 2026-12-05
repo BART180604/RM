@@ -124,8 +124,8 @@ export function ExportsCenter() {
             Sortir les chiffres sans les trahir.
           </h1>
           <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Chaque export est fabriqué dans le navigateur, à partir des données locales et des
-            exemples. Aucun fichier n&apos;est envoyé à un serveur.
+            Chaque export est fabriqué sur cet appareil, à partir des données de cet appareil et des
+            exemples. Aucun fichier ne quitte cet appareil.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <DemoNote />
@@ -161,7 +161,7 @@ export function ExportsCenter() {
         >
           <dl>
             <LedgerField label="Lignes" value={String(movements.length)} />
-            <LedgerField label="Période" value="Tout l'historique local" />
+            <LedgerField label="Période" value="Tout l'historique de cet appareil" />
             <LedgerField label="Colonnes" value="10" detail="Date, type, sens, montant, statut…" />
           </dl>
           <Button
@@ -185,7 +185,7 @@ export function ExportsCenter() {
           <dl>
             <LedgerField label="Lignes" value={String(allExpenses.length)} />
             <LedgerField label="Annulées" value={String(allExpenses.filter((item) => item.status === "ANNULEE").length)} />
-            <LedgerField label="Montants" value="XOF entiers" detail="Aucune décimale exportée." />
+            <LedgerField label="Montants" value="F CFA entiers" detail="Aucune décimale exportée." />
           </dl>
           <Button
             type="button"
@@ -237,17 +237,17 @@ export function ExportsCenter() {
         <LedgerSection
           index="04"
           eyebrow="Limites"
-          title="Ce qu'un export local ne prouve pas"
+          title="Ce qu'un export indicatif ne prouve pas"
           description="Un fichier téléchargé peut être modifié. Il ne vaut pas archive comptable."
         >
           <ul className="space-y-3 text-sm text-ink-soft">
-            <li>Aucune signature, aucun scellement et aucun horodatage serveur.</li>
-            <li>Les données de démonstration sont mêlées aux lignes locales, avec leur origine indiquée.</li>
+            <li>Aucune signature, aucun scellement ni horodatage officiel.</li>
+            <li>Les données d&apos;exemple sont mêlées aux lignes saisies ici, avec leur origine indiquée.</li>
             <li>Un export ne remplace pas le journal d&apos;audit ni les pièces justificatives.</li>
             <li>Les données personnelles doivent être limitées au strict nécessaire avant partage.</li>
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
-            <StatusBadge tone="lavender">Généré dans le navigateur</StatusBadge>
+            <StatusBadge tone="lavender">Généré sur cet appareil</StatusBadge>
             <StatusBadge tone="warning">Non certifié</StatusBadge>
           </div>
         </LedgerSection>
@@ -256,7 +256,7 @@ export function ExportsCenter() {
           <SignalStrip label="Aucun envoi" tone="warning">
             <span className="inline-flex items-start gap-2">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              Le bouton crée un fichier local. Il n&apos;appelle aucune API et ne transmet aucune
+              Le bouton crée un fichier local. Il ne transmet aucune
               donnée à un tiers.
             </span>
           </SignalStrip>

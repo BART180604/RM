@@ -89,7 +89,7 @@ export function demoSessions(now: Date = new Date()): DemoSettingsSession[] {
   return [
     {
       id: "SESSION-DEMO-COURANTE",
-      device: "Navigateur de cet appareil",
+      device: "Cet appareil",
       location: "Cotonou, Bénin",
       lastSeenAt: at(1),
       current: true,
@@ -97,7 +97,7 @@ export function demoSessions(now: Date = new Date()): DemoSettingsSession[] {
     },
     {
       id: "SESSION-DEMO-MOBILE",
-      device: "Téléphone Android · PWA",
+      device: "Téléphone Android",
       location: "Porto-Novo, Bénin",
       lastSeenAt: at(320),
       current: false,
@@ -352,7 +352,7 @@ export function formatOpeningHours(hours: OpeningHours[]): string {
   }
   const open = hours.filter((day) => !day.closed);
   if (open.length === 0) {
-    return "Toujours fermé dans cet aperçu";
+    return "Fermé tous les jours";
   }
   const first = open[0];
   const last = open[open.length - 1];
@@ -394,7 +394,7 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
       key: "profil",
       code: "SET-01",
       title: "Profil utilisateur",
-      description: "Nom, contact et rôle affiché. Le mot de passe reste géré par la future authentification serveur.",
+      description: "Nom, contact et rôle affiché. Le mot de passe n'est pas géré dans cette rubrique.",
       href: "/parametres/profil",
       state: profileComplete ? "Contact renseigné" : "À compléter",
       tone: profileComplete ? "success" : "warning",
@@ -447,7 +447,7 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
       key: "etablissements",
       code: "SET-06",
       title: "Établissements",
-      description: "Points de vente rattachés au même tenant. Une fermeture conserve l'historique.",
+      description: "Points de vente du même restaurant. Une fermeture conserve l'historique.",
       href: "/parametres/etablissements",
       state: `${activeEstablishments.length} actif${activeEstablishments.length > 1 ? "s" : ""} · aucun identifiant éditable`,
       tone: "neutral",
@@ -457,9 +457,9 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
       key: "securite",
       code: "SET-07",
       title: "Sécurité et sessions",
-      description: "Sessions connues, déconnexion et MFA. Le backend reste l'autorité d'accès.",
+      description: "Sessions connues, déconnexion et double vérification des accès.",
       href: "/parametres/securite",
-      state: "Aperçu local · aucune révocation serveur",
+      state: "Déconnexion à distance indisponible",
       tone: "warning",
       order: 7,
     },
@@ -477,9 +477,9 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
       key: "aide",
       code: "SET-09",
       title: "Aide et support",
-      description: "Questions fréquentes, contact et diagnostic simple de cet aperçu.",
+      description: "Questions fréquentes, contact et diagnostic de cet appareil.",
       href: "/parametres/aide",
-      state: "FAQ · diagnostic local",
+      state: "FAQ · état de l'appareil",
       tone: "sage",
       order: 9,
     },

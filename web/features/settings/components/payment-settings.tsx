@@ -74,7 +74,7 @@ export function PaymentSettingsForm() {
       targetId: "paiements",
       detail: `${draft.methods.filter((method) => method.enabled).length} moyens activés · aucune clé de prestataire stockée.`,
     });
-    setFeedback("Moyens de paiement enregistrés localement. Aucune intégration n'est activée.");
+    setFeedback("Moyens de paiement enregistrés ici. Aucune intégration n'est activée.");
   }
 
   const mobileEnabled = draft.methods.find((method) => method.method === "mobile-money")?.enabled;
@@ -148,7 +148,7 @@ export function PaymentSettingsForm() {
                               ? "Terminal de la banque…"
                               : "Banque émettrice…"
                         }
-                        hint="Un simple libellé. Aucun numéro de compte, aucune clé API."
+                        hint="Un simple libellé. Aucun numéro de compte, aucune clé secrète."
                       />
                     </div>
                   ) : null}
@@ -161,7 +161,7 @@ export function PaymentSettingsForm() {
             index="02"
             eyebrow="Intégration"
             title="Ce qui reste à brancher"
-            description="Un libellé n'est pas une intégration. L'état ci-dessous sera piloté par l'API et le prestataire."
+            description="Un libellé n'est pas une intégration. L'état ci-dessous sera piloté par la version en ligne et le prestataire."
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField
@@ -192,24 +192,24 @@ export function PaymentSettingsForm() {
               <LedgerField
                 label="Mobile money"
                 value={mobileEnabled ? "Activé · intégration non configurée" : "Désactivé"}
-                detail="Un webhook authentifié et idempotent sera requis."
+                detail="Une confirmation signée du prestataire, sans doublon, sera exigée."
               />
               <LedgerField
                 label="Carte bancaire"
                 value={cardEnabled ? "Activée · terminal non connecté" : "Désactivée"}
-                detail="Aucune donnée de carte sensible ne sera stockée côté client."
+                detail="Aucune donnée de carte sensible ne sera conservée."
               />
               <LedgerField
                 label="Clés et secrets"
-                value="Aucun dans cet aperçu"
-                detail="Ils resteront hors dépôt et hors du navigateur."
+                value="Aucun secret enregistré"
+                detail="Ils resteront hors dépôt et hors de cet appareil."
               />
             </dl>
           </LedgerSection>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">
-              Le montant reste en XOF entier, sans décimale ni flottant.
+              Le montant reste en F CFA entier, sans décimale ni flottant.
             </p>
             <Button type="button" onClick={save}>
               Enregistrer les moyens
@@ -232,9 +232,8 @@ export function PaymentSettingsForm() {
             <div className="flex gap-3">
               <KeyIcon className="mt-0.5 h-5 w-5 text-forest" />
               <p className="text-sm text-ink-soft">
-                Les clés d&apos;API, mots de passe de prestataire et secrets de webhook ne doivent
-                jamais apparaître dans un formulaire web, un journal ou une variable{" "}
-                <code className="rounded bg-inset px-1 py-0.5 text-xs">NEXT_PUBLIC_*</code>.
+                Les clés secrètes et les codes de prestataire ne doivent jamais apparaître dans un
+                formulaire, un journal ou un réglage public.
               </p>
             </div>
           </LedgerSection>
@@ -242,14 +241,14 @@ export function PaymentSettingsForm() {
           <div className="flex gap-3 border-l-4 border-l-warning bg-warning-surface px-4 py-3">
             <AlertIcon className="mt-0.5 h-5 w-5 text-warning-ink" />
             <p className="text-sm text-ink">
-              Cet aperçu ne déclenche aucun encaissement, aucun remboursement et aucune
-              réconciliation de caisse.
+              Aucun encaissement, remboursement ou rapprochement de caisse n&apos;est déclenché depuis
+              cet écran.
             </p>
           </div>
 
-          <SignalStrip label="Portée locale" tone="neutral">
-            Enregistrer ce formulaire ne modifie que cet appareil. L&apos;API devra refuser toute
-            configuration hors du tenant et du rôle autorisé.
+          <SignalStrip label="Sur cet appareil" tone="neutral">
+            Les choix enregistrés restent sur cet appareil. Le restaurant et le rôle autorisé doivent
+            être vérifiés avant toute configuration active.
           </SignalStrip>
         </aside>
       </div>

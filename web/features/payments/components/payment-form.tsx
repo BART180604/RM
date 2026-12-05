@@ -143,11 +143,11 @@ export function PaymentForm({ orderId }: { orderId: string }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <StatusBadge tone="neutral">Enregistrement local et idempotent</StatusBadge>
+        <StatusBadge tone="neutral">Enregistrement ici, sans doublon</StatusBadge>
       </div>
 
       <p className="rounded-2xl border-l-2 border-warning bg-warning-surface px-4 py-3 text-sm text-warning-ink">
-        Un paiement mobile money ou carte reste « En attente » tant que le backend n’a pas confirmé le prestataire.
+        Un paiement mobile money ou carte reste « En attente » tant que la version en ligne n’a pas confirmé le prestataire.
         Aucun bouton ne simule cette confirmation.
       </p>
 
@@ -155,7 +155,7 @@ export function PaymentForm({ orderId }: { orderId: string }) {
         <Card>
           <CardHeader
             title="Moyens de paiement"
-            description="Saisissez des montants entiers en XOF, sans décimale."
+            description="Saisissez des montants entiers en F CFA, sans décimale."
             action={<StatusBadge tone="sage">Reste : {remainingLabel}</StatusBadge>}
           />
           <CardContent>
@@ -255,7 +255,7 @@ export function PaymentForm({ orderId }: { orderId: string }) {
             <Card>
               <CardHeader
                 title="Paiements créés"
-                description="Enregistrés localement avec une clé d’idempotence."
+                description="Enregistrés ici avec une protection anti-doublon."
                 action={<CheckIcon className="h-5 w-5 text-forest" />}
               />
               <CardContent>

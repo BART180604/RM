@@ -750,12 +750,8 @@
   }
 }
 
-/* Mode atelier : surfaces d'exploitation (commandes, production, caisse, stocks).
-   Bascule l'identité éditoriale vers une interface opérationnelle : sans empattements,
-   grain désactivé, ombres et rayons discrets, labels compacts mais lisibles.
-   Les surfaces de lecture (menu, rapports, paramètres…) restent en mode éditorial. */
+/* En exploitation, les surfaces restent discrètes et la hiérarchie éditoriale demeure. */
 .mode-atelier {
-  --display-family: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --grain-opacity: 0;
   --radius-card-size: 0.75rem;
   --radius-inset-size: 0.5rem;

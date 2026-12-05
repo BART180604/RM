@@ -4,7 +4,7 @@ import type { CashSession } from "../types/cash.types";
 const opened = createCashSession({
   id: "CASSE-DEMO-01",
   openedAt: "2026-11-29T07:55:00.000Z",
-  openedBy: "Caissière pilote",
+  openedBy: "Caissière du jour",
   openingAmountCents: 10000,
   currency: "XOF",
 });

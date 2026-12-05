@@ -48,7 +48,7 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
     return (
       <EmptyState
         title="Fiche introuvable"
-        description="Cette fiche n'existe pas dans l'aperçu local."
+        description="Cette fiche n'est pas disponible sur cet appareil."
         action={
           <Link
             href="/equipe"
@@ -206,7 +206,7 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
           <LedgerSection index="04" eyebrow="Action sensible" title="Changer l'accès">
             {member.role === "PROPRIETAIRE" ? (
               <SignalStrip label="Propriétaire" tone="warning">
-                Le propriétaire ne peut pas être désactivé dans cet aperçu. C&apos;est une règle
+                Le propriétaire ne peut pas être désactivé. C&apos;est une règle
                 de continuité, pas un oubli.
               </SignalStrip>
             ) : member.status === "DESACTIVE" ? (

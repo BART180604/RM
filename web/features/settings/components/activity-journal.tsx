@@ -77,7 +77,7 @@ export function ActivityJournal() {
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
         <span className="text-xs text-ink-soft">
-          Les lignes « Exemple » sont fictives. Les lignes locales proviennent de cet appareil.
+          Les lignes « Exemple » sont illustratives. Les lignes saisies ici proviennent de cet appareil.
         </span>
       </div>
 
@@ -146,23 +146,23 @@ export function ActivityJournal() {
         <aside className="space-y-8">
           <LedgerSection index="02" eyebrow="Conservation" title="Ce qui est conservé">
             <ul className="space-y-3 text-sm text-ink-soft">
-              <li>Auteur de l&apos;action, date UTC, cible et détail.</li>
+              <li>Auteur de l&apos;action, date et heure, cible et détail.</li>
               <li>Motif obligatoire pour une annulation ou une absence.</li>
               <li>Aucun écrasement d&apos;une ligne antérieure.</li>
               <li>Aucune donnée de carte ni secret dans le détail.</li>
             </ul>
           </LedgerSection>
 
-          <SignalStrip label="Journal local" tone="warning">
-            Ce registre ne remplace pas le journal d&apos;audit serveur. L&apos;API devra écrire les
-            actions sensibles dans une table durable, avec isolation tenant.
+          <SignalStrip label="Journal conservé sur cet appareil" tone="warning">
+            Ce registre ne remplace pas le journal d&apos;audit officiel. La version en ligne devra écrire les
+            actions sensibles dans un registre durable, avec une séparation par restaurant.
           </SignalStrip>
 
           <div className="border-l-4 border-l-forest bg-surface px-4 py-3">
             <p className="eyebrow text-ink-soft">Purge</p>
             <p className="mt-1 text-sm text-ink">
               Aucune purge n&apos;est proposée ici. La durée de conservation sera fixée avec le
-              pilote et documentée.
+              restaurant et documentée.
             </p>
           </div>
         </aside>

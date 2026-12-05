@@ -212,7 +212,7 @@ describe("journal du service", () => {
   it("dit explicitement quand un jour n'a aucune ecriture", () => {
     const journal = buildServiceJournal(input(), day);
     assert.deepEqual(Object.values(journal.completeness), [false, false, false, false, false]);
-    assert.equal(journal.alerts[0]?.label, "Jour sans écriture locale");
+    assert.equal(journal.alerts[0]?.label, "Jour sans écriture");
     assert.equal(journal.entries.length, 0);
   });
 

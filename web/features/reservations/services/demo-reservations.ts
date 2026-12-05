@@ -26,7 +26,7 @@ function demoEvent(
     type: "CREATION",
     label,
     detail,
-    author: "Démonstration",
+    author: "Exemple",
     at,
   };
 }
@@ -58,7 +58,7 @@ export function demoReservations(now: Date = new Date()): Reservation[] {
         demoEvent(
           "RES-DEMO-01",
           "Réservation confirmée",
-          "Données fictives de démonstration : le repas du jour est confirmé.",
+          "Exemple : le repas du jour est confirmé.",
           buildStartsAt(yesterday, "18:12"),
         ),
       ],
@@ -84,7 +84,7 @@ export function demoReservations(now: Date = new Date()): Reservation[] {
         demoEvent(
           "RES-DEMO-02",
           "Réservation confirmée",
-          "Données fictives de démonstration : créneau confirmé par WhatsApp.",
+          "Exemple : créneau confirmé par WhatsApp.",
           buildStartsAt(yesterday, "09:40"),
         ),
       ],
@@ -110,7 +110,7 @@ export function demoReservations(now: Date = new Date()): Reservation[] {
         demoEvent(
           "RES-DEMO-03",
           "Réservation enregistrée",
-          "Données fictives de démonstration : demande reçue, aucune table attribuée.",
+          "Exemple : demande reçue, aucune table attribuée.",
           buildStartsAt(today, "08:15"),
         ),
       ],
@@ -136,7 +136,7 @@ export function demoReservations(now: Date = new Date()): Reservation[] {
         demoEvent(
           "RES-DEMO-04",
           "Réservation confirmée",
-          "Données fictives de démonstration : réservation de demain.",
+          "Exemple : réservation de demain.",
           buildStartsAt(today, "10:05"),
         ),
       ],

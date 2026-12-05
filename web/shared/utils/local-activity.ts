@@ -77,7 +77,7 @@ export function demoActivity(now: Date = new Date()): ActivityEntry[] {
       action: "Réservation confirmée",
       targetType: "RESERVATION",
       targetId: "RES-DEMO-01",
-      detail: "Donnée fictive de démonstration.",
+      detail: "Exemple de réservation confirmée.",
       origin: "demo",
     },
     {
@@ -87,7 +87,7 @@ export function demoActivity(now: Date = new Date()): ActivityEntry[] {
       action: "Clôture de caisse",
       targetType: "PAIEMENT",
       targetId: "SESSION-DEMO",
-      detail: "Écart de caisse justifié dans les données fictives.",
+      detail: "Exemple d'écart de caisse justifié.",
       origin: "demo",
     },
     {

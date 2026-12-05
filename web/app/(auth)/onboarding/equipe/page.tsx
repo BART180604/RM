@@ -11,7 +11,7 @@ export default function OnboardingTeamPage() {
     <OnboardingShell
       step={6}
       title="Inviter un collaborateur est facultatif."
-      description="Si vous travaillez seul, passez cette étape. Sinon, préparez une adresse : aucune invitation ne sera envoyée dans cet aperçu."
+      description="Si vous travaillez seul, passez cette étape. Sinon, préparez une adresse : aucune invitation ne sera envoyée à cette étape."
     >
       <OnboardingTeamForm />
     </OnboardingShell>

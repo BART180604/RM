@@ -32,14 +32,14 @@ export function DeliveriesOverview() {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <span className="text-xs text-ink-soft">Aucune livraison réelle n’est enregistrée par cet aperçu.</span>
+        <span className="text-xs text-ink-soft">Aucune livraison n’a été transmise au restaurant.</span>
       </div>
 
       {groups.length === 0 ? (
         <EmptyState
           icon={<DeliveryIcon className="h-8 w-8" />}
           title="Aucune livraison affichée"
-          description="Créez une livraison locale pour vérifier le parcours de préparation et de suivi."
+          description="Créez une livraison pour vérifier le parcours de préparation et de suivi."
           action={
             <Link
               href="/livraisons/nouvelle"

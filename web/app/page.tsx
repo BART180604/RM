@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { PublicHome } from "@features/marketing/components/public-home";
 
 export const metadata: Metadata = {
-  title: "RestauManager — Tenir le service sans perdre le fil",
+  title: "RestauManager — Le service file droit",
   description:
-    "Aperçu local de RestauManager : commandes, production, invendus, livraisons et caisse pour un restaurant. Données fictives, aucune écriture serveur.",
+    "Commandes, production, invendus, livraisons et caisse dans une application de restaurant pensée pour le téléphone.",
 };
 
 export default function HomePage() {

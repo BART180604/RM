@@ -130,7 +130,7 @@ export function createPayment({
     provider,
     createdAt,
     confirmedAt: isElectronicPayment(method) ? null : createdAt,
-    history: [{ id: `${id}-created`, label, detail: `Aucune confirmation serveur n'a été reçue.`, createdAt }],
+    history: [{ id: `${id}-created`, label, detail: `Aucune confirmation du prestataire n'a été reçue.`, createdAt }],
   };
 }
 

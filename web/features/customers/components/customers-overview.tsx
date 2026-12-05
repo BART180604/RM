@@ -124,7 +124,7 @@ export function CustomersOverview() {
             <div className="border-b border-border/70 py-10 text-center">
               <p className="font-display text-2xl text-ink">Aucun client ne correspond.</p>
               <p className="mt-2 text-sm text-ink-soft">
-                Essayez un autre terme ou créez une fiche locale.
+                Essayez un autre terme ou créez une fiche.
               </p>
             </div>
           ) : (
@@ -204,7 +204,7 @@ export function CustomersOverview() {
               <LedgerFigure
                 value={String(customers.length)}
                 label="Fiches visibles"
-                note={`${local.length} fiche${local.length > 1 ? "s" : ""} locale${local.length > 1 ? "s" : ""} dans cet aperçu`}
+                note={`${local.length} fiche${local.length > 1 ? "s" : ""} locale${local.length > 1 ? "s" : ""} sur cet appareil`}
               />
               <LedgerFigure
                 value={String(addressCount)}

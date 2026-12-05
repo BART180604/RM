@@ -112,8 +112,8 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
     return (
       <EmptyState
         icon={<CalendarIcon className="h-8 w-8" />}
-        title="Réservation locale introuvable"
-        description="Une réservation d'exemple ne se modifie pas. Ouvrez le registre ou créez une nouvelle demande locale."
+        title="Réservation introuvable"
+        description="Une réservation d'exemple ne se modifie pas. Ouvrez le registre ou créez une nouvelle demande."
         action={
           <Link
             href="/reservations"
@@ -233,7 +233,7 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
                 value={draft.customerPhone}
                 onChange={(event) => update("customerPhone", event.target.value)}
                 placeholder="97 12 34 56"
-                hint="Un numéro local à 8 chiffres suffit."
+                hint="Un numéro à 8 chiffres suffit."
                 error={errors.customerPhone}
                 required
               />
@@ -360,7 +360,7 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">
-              Aperçu local : aucun message n&apos;est envoyé au client.
+              Aucun message n&apos;est envoyé au client depuis cet écran.
             </p>
             <button
               type="submit"

@@ -95,7 +95,7 @@ export function CashRegisterOverview() {
       <Card>
         <CardHeader
           title="Commandes du jour"
-          description="Montants entiers en XOF, paiements séparés de la commande."
+          description="Montants entiers en F CFA, paiements séparés de la commande."
           action={<StatusBadge tone="neutral">{orders.length} commande{orders.length > 1 ? "s" : ""}</StatusBadge>}
         />
         <CardContent>
@@ -103,7 +103,7 @@ export function CashRegisterOverview() {
             <EmptyState
               icon={<FinanceIcon className="h-8 w-8" />}
               title="Aucune commande à encaisser"
-              description="Créez un brouillon local ou utilisez les commandes d’exemple pour vérifier le parcours."
+              description="Créez un brouillon sur cet appareil ou utilisez les commandes d’exemple pour vérifier le parcours."
             />
           ) : (
             <div className="space-y-5">
@@ -125,7 +125,7 @@ export function CashRegisterOverview() {
                           >
                             {order.id}
                           </Link>
-                          {isLocal ? <StatusBadge tone="lavender">Brouillon local</StatusBadge> : null}
+                          {isLocal ? <StatusBadge tone="lavender">Brouillon ici</StatusBadge> : null}
                           {!isLocal ? <StatusBadge tone="neutral">Exemple</StatusBadge> : null}
                         </div>
                         <p className="mt-1 text-sm text-ink-soft">

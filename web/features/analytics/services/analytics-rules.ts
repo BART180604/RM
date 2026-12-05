@@ -96,8 +96,8 @@ function buildAlerts(journal: ServiceJournal): JournalAlert[] {
   if (!hasData) {
     alerts.push({
       id: `ALERT-${journal.day}-EMPTY`,
-      label: "Jour sans écriture locale",
-      detail: "Aucune donnée enregistrée localement pour ce jour. Le rapport peut être vide sans erreur.",
+      label: "Jour sans écriture",
+      detail: "Aucune donnée enregistrée sur cet appareil pour ce jour. Le rapport peut être vide sans erreur.",
       tone: "neutral",
     });
     return alerts;
@@ -148,7 +148,7 @@ function buildAlerts(journal: ServiceJournal): JournalAlert[] {
     alerts.push({
       id: `ALERT-${journal.day}-CLEAR`,
       label: "Aucun écart détecté",
-      detail: "Lecture limitée aux écritures locales affichées, pas une réconciliation serveur.",
+      detail: "Lecture limitée aux écritures affichées, pas un rapprochement définitif.",
       tone: "success",
     });
   }

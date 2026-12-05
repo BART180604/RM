@@ -118,7 +118,7 @@ export function OnboardingEstablishmentForm() {
             Devise
           </label>
           <select id="etablissement-devise" name="devise" className={fieldClass} defaultValue="XOF">
-            <option value="XOF">XOF — franc CFA, sans décimale</option>
+            <option value="XOF">F CFA — sans décimale</option>
           </select>
           <p className="mt-1 text-xs text-ink-soft">Modifiable plus tard dans les paramètres.</p>
         </div>

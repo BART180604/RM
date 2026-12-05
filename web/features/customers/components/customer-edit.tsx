@@ -14,7 +14,7 @@ export function CustomerEdit({ customerId }: { customerId: string }) {
     return (
       <EmptyState
         title="Fiche introuvable"
-        description="Cette fiche n'est pas disponible dans l'aperçu local."
+        description="Cette fiche n'est pas disponible sur cet appareil."
         action={
           <Link
             href="/clients"

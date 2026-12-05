@@ -25,7 +25,7 @@ export function SettingsPageHeader({
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <DemoNote />
           <span className="text-xs text-ink-soft">
-            Aucune modification n&apos;est envoyée à un serveur.
+            Aucune modification n&apos;est envoyée.
           </span>
         </div>
       </div>

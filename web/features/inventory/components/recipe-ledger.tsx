@@ -47,7 +47,7 @@ export function RecipeLedger() {
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
         <span className="text-xs text-ink-soft">
-          Recettes et coûts indicatifs, à confirmer avec le restaurant pilote.
+          Recettes et coûts indicatifs, à confirmer avec le restaurant.
         </span>
       </div>
 
@@ -135,7 +135,7 @@ export function RecipeLedger() {
 
           <SignalStrip label="À valider sur le terrain" tone="warning">
             Une recette sert à préparer, pas à décider à la place du cuisinier. Les portions et les
-            quantités doivent être confirmées par l&apos;exploitant pilote.
+            quantités doivent être confirmées par l&apos;exploitant.
           </SignalStrip>
         </aside>
       </div>

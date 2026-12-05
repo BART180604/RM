@@ -172,7 +172,7 @@ export function validateStaffDraft(
   );
   const current = excludeId ? existing.find((member) => member.id === excludeId) : undefined;
   if (input.role === "PROPRIETAIRE" && otherOwners.length > 0) {
-    errors.role = "Un seul propriétaire peut être enregistré dans cet aperçu.";
+    errors.role = "Un seul propriétaire peut être enregistré.";
   }
   if (
     input.role !== "PROPRIETAIRE" &&
@@ -220,7 +220,7 @@ export function createStaffMember({
     id: `EVT-${id}-CREATION`,
     type: "CREATION",
     at: createdAt,
-    actor: "Aperçu local",
+    actor: "Exemple",
     note: `Fiche créée avec le rôle ${roleLabel(fields.role)}.`,
   };
   return {
@@ -251,7 +251,7 @@ export function updateStaffMember(
             id: `EVT-${member.id}-ROLE-${Date.now()}`,
             type: "ROLE_CHANGE" as const,
             at: new Date().toISOString(),
-            actor: "Aperçu local",
+            actor: "Exemple",
             note: `${roleLabel(member.role)} → ${roleLabel(fields.role)}`,
           },
         ];

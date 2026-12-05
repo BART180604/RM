@@ -9,8 +9,8 @@ import type {
 } from "../types/public.types";
 
 export const publicNavigation: PublicLink[] = [
-  { href: "/", label: "Présentation" },
-  { href: "/fonctionnalites", label: "Fonctionnalités" },
+  { href: "/", label: "Accueil" },
+  { href: "/fonctionnalites", label: "Les écrans" },
   { href: "/onboarding", label: "Configuration" },
 ];
 
@@ -25,30 +25,30 @@ export const publicPrinciples: PublicPrinciple[] = [
   {
     id: "etats",
     index: "01",
-    title: "Quatre états, jamais un seul",
+    title: "Quatre états. Zéro confusion.",
     detail:
-      "La commande, la préparation, l'exécution et le paiement restent séparés. Une commande servie avant d'être payée ne devient pas une anomalie.",
+      "Commande, préparation, service et paiement restent quatre infos distinctes. Une table servie avant d'avoir payé, ce n'est pas une anomalie : c'est un service normal.",
   },
   {
     id: "montants",
     index: "02",
-    title: "Des montants entiers en XOF",
+    title: "Des prix en francs entiers",
     detail:
-      "Les prix sont écrits en francs CFA, sans décimale inventée : 1 500 F, jamais 1 500,00. Aucun total approximatif n'est présenté comme une caisse.",
+      "1 500 F, jamais 1 500,00. Les montants restent en francs CFA, sans décimale inventée ni total approximatif présenté comme une caisse.",
   },
   {
     id: "decision",
     index: "03",
-    title: "La décision reste humaine",
+    title: "L'humain tranche",
     detail:
-      "Les suggestions de production et de stock restent modifiables. Un invendu n'est ni revendu ni jeté automatiquement : l'exploitant choisit.",
+      "Les suggestions de production et de stock se corrigent. Un invendu n'est ni revendu ni jeté tout seul : l'exploitant décide, avec un motif et une trace.",
   },
   {
     id: "telephone",
     index: "04",
     title: "Le téléphone d'abord",
     detail:
-      "Les écrans sont pensés pour un service debout, en pleine lumière. L'ordinateur reste une variante confortable, pas une condition d'usage.",
+      "Des écrans lisibles debout, en pleine lumière, avec de vraies cibles tactiles. L'ordinateur reste un confort, pas une obligation.",
   },
 ];
 
@@ -56,50 +56,50 @@ export const publicSteps: PublicStep[] = [
   {
     id: "configurer",
     index: "01",
-    title: "Décrire le restaurant",
+    title: "On installe le décor",
     detail:
-      "Une configuration guidée en sept étapes : activité, établissement, premiers plats, paiements réellement acceptés, puis équipe facultative.",
+      "Sept étapes guidées : activité, établissement, premiers plats, moyens de paiement, équipe si besoin. Chaque choix se modifie ensuite.",
   },
   {
     id: "servir",
     index: "02",
-    title: "Tenir le service",
+    title: "On tient le service",
     detail:
-      "Commandes, production, livraisons et caisse avancent ensemble sans mélanger les états. Chaque geste sensible laisse une trace.",
+      "Commandes, production, livraisons et caisse avancent ensemble. Les états ne se mélangent pas, et chaque geste sensible laisse une trace.",
   },
   {
     id: "lire",
     index: "03",
-    title: "Lire la journée",
+    title: "On lit la journée",
     detail:
-      "Le journal du service sépare les commandes confirmées, les encaissements confirmés, les paiements en attente et les pertes.",
+      "Le journal sépare les commandes confirmées, les encaissements confirmés, les paiements en attente et les pertes. Sans arrondir l'histoire.",
   },
 ];
 
 export const publicLimits: PublicLimit[] = [
   {
     id: "paiements",
-    title: "Aucun paiement réel n'est encaissé",
+    title: "Pas de faux paiement",
     detail:
-      "L'aperçu enregistre des intentions et des statuts locaux. Un mobile money en attente n'est jamais affiché comme payé sans confirmation du prestataire.",
+      "Un mobile money en attente reste en attente. Il ne passe à « payé » qu'avec la confirmation du prestataire, jamais sur un simple clic.",
   },
   {
-    id: "serveur",
-    title: "Aucune donnée n'est envoyée à un serveur",
+    id: "appareil",
+    title: "Rien ne quitte cet appareil",
     detail:
-      "Les écrans utilisent des données fictives et la mémoire du navigateur. Aucun compte, aucune session serveur et aucune migration ne sont créés.",
+      "Les données d'exemple et les saisies restent sur cet appareil. Aucun compte n'est créé et aucune donnée n'est transmise.",
   },
   {
     id: "invitations",
-    title: "Aucune invitation n'est envoyée",
+    title: "Pas d'invitation fantôme",
     detail:
-      "La configuration peut préparer une adresse de collaborateur, mais elle ne crée pas de compte et n'envoie aucun message.",
+      "Une adresse de collaborateur peut être préparée. Aucun message n'est envoyé et aucun compte n'est créé.",
   },
   {
     id: "invendus",
-    title: "Aucun invendu n'est revendu automatiquement",
+    title: "Pas de revente automatique",
     detail:
-      "Le sort d'un restant relève d'une décision de l'exploitant, pour des raisons de sécurité alimentaire et de responsabilité.",
+      "Le sort d'un invendu reste une décision de l'exploitant. La sécurité alimentaire ne se délègue pas à un bouton.",
   },
 ];
 
@@ -254,7 +254,7 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
         summary:
           "Nom, téléphone et adresses utiles, sans collecter plus que nécessaire.",
         detail:
-          "La recherche ignore les accents. Les données restent fictives dans l'aperçu et la durée de conservation reste à décider avec le pilote.",
+          "La recherche ignore les accents. Les fiches d'exemple sont signalées ; la durée de conservation reste à décider avec le restaurant.",
         state: "apercu",
         icon: "customers",
         href: "/clients",
@@ -285,7 +285,7 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
         id: "recettes-cout",
         title: "Recettes et coût matière",
         summary:
-          "Une recette affiche un coût entier en XOF et la source de son calcul.",
+          "Une recette affiche un coût entier en francs CFA et la source de son calcul.",
         detail:
           "Le coût matière aide à décider, mais ne remplace pas le prix de vente ni la marge nette. Les ingrédients et quantités restent modifiables.",
         state: "apercu",
@@ -336,9 +336,9 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
       },
       {
         id: "exports",
-        title: "Exports CSV dans le navigateur",
+        title: "Exports CSV sur cet appareil",
         summary:
-          "Les exports sont générés localement, sans envoi de fichier vers un serveur.",
+          "Les exports sont générés sur cet appareil, sans envoi de fichier.",
         detail:
           "Les colonnes distinguent les ventes, les encaissements et les pertes. Un export vide ou partiel est signalé au lieu d'afficher un total trompeur.",
         state: "apercu",
@@ -352,7 +352,7 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
     index: "06",
     title: "Configuration, accès et limites",
     description:
-      "Préparer le restaurant pas à pas, tout en disant clairement ce qui dépend encore du service réel.",
+      "Préparer le restaurant pas à pas, en disant clairement ce qui reste à brancher.",
     capabilities: [
       {
         id: "configuration-guidee",
@@ -360,29 +360,29 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
         summary:
           "Activité, établissement, premiers plats, paiements, équipe puis récapitulatif.",
         detail:
-          "Chaque étape reste modifiable. La configuration enregistre les choix dans le navigateur et les reporte dans les paramètres locaux.",
+          "Chaque étape reste modifiable. La configuration enregistre les choix sur cet appareil et les reporte dans les réglages.",
         state: "apercu",
         icon: "settings",
         href: "/onboarding",
       },
       {
         id: "parametres",
-        title: "Paramètres non autoritaires",
+        title: "Des réglages, pas des droits",
         summary:
-          "Les écrans de paramètres préparent les choix sans accorder de droit serveur.",
+          "Les réglages préparent les choix sans donner de droit réel.",
         detail:
-          "Le navigateur ne décide jamais des rôles ni des accès. Le contrôle final restera côté serveur, avec l'établissement issu de la session.",
+          "Cet appareil ne décide jamais des rôles ni des accès. Le contrôle final sera fait par le service, jamais par cet écran.",
         state: "apercu",
         icon: "settings",
         href: "/parametres",
       },
       {
-        id: "connexion-apercu",
-        title: "Connexion d'aperçu",
+        id: "connexion-espace",
+        title: "Accès à l'espace",
         summary:
-          "L'écran de connexion mène à la configuration locale, sans créer de session serveur.",
+          "Le parcours présente les étapes d'accès et mène à la configuration de l'établissement.",
         detail:
-          "Aucun mot de passe n'est vérifié par un serveur dans cet aperçu. L'authentification complète, la récupération et la révocation restent à livrer.",
+          "Aucun mot de passe n'est vérifié et aucun compte n'est créé à cette étape. La récupération et la déconnexion à distance ne sont pas disponibles.",
         state: "apercu",
         icon: "key",
         href: "/connexion",
@@ -391,9 +391,9 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
         id: "invitations",
         title: "Invitation de collaborateur",
         summary:
-          "Une adresse peut être préparée localement, sans envoi ni création de compte.",
+          "Une adresse peut être préparée sur cet appareil, sans envoi ni création de compte.",
         detail:
-          "L'envoi réel, l'acceptation et l'attribution des rôles demandent le service d'authentification et une validation explicite.",
+          "L'envoi réel, l'acceptation et l'attribution des rôles viendront avec le service d'identité, après validation.",
         state: "differe",
         icon: "team",
       },
@@ -401,9 +401,9 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
         id: "mot-de-passe",
         title: "Mot de passe oublié",
         summary:
-          "La demande et la définition d'un nouveau mot de passe restent différées.",
+          "La demande et la définition d'un nouveau mot de passe restent pour plus tard.",
         detail:
-          "Ces parcours exigent des jetons à durée limitée, une rotation et une révocation de session. Ils ne sont pas simulés dans l'aperçu.",
+          "Ces parcours exigent des liens à durée limitée et une déconnexion à distance. Ils ne sont pas disponibles.",
         state: "differe",
         icon: "key",
       },
@@ -411,9 +411,9 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
         id: "integrations",
         title: "Intégrations de paiement",
         summary:
-          "Les prestataires de mobile money et de carte seront branchés après le pilote.",
+          "Le mobile money et la carte seront reliés au moment de la mise en service.",
         detail:
-          "La confirmation passera par un message authentifié et rejouable sans doublon. Aucun paiement ne sera déclaré reçu sur la seule foi du navigateur.",
+          "La confirmation viendra d'un message signé du prestataire, sans doublon possible. Aucun paiement ne sera déclaré reçu sans cette confirmation.",
         state: "differe",
         icon: "finance",
       },
@@ -422,15 +422,15 @@ export const publicCapabilityGroups: PublicCapabilityGroup[] = [
 ];
 
 export const capabilityStateLabels: Record<CapabilityState, string> = {
-  apercu: "Aperçu local",
-  "a-valider": "À valider avec le pilote",
-  differe: "Différé après le pilote",
+  apercu: "À découvrir",
+  "a-valider": "À confirmer",
+  differe: "Prévu",
 };
 
 export const capabilityStateDetails: Record<CapabilityState, string> = {
-  apercu: "Utilisable dans cet aperçu, avec des données fictives.",
-  "a-valider": "Présent, mais son utilité réelle reste à confirmer sur le terrain.",
-  differe: "Volontairement non simulé avant le service réel.",
+  apercu: "Parcours consultable avec des données d'exemple signalées.",
+  "a-valider": "L'écran existe ; l'usage reste à confirmer avec le restaurant.",
+  differe: "Parcours prévu pour une prochaine étape.",
 };
 
 export function flattenCapabilities(
@@ -464,7 +464,21 @@ const forbiddenClaims = [
   "meilleur logiciel",
 ];
 
-const forbiddenJargon = ["tenant", "idempotence", "idempotent", "webhook", "outbox"];
+const forbiddenJargon = [
+  "tenant",
+  "idempotence",
+  "idempotent",
+  "webhook",
+  "outbox",
+  "serveur",
+  "backend",
+  "migration",
+  "localstorage",
+  "navigateur",
+  "session",
+  "authentification",
+  "xof",
+];
 
 function normalizeCopy(value: string): string {
   return value
@@ -497,5 +511,10 @@ export function publicPageCopy(): string {
       parts.push(capability.title, capability.summary, capability.detail);
     }
   }
+  parts.push(
+    ...publicNavigation.map((link) => link.label),
+    ...Object.values(capabilityStateLabels),
+    ...Object.values(capabilityStateDetails),
+  );
   return parts.join(" ");
 }

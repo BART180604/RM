@@ -25,7 +25,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
     return (
       <EmptyState
         title="Fiche introuvable"
-        description="Cette fiche n'existe pas dans l'aperçu local. Elle peut avoir été créée dans un autre navigateur."
+        description="Cette fiche n'est pas disponible sur cet appareil. Elle peut avoir été créée ailleurs."
         action={
           <Link
             href="/clients"
@@ -155,7 +155,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
               <LedgerFigure
                 value={String(customer.orderCount)}
                 label="Commandes enregistrées"
-                note="Nombre saisi dans cet aperçu local."
+                note="Nombre saisi sur cet appareil."
               />
               <LedgerFigure
                 value={formatXofAmount(customer.totalSpentCents, customer.currency)}

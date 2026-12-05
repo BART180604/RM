@@ -72,9 +72,9 @@ export function ProfileSettings() {
       action: "Profil utilisateur mis à jour",
       targetType: "PARAMETRE",
       targetId: "profil",
-      detail: "Nom, téléphone et e-mail modifiés localement.",
+      detail: "Nom, téléphone et e-mail modifiés ici.",
     });
-    setFeedback("Profil enregistré sur cet appareil. Aucun changement de rôle n'est appliqué par le backend.");
+    setFeedback("Profil enregistré sur cet appareil. Aucun changement de rôle n'est appliqué par la version en ligne.");
   }
 
   const phoneHint = phoneError(draft.phone, false);
@@ -84,7 +84,7 @@ export function ProfileSettings() {
       <SettingsPageHeader
         code="SET-01"
         title="Un profil lisible, pas une identité inventée."
-        description="Le nom et les coordonnées servent aux documents et aux échanges du service. Le rôle affiché ici ne donne aucun droit tant que l'API ne l'a pas confirmé."
+        description="Le nom et les coordonnées servent aux documents et aux échanges du service. Le rôle affiché ici ne donne aucun droit tant que la version en ligne ne l'a pas confirmé."
       />
 
       <SettingsFeedback error={error} feedback={feedback} />
@@ -110,7 +110,7 @@ export function ProfileSettings() {
                 onChange={(event) => update("role", event.target.value)}
                 options={roleOptions}
                 error={errors.role}
-                hint="Sera vérifié côté serveur à chaque action."
+                hint="Sera vérifié dans la version en ligne à chaque action."
               />
               <TextField
                 id="profile-phone"
@@ -120,7 +120,7 @@ export function ProfileSettings() {
                 value={draft.phone}
                 onChange={(event) => update("phone", event.target.value)}
                 placeholder="97 12 34 56"
-                hint={phoneHint ?? "Numéro local à 8 chiffres, préfixe +229 accepté."}
+                hint={phoneHint ?? "Numéro à 8 chiffres, préfixe +229 accepté."}
                 error={errors.phone}
                 autoComplete="tel"
                 required
@@ -143,8 +143,8 @@ export function ProfileSettings() {
           <LedgerSection
             index="02"
             eyebrow="Mot de passe"
-            title="Aucun mot de passe stocké dans cet aperçu"
-            description="La modification, la réinitialisation et la vérification d'adresse appartiennent à la future authentification serveur (AUTH-02 et AUTH-03)."
+            title="Aucun mot de passe stocké sur cet appareil"
+            description="La modification, la réinitialisation et la vérification d'adresse appartiendront à la version en ligne."
           >
             <div className="flex flex-col gap-4 border border-dashed border-border bg-surface/70 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-3">
@@ -153,7 +153,7 @@ export function ProfileSettings() {
                   <p className="font-semibold text-ink">Mot de passe non modifiable ici</p>
                   <p className="mt-1 text-sm text-ink-soft">
                     Aucun champ de mot de passe n&apos;est affiché pour éviter de faire croire à
-                    une sécurité locale.
+                    une sécurité sur cet appareil.
                   </p>
                 </div>
               </div>
@@ -183,7 +183,7 @@ export function ProfileSettings() {
           </LedgerSection>
 
           <SignalStrip label="Droits réels" tone="warning">
-            Le rôle affiché n&apos;accorde aucun accès. Les permissions sont contrôlées par l&apos;API
+            Le rôle affiché n&apos;accorde aucun accès. Les permissions sont contrôlées par la version en ligne
             pour chaque lecture et chaque écriture.
           </SignalStrip>
         </aside>

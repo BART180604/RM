@@ -39,7 +39,7 @@ export function ProductionDetail({ id }: { id: string }) {
       <EmptyState
         icon={<ProductionIcon className="h-8 w-8" />}
         title="Préparation introuvable"
-        description="Cet aperçu ne conserve que les productions créées sur cet appareil et quelques exemples fournis."
+        description="Les productions créées sur cet appareil et les exemples fournis sont visibles ici."
         action={
           <Link
             href="/production"
@@ -78,7 +78,7 @@ export function ProductionDetail({ id }: { id: string }) {
         />
         <div className="flex flex-wrap items-center gap-3">
           <DemoNote />
-          {localPlan ? <StatusBadge tone="lavender">Brouillon local</StatusBadge> : <StatusBadge tone="neutral">Exemple</StatusBadge>}
+          {localPlan ? <StatusBadge tone="lavender">Brouillon ici</StatusBadge> : <StatusBadge tone="neutral">Exemple</StatusBadge>}
           {summary.anticipated ? <StatusBadge tone="sage">Production anticipée</StatusBadge> : null}
           <Link
             href={`/production/${plan.id}/produire`}
@@ -127,7 +127,7 @@ export function ProductionDetail({ id }: { id: string }) {
                         <p className="mt-1 text-sm text-ink-soft">{row.customerLabel} · {row.orderId}</p>
                       </div>
                       <StatusBadge tone={row.preserved ? "sage" : "neutral"}>
-                        {row.preserved ? "Snapshot conservé" : "Copie locale"}
+                        {row.preserved ? "Snapshot conservé" : "Copie de l'exemple"}
                       </StatusBadge>
                     </div>
                     {row.options.length > 0 ? (
@@ -188,7 +188,7 @@ export function ProductionDetail({ id }: { id: string }) {
                           </p>
                         </div>
                         <StatusBadge tone={batch.id.startsWith("LOT-DEMO") ? "neutral" : "lavender"}>
-                          {batch.id.startsWith("LOT-DEMO") ? "Exemple" : "Saisi localement"}
+                          {batch.id.startsWith("LOT-DEMO") ? "Exemple" : "Saisi ici"}
                         </StatusBadge>
                       </div>
                       {batchDeclarations.length > 0 ? (

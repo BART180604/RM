@@ -126,7 +126,7 @@ export function ProductionOverview() {
           action={
             <div className="flex flex-wrap gap-2">
               <DemoNote />
-              <StatusBadge tone="lavender">Brouillon local</StatusBadge>
+              <StatusBadge tone="lavender">Brouillon ici</StatusBadge>
             </div>
           }
         />
@@ -234,7 +234,7 @@ export function ProductionOverview() {
                         <p className="font-display text-xl text-ink">{plan.productName}</p>
                         {summary.anticipated ? <StatusBadge tone="lavender">Anticipée</StatusBadge> : null}
                         {plan.confirmedAt === null ? <StatusBadge tone="warning">À confirmer</StatusBadge> : null}
-                        {localPlan ? <StatusBadge tone="sage">Brouillon local</StatusBadge> : null}
+                        {localPlan ? <StatusBadge tone="sage">Brouillon ici</StatusBadge> : null}
                         {!localPlan ? <StatusBadge tone="neutral">Exemple</StatusBadge> : null}
                       </div>
                       <p className="mt-1 text-sm text-ink-soft">

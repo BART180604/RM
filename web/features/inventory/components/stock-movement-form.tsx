@@ -153,7 +153,7 @@ export function StockMovementForm() {
                 step={1}
                 value={quantity}
                 onChange={(event) => setQuantity(event.target.value)}
-                hint="Un entier. Les décimales ne sont pas acceptées dans cet aperçu."
+                hint="Un entier. Les décimales ne sont pas acceptées."
                 required
               />
               <TextField
@@ -179,7 +179,7 @@ export function StockMovementForm() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">
-              Aperçu local : aucun mouvement n&apos;est envoyé à un serveur ni rattaché à un tenant réel.
+              Ce mouvement reste sur cet appareil et ne modifie pas un stock synchronisé.
             </p>
             <button
               type="submit"

@@ -122,7 +122,7 @@ export function FinancialHistory() {
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <DemoNote />
             <span className="text-xs text-ink-soft">
-              Les montants restent en XOF entiers, sans décimale.
+              Les montants restent en F CFA entiers, sans décimale.
             </span>
           </div>
         </div>
@@ -204,7 +204,7 @@ export function FinancialHistory() {
               setFeedback(
                 `${visible.length} mouvement${visible.length > 1 ? "s" : ""} exporté${
                   visible.length > 1 ? "s" : ""
-                } en CSV local. Aucun envoi serveur.`,
+                } en CSV local. Rien n'est envoyé.`,
               );
             }}
             disabled={visible.length === 0}
@@ -337,11 +337,11 @@ export function FinancialHistory() {
             </dl>
           </LedgerSection>
 
-          <SignalStrip label="Registre local" tone="warning">
+          <SignalStrip label="Registre indicatif" tone="warning">
             <span className="inline-flex items-start gap-2">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              Ces lignes viennent du stockage local et des exemples. Le registre comptable
-              définitif sera tenu par l&apos;API, avec isolation tenant et journal d&apos;audit.
+              Ces lignes viennent de cet appareil et des exemples. Le registre comptable
+              définitif sera tenu par la version en ligne, avec une séparation par restaurant et un journal d&apos;audit.
             </span>
           </SignalStrip>
 

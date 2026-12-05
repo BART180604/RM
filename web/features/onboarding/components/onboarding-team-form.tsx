@@ -71,13 +71,13 @@ export function OnboardingTeamForm() {
           setError("");
         }}
         placeholder="collaborateur@exemple.fr"
-        hint="L'adresse reste dans ce navigateur. Aucune invitation n'est envoyée."
+        hint="L'adresse reste sur cet appareil. Aucune invitation n'est envoyée."
       />
 
       <p className="flex items-start gap-2 rounded-2xl bg-warning-surface/60 px-4 py-3 text-xs leading-5 text-warning-ink">
         <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
         L&apos;envoi d&apos;invitation, la création du compte et la validation du rôle demandent le
-        backend. Cette étape ne fait que préparer une note locale.
+        version en ligne. Cette étape ne fait que préparer une note sur cet appareil.
       </p>
 
       {error ? (

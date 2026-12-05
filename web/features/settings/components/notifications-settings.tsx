@@ -96,7 +96,7 @@ export function NotificationsSettings() {
       targetId: "notifications",
       detail: `Silence ${draft.quietHoursStart}–${draft.quietHoursEnd} · aucun envoi réel.`,
     });
-    setFeedback("Préférences de notification enregistrées localement.");
+    setFeedback("Préférences de notification enregistrées ici.");
   }
 
   return (
@@ -104,7 +104,7 @@ export function NotificationsSettings() {
       <SettingsPageHeader
         code="SET-05"
         title="Alerter seulement quand quelqu'un peut agir."
-        description="Les canaux et les événements restent séparés. Aucun SMS, e-mail ou message WhatsApp n'est réellement envoyé dans cet aperçu."
+        description="Les canaux et les événements restent séparés. Aucun SMS, e-mail ou message WhatsApp n'est envoyé depuis cet écran."
       />
 
       <SettingsFeedback error={error} feedback={feedback} />
@@ -222,7 +222,7 @@ export function NotificationsSettings() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">
-              Aucun webhook, aucun carnet d&apos;adresses et aucun secret ne sont stockés ici.
+              Aucun notification du prestataire, aucun carnet d&apos;adresses et aucun secret ne sont stockés ici.
             </p>
             <Button type="button" onClick={save}>
               Enregistrer les notifications
@@ -254,7 +254,7 @@ export function NotificationsSettings() {
             <span className="inline-flex items-start gap-2">
               <BellIcon className="mt-0.5 h-4 w-4 shrink-0" />
               Ces préférences décrivent une intention. Les fournisseurs SMS, e-mail et WhatsApp
-              seront branchés côté serveur, avec coût et consentement vérifiés.
+              seront branchés dans la version en ligne, avec coût et consentement vérifiés.
             </span>
           </SignalStrip>
 
@@ -266,7 +266,7 @@ export function NotificationsSettings() {
             </p>
           </div>
 
-          <StatusBadge tone="lavender">Aperçu local · aucun fournisseur configuré</StatusBadge>
+          <StatusBadge tone="lavender">Aucun fournisseur connecté</StatusBadge>
         </aside>
       </div>
     </div>

@@ -104,7 +104,7 @@ export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
     <Card>
       <CardHeader
         title="Choisir un plat"
-        description="Catalogue de la démo : seuls les plats disponibles sont proposés, avec leurs prix et options."
+        description="Carte : seuls les plats disponibles sont proposés, avec leurs prix et options."
         action={<StatusBadge tone="lavender">MENU-01 · MENU-04</StatusBadge>}
       />
       <CardContent className="space-y-4">

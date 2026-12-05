@@ -31,9 +31,9 @@ function demoExpense(
       {
         id: `${id}-history`,
         type: "CREATION",
-        label: "Dépense de démonstration",
+        label: "Dépense exemple",
         detail: "Donnée fictive : aucune sortie de caisse réelle.",
-        author: "Démonstration",
+        author: "Exemple",
         at: createdAt,
       },
     ],
@@ -52,7 +52,7 @@ export function demoExpenses(now: Date = new Date()): Expense[] {
       today,
       "Marché de Dantokpa",
       "especes",
-      "Facture de démonstration, sans valeur comptable.",
+      "Exemple de justificatif, sans valeur comptable.",
       new Date(now.getTime() - 3 * 60 * 60_000).toISOString(),
     ),
     demoExpense(
@@ -74,7 +74,7 @@ export function demoExpenses(now: Date = new Date()): Expense[] {
       yesterday,
       "Zémidjan partenaire",
       "especes",
-      "Donnée fictive de démonstration.",
+      "Donnée d'exemple.",
       new Date(now.getTime() - 26 * 60 * 60_000).toISOString(),
     ),
   ];

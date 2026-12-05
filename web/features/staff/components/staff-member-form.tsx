@@ -178,7 +178,7 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
                 <p className="eyebrow text-brand">Rôle sélectionné</p>
                 <p className="mt-2 font-display text-3xl text-ink">{roleLabel(draft.role)}</p>
                 <p className="mt-2 text-xs text-ink-soft">
-                  Les droits détaillés restent à lire dans la matrice, côté API pour l&apos;application.
+                  Les droits détaillés restent à lire dans la matrice, dans la version en ligne pour l&apos;application.
                 </p>
               </div>
             </div>
@@ -195,7 +195,7 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">
-              Aperçu local : aucune invitation n&apos;est envoyée et aucun accès n&apos;est créé.
+              Aucune invitation n&apos;est envoyée et aucun accès n&apos;est créé.
             </p>
             <button
               type="submit"
@@ -209,14 +209,14 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
         <aside className="space-y-8">
           <LedgerSection index="03" eyebrow="Rappel" title="Ce que cette fiche ne fait pas">
             <dl>
-              <LedgerField label="Compte d'accès" value="Non créé" detail="L'identité reste à créer côté API." />
+              <LedgerField label="Compte d'accès" value="Non créé" detail="L'identité reste à créer dans la version en ligne." />
               <LedgerField label="Invitation" value="Non envoyée" detail="Aucun message n'est simulé." />
               <LedgerField label="Suppression" value="Jamais" detail="Une fiche se désactive avec un motif." />
             </dl>
           </LedgerSection>
 
           <SignalStrip label="Propriétaire unique" tone="warning">
-            Cet aperçu garde un seul propriétaire. Un rôle peut changer, l&apos;historique de la
+            Un seul propriétaire est autorisé. Un rôle peut changer, l&apos;historique de la
             fiche reste conservé.
           </SignalStrip>
         </aside>

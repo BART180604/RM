@@ -95,7 +95,7 @@ export function TeamOverview() {
           index="01"
           eyebrow="Feuille d'équipe"
           title="Qui peut faire quoi"
-          description="Le rôle se lit ici. L'autorisation réelle reste vérifiée par l'API, jamais par cet écran."
+          description="Le rôle se lit ici. L'autorisation réelle reste vérifiée par la version en ligne, jamais par cet écran."
         >
           <form role="search" onSubmit={(event) => event.preventDefault()} className="flex flex-wrap items-end gap-4">
             <div className="min-w-[14rem] flex-1">
@@ -180,7 +180,7 @@ export function TeamOverview() {
               <LedgerFigure
                 value={String(members.length)}
                 label="Fiches conservées"
-                note="Aucune fiche n'est supprimée dans cet aperçu."
+                note="Aucune fiche n'est supprimée."
               />
             </div>
             <div className="mt-6 flex gap-3 text-sm text-ink-soft">
@@ -200,7 +200,7 @@ export function TeamOverview() {
 
           <SignalStrip label="Frontière de sécurité" tone="warning">
             Masquer un bouton n&apos;est pas une autorisation. Chaque action sensible doit être
-            refusée par l&apos;API si le rôle ne la permet pas.
+            refusée par la version en ligne si le rôle ne la permet pas.
           </SignalStrip>
         </aside>
       </div>

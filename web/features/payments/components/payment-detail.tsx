@@ -161,7 +161,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                   <dd className="mt-2 text-sm font-semibold text-ink">{payment.orderLabel}</dd>
                 </div>
                 <div className="rounded-2xl bg-inset px-3 py-3 sm:col-span-2">
-                  <dt className="eyebrow text-ink-soft">Clé d’idempotence</dt>
+                  <dt className="eyebrow text-ink-soft">Protection anti-doublon</dt>
                   <dd className="mt-2 break-all text-sm font-semibold text-ink">{payment.idempotencyKey}</dd>
                 </div>
               </dl>

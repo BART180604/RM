@@ -158,12 +158,12 @@ export function JournalOverview() {
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
         <span className="text-xs text-ink-soft">
-          Agrégation locale : aucun rapprochement définitif n’est affirmé ici.
+          Agrégation des écritures affichées : aucun rapprochement définitif n’est affirmé ici.
         </span>
       </div>
 
       <SignalStrip label={formatJournalDay(day)} tone="neutral">
-        Lecture des écritures enregistrées dans cet aperçu pour ce jour de service.
+        Lecture des écritures enregistrées sur cet appareil pour ce jour de service.
       </SignalStrip>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)]">
@@ -176,7 +176,7 @@ export function JournalOverview() {
           >
             {journal.entries.length === 0 ? (
               <div className="border-b border-border/70 py-6 text-sm text-ink-soft">
-                Aucune écriture locale pour ce jour. Choisir une autre date permet de lire un
+                Aucune écriture sur cet appareil pour ce jour. Choisir une autre date permet de lire un
                 service enregistré.
               </div>
             ) : (
@@ -324,7 +324,7 @@ export function JournalOverview() {
             <LedgerFigure
               value={countLabel(journal.production.preparedQuantity, "portion", "portions")}
               label="Préparé"
-              note="Quantité déclarée en production"
+              note="Quantité déclarée en cuisine"
             />
             <LedgerFigure
               value={countLabel(journal.production.trackedUnsoldQuantity, "portion", "portions")}
@@ -356,7 +356,7 @@ export function JournalOverview() {
             </span>
             <span className="inline-flex items-center gap-2">
               <OrdersIcon className="h-4 w-4 text-brand" />
-              Hors ligne : aucune confirmation serveur simulée
+              Hors ligne : aucune confirmation officielle simulée
             </span>
             <span className="inline-flex items-center gap-2">
               <ClockIcon className="h-4 w-4 text-brand" />

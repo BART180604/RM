@@ -73,7 +73,7 @@ function FeaturedDish() {
           </p>
           <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-ink-soft">
             <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-            Visuel culinaire de démonstration
+            Photographie culinaire
           </span>
         </div>
 
@@ -171,7 +171,9 @@ export function DashboardOverview() {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <span className="text-xs text-ink-soft">Aperçu local : aucune opération n’est confirmée ici.</span>
+        <span className="text-xs text-ink-soft">
+          Repères indicatifs · aucune opération n’est confirmée par le service.
+        </span>
       </div>
 
       <FeaturedDish />
@@ -314,7 +316,7 @@ export function DashboardOverview() {
             <FinanceRow
               label="Encaissements confirmés"
               value="62 500 F"
-              hint="Montants vérifiés côté serveur ou en caisse"
+              hint="Montants vérifiés dans la version en ligne ou en caisse"
             />
             <FinanceRow
               label="En attente de confirmation"

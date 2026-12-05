@@ -79,7 +79,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
       <EmptyState
         icon={<CalendarIcon className="h-8 w-8" />}
         title="Réservation introuvable"
-        description="Cette demande n'existe pas dans cet aperçu local."
+        description="Cette demande n'est pas disponible sur cet appareil."
         action={
           <Link
             href="/reservations"
@@ -121,7 +121,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
         detail: reason.trim() || `${updated.customerName} · ${statusLabel(updated.status)}.`,
       });
       setReason("");
-      setFeedback(`${actionLabel(action)} : enregistré localement.`);
+      setFeedback(`${actionLabel(action)} : enregistré ici.`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "L'action n'a pas pu être enregistrée.");
     }
@@ -179,7 +179,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
         {readOnly ? <DemoNote /> : null}
         <StatusBadge tone={statusTone(reservation.status)}>{statusLabel(reservation.status)}</StatusBadge>
         <span className="text-xs text-ink-soft">
-          {readOnly ? "Exemple fictif, non modifiable." : "Demande locale conservée sur cet appareil."}
+          {readOnly ? "Exemple, non modifiable." : "Demande conservée sur cet appareil."}
         </span>
       </div>
 

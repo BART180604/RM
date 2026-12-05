@@ -138,9 +138,9 @@ describe("site public — contenu", () => {
   });
 
   it("garde les trois états lisibles en toutes lettres", () => {
-    assert.equal(capabilityStateLabels.apercu, "Aperçu local");
-    assert.match(capabilityStateLabels["a-valider"], /pilote/);
-    assert.match(capabilityStateLabels.differe, /différé/i);
+    assert.equal(capabilityStateLabels.apercu, "À découvrir");
+    assert.equal(capabilityStateLabels["a-valider"], "À confirmer");
+    assert.equal(capabilityStateLabels.differe, "Prévu");
   });
 
   it("ouvre l'application installée sur la connexion, pas sur la présentation publique", () => {

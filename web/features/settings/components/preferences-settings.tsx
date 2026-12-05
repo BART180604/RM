@@ -25,7 +25,7 @@ const modeDescriptions: Record<SettingsMode, string> = {
   INDEPENDANT:
     "Une seule personne utilise le compte. Les écrans restent les mêmes, sans matrice de rôles à valider.",
   EQUIPE:
-    "Plusieurs personnes interviennent. Les actions sensibles dépendent de rôles vérifiés par le backend.",
+    "Plusieurs personnes interviennent. Les actions sensibles dépendent de rôles vérifiés par la version en ligne.",
 };
 
 const modules = Object.keys(moduleLabels) as ModuleKey[];
@@ -73,7 +73,7 @@ export function OperationalPreferences() {
       <SettingsPageHeader
         code="SET-03"
         title="Activer seulement ce qui se passe vraiment."
-        description="Une activité de livraison n'a pas besoin d'un plan de salle. Un service de salle n'a pas besoin d'imposer des livraisons. Ces choix restent descriptifs dans l'aperçu."
+        description="Une activité de livraison n'a pas besoin d'un plan de salle. Un service de salle n'a pas besoin d'imposer des livraisons. Ces choix décrivent votre organisation."
       />
 
       <SettingsFeedback error={error} feedback={feedback} />
@@ -116,7 +116,7 @@ export function OperationalPreferences() {
             index="02"
             eyebrow="Modules"
             title="Les écrans utiles au service"
-            description="Décocher un module ne le supprime pas et ne masque pas encore la navigation dans cet aperçu : l'API et le shell appliqueront ce choix."
+            description="Décocher un module ne le supprime pas et ne masque pas les liens de navigation."
           >
             <div className="grid gap-3 sm:grid-cols-2">
               {modules.map((module) => {
@@ -185,7 +185,7 @@ export function OperationalPreferences() {
                 <span>
                   <span className="block text-sm font-semibold text-ink">Menu numérique</span>
                   <span className="mt-1 block text-xs text-ink-soft">
-                    Intention seulement : aucune page publique n&apos;est publiée dans cet aperçu.
+                    Intention seulement : aucune page publique n&apos;est publiée depuis cet écran.
                   </span>
                 </span>
               </label>
@@ -233,7 +233,7 @@ export function OperationalPreferences() {
             <AlertIcon className="mt-0.5 h-5 w-5 text-warning-ink" />
             <p className="text-sm text-ink">
               Le mode équipe n&apos;ouvre aucun droit supplémentaire. Les permissions seront lues
-              depuis la session serveur, jamais depuis ce formulaire.
+              depuis la connexion sécurisée, jamais depuis ce formulaire.
             </p>
           </div>
         </aside>

@@ -14,7 +14,7 @@ export function StaffMemberEdit({ memberId }: { memberId: string }) {
     return (
       <EmptyState
         title="Fiche introuvable"
-        description="Cette fiche n'existe pas dans l'aperçu local."
+        description="Cette fiche n'est pas disponible sur cet appareil."
         action={
           <Link
             href="/equipe"

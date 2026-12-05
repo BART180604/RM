@@ -396,7 +396,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
               index="02"
               eyebrow="Photo"
               title="Une image, sans promesse trompeuse"
-              description="La démo reste sur cet appareil. L'envoi et le recadrage définitif viendront avec la version en ligne."
+              description="La photo choisie s'affiche en aperçu. Elle n'est pas transmise depuis cet écran."
             >
               <div className="grid gap-5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
                 <div
@@ -436,7 +436,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                     value={draft.imagePath}
                     onChange={(event) => update("imagePath", event.target.value)}
                     placeholder="/images/plats/riz-poulet.webp"
-                    hint="Photo principale. Chemin public utilisé par la démo ; aucun fichier n'est envoyé."
+                    hint="Photo principale. Référence utilisée par la carte ; aucun fichier n'est envoyé."
                   />
                   <div className="space-y-2">
                     <label htmlFor="menu-item-gallery-paths" className="block text-sm font-semibold text-ink">
@@ -674,7 +674,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
           <p className="max-w-xl text-xs text-ink-soft">
-            Démo : le plat reste sur cet appareil. Aucun fichier, prix ou statut n&apos;est
+            Les changements restent sur cet appareil. Aucun fichier, prix ou statut n&apos;est
             envoyé et aucune mise à jour n&apos;est déclenchée.
           </p>
           <Button type="submit" variant="terracotta" size="lg">

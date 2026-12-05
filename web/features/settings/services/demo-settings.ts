@@ -110,7 +110,7 @@ export function demoEstablishments(now: Date = new Date()): Establishment[] {
       phone: "97001122",
       isPrimary: true,
       active: true,
-      note: "Établissement principal de démonstration.",
+      note: "Établissement principal · exemple.",
       createdAt,
       closedAt: null,
       origin: "demo",

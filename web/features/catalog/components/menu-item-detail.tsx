@@ -32,7 +32,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
     return (
       <EmptyState
         title="Plat introuvable"
-        description="Ce plat n'existe pas dans la démo. Il peut avoir été créé sur un autre appareil."
+        description="Ce plat n'est pas disponible sur cet appareil. Il peut avoir été créé ailleurs."
         action={
           <Link
             href="/menu"

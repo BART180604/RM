@@ -97,14 +97,14 @@ export function MenuOverview() {
         <figure className="relative -mx-4 aspect-[4/3] min-h-64 overflow-hidden bg-surface-muted sm:-mx-6 lg:mx-0 lg:self-center">
           <Image
             src="/images/production-hero.webp"
-            alt="Assiette de cuisine, visuel de démonstration"
+            alt="Assiette de cuisine"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 45vw"
             className="object-cover object-center"
           />
           <figcaption className="absolute bottom-4 left-4 bg-canvas/90 px-3 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-soft">
-            Visuel culinaire de démonstration
+            Photographie culinaire
           </figcaption>
         </figure>
       </header>
@@ -236,7 +236,7 @@ export function MenuOverview() {
                         </span>
                         {imagePath && item.origin === "demo" ? (
                           <span className="absolute bottom-3 left-3 bg-canvas/90 px-2 py-1 text-[0.62rem] uppercase tracking-[0.14em] text-ink-soft">
-                            Visuel de démonstration
+                            Photographie culinaire
                           </span>
                         ) : null}
                       </Link>

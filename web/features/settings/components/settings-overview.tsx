@@ -55,14 +55,14 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
             Régler la maison sans jamais forcer une fonctionnalité.
           </h1>
           <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Ces écrans enregistrent des préférences locales et gardent la trace des gestes sensibles.
+            Ces écrans enregistrent des préférences sur cet appareil et gardent la trace des gestes sensibles.
             Les rôles, sessions et moyens de paiement ne prennent effet qu&apos;après validation du
-            backend.
+            version en ligne.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <DemoNote />
             <span className="text-xs text-ink-soft">
-              Valeurs fictives tant qu&apos;aucune modification locale n&apos;est enregistrée.
+              Valeurs d&apos;exemple tant qu&apos;aucune modification n&apos;est enregistrée sur cet appareil.
             </span>
           </div>
         </div>
@@ -103,8 +103,8 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
         />
         <LedgerFigure
           value={String(activity.length)}
-          label="Actions locales au journal"
-          note="Hors exemples fictifs."
+          label="Actions sur cet appareil"
+          note="Hors exemples."
         />
       </div>
 
@@ -112,7 +112,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
         index="01"
         eyebrow="Réglages"
         title="Neuf sections, une seule autorité"
-        description="Chaque section reste indépendante. Aucune préférence locale ne remplace le contrôle d'accès du backend."
+        description="Chaque section reste indépendante. Les préférences ne remplacent pas le contrôle d'accès par restaurant et par rôle."
       >
         <div className="divide-y divide-border/70">
           {sections.map((section) => {
@@ -159,7 +159,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
                 {settings.restaurant.displayName || "Non renseignée"}
               </dd>
               <dd className="mt-1 text-xs text-ink-soft">
-                {settings.restaurant.city || "Ville à préciser"} · devise XOF sans décimale
+                {settings.restaurant.city || "Ville à préciser"} · devise F CFA sans décimale
               </dd>
             </div>
             <div className="border-l-2 border-l-forest pl-4">
@@ -176,7 +176,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
                 {settings.notifications.quietHoursEnd}
               </dd>
               <dd className="mt-1 text-xs text-ink-soft">
-                Canaux actifs uniquement, aucune alerte envoyée dans cet aperçu.
+                Canaux actifs uniquement, aucune alerte envoyée depuis cet écran.
               </dd>
             </div>
             <div className="border-l-2 border-l-sage pl-4">
@@ -194,7 +194,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
         <aside className="space-y-8">
           <SignalStrip label="Frontend non autoritaire" tone="warning">
             Masquer un bouton ne protège rien. Toute lecture et toute écriture devront être
-            refusées par l&apos;API hors tenant, hors établissement ou hors rôle.
+            refusées par la version en ligne hors restaurant, hors établissement ou hors rôle.
           </SignalStrip>
           <LedgerSection index="03" eyebrow="Raccourci" title="Journal d'activité">
             <p className="text-sm text-ink-soft">

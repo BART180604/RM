@@ -28,11 +28,11 @@ export function RoleMatrix() {
         <div>
           <p className="eyebrow text-brand">Rôles et droits · TEAM-04</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl">
-            Les droits se lisent. La sécurité s&apos;applique côté serveur.
+            Les droits se lisent. La sécurité s&apos;applique dans la version en ligne.
           </h1>
           <p className="mt-4 max-w-2xl text-sm text-ink-soft">
             Cette matrice sert à comprendre, pas à accorder. Un rôle affiché ici ne donne aucun
-            accès réel tant que l&apos;API ne l&apos;a pas vérifié.
+            accès réel tant que la version en ligne ne l&apos;a pas vérifié.
           </p>
         </div>
         <Link
@@ -134,7 +134,7 @@ export function RoleMatrix() {
                   key={permission}
                   label={permissionLabels[permission]}
                   value={permission === "catalog.price.write" ? "Propriétaire" : "Propriétaire, gestionnaire"}
-                  detail="À revérifier côté API avant toute exécution."
+                  detail="À revérifier dans la version en ligne avant toute exécution."
                 />
               ))}
             </dl>
@@ -158,7 +158,7 @@ export function RoleMatrix() {
           </LedgerSection>
 
           <SignalStrip label="Rôle non vérifié" tone="warning">
-            L&apos;API reste la source de vérité : cette page n&apos;accorde, ne retire et ne
+            La version en ligne reste la source de vérité : cette page n&apos;accorde, ne retire et ne
             remplace aucun droit réel.
           </SignalStrip>
         </aside>

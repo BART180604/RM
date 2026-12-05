@@ -53,12 +53,12 @@ export function CashSessionOpenForm() {
       <PageHeader
         eyebrow="Caisse · FIN-04"
         title="Ouvrir la caisse"
-        description="Fond initial en unités entières, opérateur identifié, enregistrement local sans envoi au serveur."
+        description="Fond initial en unités entières, opérateur identifié, enregistrement ici, sans envoi."
       />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <StatusBadge tone="sage">Session ouverte localement</StatusBadge>
+        <StatusBadge tone="sage">Session ouverte ici</StatusBadge>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
@@ -107,12 +107,12 @@ export function CashSessionOpenForm() {
 
         <div className="space-y-5">
           <Card>
-            <CardHeader title="Session locale" description="Aucune donnée bancaire ou secrète n’est saisie ici." />
+            <CardHeader title="Session de caisse" description="Aucune donnée bancaire ou secrète n’est saisie ici." />
             <CardContent className="space-y-3 text-sm text-ink-soft">
               <p>Montant saisi : {openingLabel}</p>
               <p>Opérateur : {operator.trim() || "Non renseigné"}</p>
               <p className="text-xs leading-5">
-                La clé d’idempotence est générée localement pour éviter une ouverture en double.
+                La protection anti-doublon est générée ici pour éviter une ouverture en double.
               </p>
             </CardContent>
           </Card>

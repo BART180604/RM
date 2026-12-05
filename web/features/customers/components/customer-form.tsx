@@ -205,14 +205,14 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
           <p className="text-xs text-ink-soft">
-            Aperçu local : aucune donnée n&apos;est envoyée à un serveur. La fiche restera dans ce
-            navigateur jusqu&apos;au branchement API.
+            Exemple : rien ne quitte cet appareil. La fiche restera sur cet
+            cet appareil jusqu&apos;au branchement de la version en ligne.
           </p>
           <button
             type="submit"
             className="inline-flex min-h-12 items-center justify-center rounded-pill bg-terracotta px-6 py-3 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
           >
-            {customer ? "Enregistrer les corrections" : "Créer la fiche locale"}
+            {customer ? "Enregistrer les corrections" : "Créer la fiche"}
           </button>
         </div>
       </form>

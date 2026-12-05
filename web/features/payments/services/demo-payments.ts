@@ -40,7 +40,7 @@ function demoPayment({
       ...payment.history,
       {
         id: `${id}-demo-state`,
-        label: `État démonstration : ${status}`,
+        label: `État initial : ${status}`,
         detail: "Aucune confirmation prestataire réelle n'a été reçue par le client.",
         createdAt,
       },

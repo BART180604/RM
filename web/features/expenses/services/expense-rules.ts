@@ -82,7 +82,7 @@ export function validateExpenseDraft(input: ExpenseDraftInput, now: Date = new D
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       errors.amount = "Le montant doit être un entier strictement positif.";
     } else if (amount > maxExpenseCents) {
-      errors.amount = "Ce montant dépasse le plafond de cet aperçu. Vérifiez la saisie.";
+      errors.amount = "Ce montant dépasse le plafond autorisé. Vérifiez la saisie.";
     }
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) {

@@ -13,14 +13,13 @@ export default function GlobalError({
       <body className="min-h-screen bg-canvas text-ink antialiased">
         <title>Erreur — RestauManager</title>
         <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center px-4 py-12">
-          <div className="rounded-card border border-border bg-surface p-6 shadow-card sm:p-10">
-            <p className="eyebrow text-brand">Erreur inattendue</p>
-            <h1 className="mt-2 font-display text-3xl leading-tight text-ink">
-              L&apos;application n&apos;a pas pu démarrer.
+          <div className="service-card p-6 sm:p-10">
+            <p className="stamp text-brand">Erreur inattendue</p>
+            <h1 className="mt-4 font-display text-4xl leading-[0.98] text-ink">
+              Le service n&apos;a pas pu démarrer.
             </h1>
             <p className="mt-3 text-sm leading-6 text-ink-soft">
-              Aucun paiement n&apos;a été déclaré et aucune donnée n&apos;a été envoyée. Vous
-              pouvez réessayer de charger l&apos;aperçu.
+              Rien n&apos;a été envoyé ni facturé. Vous pouvez réessayer de charger cette page.
             </p>
             <button
               type="button"
@@ -29,8 +28,8 @@ export default function GlobalError({
             >
               Réessayer
             </button>
-            <p className="mt-8 border-t border-border pt-4 text-xs text-ink-soft">
-              Aperçu local · données fictives · aucune donnée envoyée
+            <p className="mt-8 border-t border-ink/15 pt-4 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-ink-soft">
+              Les informations enregistrées restent sur cet appareil.
             </p>
           </div>
         </main>

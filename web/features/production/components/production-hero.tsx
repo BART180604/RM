@@ -29,7 +29,7 @@ export function ProductionHero({
   return (
     <section
       aria-labelledby="production-hero-title"
-      className="texture-grain animate-editorial-rise relative overflow-hidden rounded-card bg-forest-strong shadow-lift"
+      className="texture-grain animate-editorial-rise relative overflow-hidden rounded-card bg-forest-strong shadow-lift production-hero--atelier"
     >
       <div className="grid lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:p-10">

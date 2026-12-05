@@ -250,7 +250,7 @@ export function CashSessionCloseForm() {
             <Card>
               <CardHeader
                 title="Mouvement de caisse"
-                description="Entrée ou sortie de fond, enregistrée localement avec son motif."
+                description="Entrée ou sortie de fond, enregistrée ici avec son motif."
               />
               <CardContent>
                 <form onSubmit={submitMovement} className="grid gap-3 sm:grid-cols-2" noValidate>
@@ -337,7 +337,7 @@ export function CashSessionCloseForm() {
                 </form>
               ) : (
                 <div className="space-y-4">
-                  <p className="text-sm font-semibold text-ink">Clôture enregistrée localement.</p>
+                  <p className="text-sm font-semibold text-ink">Clôture enregistrée ici.</p>
                   <p className="text-sm text-ink-soft">
                     {closedSession?.closedAt ? formatDate(closedSession.closedAt) : ""}
                   </p>

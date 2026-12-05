@@ -86,7 +86,7 @@ export function MenuCategories() {
       });
       setName("");
       setNote("");
-      setFeedback("Catégorie ajoutée à la démo.");
+      setFeedback("Catégorie ajoutée sur cet appareil.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "La catégorie n'a pas pu être créée.");
     }

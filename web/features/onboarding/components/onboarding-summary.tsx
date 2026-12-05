@@ -68,7 +68,7 @@ export function OnboardingSummary() {
       setError(
         caught instanceof Error
           ? caught.message
-          : "La configuration n'a pas pu être finalisée dans ce navigateur.",
+          : "La configuration n'a pas pu être finalisée sur cet appareil.",
       );
     }
   }
@@ -149,7 +149,7 @@ export function OnboardingSummary() {
             value={
               onboarding.quickItems.length > 0
                 ? `${onboarding.quickItems.length} plat${onboarding.quickItems.length > 1 ? "s" : ""} ajouté${onboarding.quickItems.length > 1 ? "s" : ""}`
-                : "Aucun plat ajouté (carte de démonstration disponible)"
+                : "Aucun plat ajouté (carte exemple disponible)"
             }
             href="/onboarding/menu"
           />
@@ -219,9 +219,9 @@ export function OnboardingSummary() {
         ))}
       </div>
 
-      <SignalStrip label="Aperçu local, aucun envoi" tone="warning">
-        Terminer la configuration enregistre ces choix dans ce navigateur uniquement. Aucun compte,
-        aucune invitation, aucun paiement et aucune écriture serveur ne sont créés.
+      <SignalStrip label="Exemples · données sur cet appareil" tone="warning">
+        Terminer la configuration enregistre ces choix sur cet appareil uniquement. Aucun compte,
+        aucune invitation, aucun paiement et aucune écriture en ligne ne sont créés.
       </SignalStrip>
 
       <div className="flex flex-col gap-3 sm:flex-row-reverse">

@@ -189,7 +189,7 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
       <Card>
         <CardHeader
           title="Paiement à la livraison"
-          description="Montant en XOF, saisi en unités entières sans décimale."
+          description="Montant en F CFA, saisi en unités entières sans décimale."
         />
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <TextField

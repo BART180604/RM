@@ -94,7 +94,7 @@ export function EstablishmentsSettings() {
     };
     persist(
       upsertEstablishment(establishments, establishment),
-      "Établissement ajouté localement. Aucun compte serveur n'est créé.",
+      "Établissement ajouté ici. Aucun compte en ligne n'est créé.",
     );
     recordActivity({
       actor: settings.profile.fullName || "Propriétaire",
@@ -110,7 +110,7 @@ export function EstablishmentsSettings() {
     setError("");
     persist(
       upsertEstablishment(establishments, { ...establishment, isPrimary: true }),
-      `${establishment.name} devient l'établissement principal de cet aperçu.`,
+      `${establishment.name} devient l'établissement principal sur cet appareil.`,
     );
     recordActivity({
       actor: settings.profile.fullName || "Propriétaire",
@@ -152,7 +152,7 @@ export function EstablishmentsSettings() {
     <div className="space-y-10">
       <SettingsPageHeader
         code="SET-06"
-        title="Plusieurs points de vente, un seul tenant."
+        title="Plusieurs points de vente, un seul restaurant."
         description="Chaque établissement conserve son historique. Une fermeture est un statut, jamais une suppression, et le dernier établissement actif ne peut pas être fermé."
       />
 
@@ -220,7 +220,7 @@ export function EstablishmentsSettings() {
                   </div>
                   <p className="mt-3 border-t border-border/60 pt-2 text-xs text-ink-soft">
                     Créé le {formatClosedAt(establishment.createdAt)} ·{" "}
-                    {establishment.origin === "demo" ? "exemple fictif" : "ajout local"}
+                    {establishment.origin === "demo" ? "exemple" : "ajouté ici"}
                   </p>
                 </article>
               ))}
@@ -287,15 +287,15 @@ export function EstablishmentsSettings() {
               <LedgerField label="Suppression" value="Jamais" detail="Fermeture avec date conservée." />
               <LedgerField label="Dernier actif" value="Non fermable" detail="Créer un autre point d'abord." />
               <LedgerField label="Principal" value="Un seul à la fois" />
-              <LedgerField label="Tenant" value="Non éditable" detail="Vient de la session serveur." />
+              <LedgerField label="Restaurant" value="Non éditable" detail="Vient de la connexion sécurisée." />
             </dl>
           </LedgerSection>
 
           <SignalStrip label="Aucun compte créé" tone="warning">
             <span className="inline-flex items-start gap-2">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              Ajouter un établissement dans cet aperçu ne crée ni organisation, ni abonnement, ni
-              accès. L&apos;API devra vérifier le tenant et le rôle.
+              L&apos;ajout d&apos;un établissement ici ne crée ni organisation, ni abonnement, ni accès. Le
+              restaurant et le rôle doivent être vérifiés avant toute action partagée.
             </span>
           </SignalStrip>
         </aside>

@@ -425,7 +425,7 @@ export function createReservation({
   reservation.history = [
     creationEvent(
       id,
-      `${summary(reservation, context.tables)}. Demande locale, à confirmer.`,
+      `${summary(reservation, context.tables)}. Demande enregistrée ici, à confirmer.`,
       "Propriétaire",
       now,
     ),

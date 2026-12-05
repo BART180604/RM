@@ -55,7 +55,7 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
       <EmptyState
         icon={<DeliveryIcon className="h-8 w-8" />}
         title="Livraison introuvable"
-        description="Cet aperçu ne conserve que les livraisons créées sur cet appareil et quelques exemples fournis."
+        description="Les livraisons créées sur cet appareil et les exemples fournis sont visibles ici."
         action={
           <Link
             href="/livraisons"
@@ -183,7 +183,7 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
             <TextField
               id="delivery-actor"
               label="Acteur du changement"
-              placeholder="Ex. : Livreur pilote"
+              placeholder="Ex. : Livreur du jour"
               value={actor}
               onChange={(event) => setActor(event.target.value)}
             />

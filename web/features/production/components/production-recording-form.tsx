@@ -137,7 +137,7 @@ export function ProductionRecordingForm({ id }: { id: string }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <StatusBadge tone="sage">Brouillon local</StatusBadge>
+        <StatusBadge tone="sage">Brouillon ici</StatusBadge>
         <StatusBadge tone="warning">Le restant n’est pas une perte automatique</StatusBadge>
       </div>
 
@@ -292,7 +292,7 @@ export function ProductionRecordingForm({ id }: { id: string }) {
                 </div>
               </dl>
               <p className="mt-4 text-xs leading-5 text-ink-soft">
-                Aucune quantité n’est envoyée à un serveur dans cet aperçu : l’enregistrement reste local et idempotent.
+                Aucune quantité n’est transmise au restaurant : l’enregistrement reste sur cet appareil et sans doublon.
               </p>
             </CardContent>
           </Card>

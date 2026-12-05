@@ -9,7 +9,7 @@ export function assertXofAmount(
     throw new Error(`${label} doit être exprimé en unités entières.`);
   }
   if (currency !== "XOF") {
-    throw new Error("Seule la devise XOF est prise en charge dans cet aperçu.");
+    throw new Error("La devise XOF est la seule devise prise en charge.");
   }
 }
 

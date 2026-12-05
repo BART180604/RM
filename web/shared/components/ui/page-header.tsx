@@ -12,7 +12,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-5 border-b-[3px] border-ink pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <header className="page-header flex flex-col gap-5 border-b-[3px] border-ink pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow ? (
           <p className="eyebrow mb-2 flex items-center gap-2 text-brand">

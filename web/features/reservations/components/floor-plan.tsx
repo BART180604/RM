@@ -77,7 +77,7 @@ export function FloorPlan() {
     });
     setZoneName("");
     setZoneId(zone.id);
-    setFeedback("Zone ajoutée à l'aperçu local.");
+    setFeedback("Zone ajoutée sur cet appareil.");
   }
 
   function addTable(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +116,7 @@ export function FloorPlan() {
     });
     setTableName("");
     setCapacity("2");
-    setFeedback("Table ajoutée à l'aperçu local.");
+    setFeedback("Table ajoutée sur cet appareil.");
   }
 
   function toggleTable(table: DiningTable) {

@@ -17,7 +17,7 @@ const created = createDelivery({
 });
 
 const enRoute = transitionDelivery(created, "EN_ROUTE", {
-  actor: "Livreur pilote",
+  actor: "Livreur du jour",
   note: "Colis récupéré en cuisine.",
   at: "2026-11-29T11:35:00.000Z",
 });
