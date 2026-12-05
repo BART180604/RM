@@ -55,36 +55,38 @@ function FeaturedDish() {
   return (
     <section
       aria-labelledby="featured-dish-title"
-      className="full-bleed relative overflow-hidden"
+      className="dashboard-hero full-bleed relative overflow-hidden"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[0.95fr_1.05fr] lg:px-8 lg:py-6">
-        <div className="relative z-10 py-2 lg:py-7">
-          <p className="eyebrow text-brand">À la une · notre cuisine</p>
+      <span className="dashboard-hero__veil" aria-hidden="true" />
+      <div className="dashboard-hero__grid mx-auto grid max-w-7xl items-center gap-6 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[0.95fr_1.05fr] lg:px-8 lg:py-6">
+        <div className="dashboard-hero__copy relative z-10 py-2 lg:py-7">
+          <p className="eyebrow text-sun-soft">À la une · notre cuisine</p>
           <h2
             id="featured-dish-title"
-            className="mt-3 max-w-lg font-display text-3xl leading-tight text-ink sm:text-4xl"
+            className="mt-3 max-w-lg font-display text-3xl leading-tight text-surface sm:text-4xl"
           >
             Le goût du jour,
             <br />
-            <span className="italic text-brand">au cœur de la maison.</span>
+            <span className="italic text-sun-soft">au cœur de la maison.</span>
           </h2>
-          <p className="mt-4 max-w-md text-sm leading-6 text-ink-soft">
-            Le plat signature et son visuel pourront être choisis par votre établissement.
+          <p className="mt-4 max-w-md text-sm leading-6 text-surface/80">
+            Une cuisine généreuse, des ingrédients choisis avec soin, le plaisir de partager.
           </p>
-          <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-ink-soft">
-            <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
+          <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-surface/80">
+            <span className="h-2 w-2 rounded-full bg-sun-soft" aria-hidden="true" />
             Photographie culinaire
           </span>
         </div>
 
-        <div className="relative -my-3 flex min-h-64 items-center justify-center sm:min-h-80 lg:-my-6 lg:min-h-[25rem]">
+        <div className="dashboard-hero__art">
           <FoodFrame
             src="/images/production-hero.webp"
             sizes="(max-width: 1023px) 92vw, 42vw"
             shape="blend"
             preload
             quality={90}
-            className="relative h-64 min-w-0 w-full flex-1 sm:h-80 lg:h-[25rem]"
+            onDark
+            className="relative h-full min-w-0 w-full flex-1"
           />
         </div>
       </div>
@@ -154,14 +156,14 @@ export function DashboardOverview() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <PageHeader
-          eyebrow="Vue d'ensemble"
-          title="Bonjour, l'essentiel est là."
-          description={today}
+          eyebrow={`Le service du jour · ${today}`}
+          title="La maison est en mouvement."
+          description="Voici le rythme de votre service, aujourd’hui."
         />
         <div>
           <Link
             href="/commandes/nouvelle"
-            className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-float transition-colors duration-ui hover:bg-brand-strong sm:min-h-12 sm:px-6 sm:py-3 sm:text-base"
+            className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-brand px-6 py-3 text-sm font-semibold text-white shadow-float transition-[transform,background-color,box-shadow] duration-ui hover:-translate-y-0.5 hover:bg-brand-strong hover:shadow-lift active:scale-[0.985] sm:text-base"
           >
             <PlusIcon className="h-5 w-5" />
             Nouvelle commande
@@ -179,8 +181,8 @@ export function DashboardOverview() {
       <FeaturedDish />
 
       <section aria-labelledby="kpi-title">
-        <h2 id="kpi-title" className="mb-3 font-display text-xl text-ink">
-          Repères du jour
+          <h2 id="kpi-title" className="mb-3 font-display text-2xl text-ink sm:text-3xl">
+          Le service, en un regard
         </h2>
         <div className="grid grid-cols-2 border-y border-border/70 xl:grid-cols-4">
           <KpiCard
@@ -224,7 +226,7 @@ export function DashboardOverview() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <Card variant="editorial">
           <CardHeader
-            title="À faire maintenant"
+            title="Le prochain mouvement"
             description="Les actions les plus utiles pour éviter une attente en cuisine ou en livraison."
             action={<StatusBadge tone="lavender"><SparkIcon className="h-3.5 w-3.5" /> Priorité</StatusBadge>}
           />

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLocalPayments } from "@/features/payments";
 import { demoPayments } from "@/features/payments/services/demo-payments";
@@ -32,6 +31,7 @@ import {
   SignalStrip,
   StatusBadge,
   TextField,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 
 function downloadCsv(content: string, filename: string) {
@@ -138,37 +138,21 @@ export function FinancialReport() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand">Analyses · ANA-05</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Lire une période, pas un chiffre isolé.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Ce rapport rapproche encaissements, corrections, dépenses et écarts de caisse sur une
-            période choisie. Il ne remplace ni la comptabilité ni une clôture de caisse.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <DemoNote />
-            <span className="text-xs text-ink-soft">Montants entiers en F CFA, fuseau Porto-Novo.</span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/finances/historique"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-ink px-5 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          >
-            Historique
-          </Link>
-          <Link
-            href="/rapports/exports"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          >
-            <DownloadIcon className="h-5 w-5" />
-            Exports
-          </Link>
-        </div>
-      </header>
+      <WorkspaceHero
+        eyebrow="Analyses · le recul du service"
+        title="Lire la période dans son ensemble."
+        description="Encaissements, corrections, dépenses et écarts de caisse, rapprochés sur les dates que vous choisissez."
+        image="/images/chicken-braise-demo-rice.jpg"
+        primaryHref="/rapports/exports"
+        primaryLabel="Préparer un export"
+        secondaryHref="/finances/historique"
+        secondaryLabel="Parcourir l’historique"
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <DemoNote />
+        <span className="text-xs text-ink-soft">Montants en F CFA · fuseau de Porto-Novo.</span>
+      </div>
 
       <div className="grid gap-6 border-b border-border pb-5 sm:grid-cols-2 lg:grid-cols-[repeat(2,minmax(0,12rem))_minmax(0,1fr)] lg:items-end">
         <TextField

@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import {
-  ArrowRightIcon,
   BellIcon,
   CalendarIcon,
   ChevronLeftIcon,
@@ -52,6 +51,10 @@ const navItems: NavItem[] = [
 
 const mobileItems = navItems.filter((item) =>
   ["Vue d'ensemble", "Commandes", "Production", "Livraisons"].includes(item.label),
+);
+
+const compactNavItems = navItems.filter((item) =>
+  ["Vue d'ensemble", "Commandes", "Production", "Menu", "Stocks", "Finances", "Paramètres"].includes(item.label),
 );
 
 const moreItems = navItems.filter((item) =>
@@ -103,11 +106,13 @@ function SidebarNavItem({
   compact: boolean;
 }) {
   const Icon = item.icon;
-  const className = `group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-quick ${
+  const className = `group relative flex min-h-12 items-center gap-3 rounded-2xl text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-quick ${
     active
-      ? "bg-lavender-ink text-white shadow-[0_6px_14px_-10px_rgba(75,60,107,0.8)]"
-      : "text-ink-soft hover:bg-surface hover:text-lavender-ink"
-  } ${compact ? "mx-auto w-11 justify-center px-0" : ""}`;
+      ? "border-l-4 border-brand bg-sun-soft text-forest-strong shadow-[0_8px_18px_-10px_rgba(0,0,0,0.52)]"
+      : compact
+        ? "bg-white/10 text-surface/90 hover:-translate-y-0.5 hover:bg-white/15"
+        : "text-surface/75 hover:bg-white/10 hover:text-surface"
+  } ${compact ? "mx-auto w-11 justify-center px-0" : "px-3 py-2.5"}`;
   const content = (
     <>
       <Icon className="h-5 w-5" />
@@ -192,7 +197,7 @@ function BrandMark({
       <span
         className={`flex shrink-0 items-center justify-center overflow-hidden bg-brand text-white ${
           compactSidebar
-            ? "h-8 w-8 rounded-full border border-lavender/30 shadow-sm"
+            ? "h-8 w-8 rounded-full border border-white/20 shadow-sm"
             : "h-11 w-11 -rotate-2 rounded-[0.4rem] border-2 border-ink shadow-[3px_3px_0_var(--sun-soft)]"
         }`}
       >
@@ -214,7 +219,7 @@ function BrandMark({
             {brand.displayName}
           </span>
           {mobile ? null : (
-            <span className="eyebrow text-brand">
+            <span className="eyebrow text-sun-soft">
               RestauManager
             </span>
           )}
@@ -234,41 +239,32 @@ export function AppShell({
   primaryAction?: ReactNode;
 }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(true);
+  const startsInCompactRail = compactNavItems.some(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
+  const [collapsed, setCollapsed] = useState(startsInCompactRail);
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-canvas">
       <aside
-        className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden min-h-0 flex-col overflow-hidden border-r border-lavender/40 bg-lavender-pale transition-[width] duration-ui lg:flex ${
-          collapsed ? "w-20 px-2 py-4" : "w-72 px-4 py-5"
+        className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden min-h-0 flex-col overflow-hidden border-r border-white/10 bg-forest-strong transition-[width] duration-ui lg:flex ${
+          collapsed ? "w-[72px] px-3 py-4" : "w-64 px-3 py-5"
         }`}
       >
-        <div className={`flex shrink-0 items-center gap-1 ${collapsed ? "justify-center" : "justify-between"}`}>
+        <div className={`flex shrink-0 items-center ${collapsed ? "justify-center" : "justify-start"}`}>
           <Link href="/tableau-de-bord" aria-label={`${brand.displayName}, retour à l'accueil`}>
             <BrandMark brand={brand} compact={collapsed} />
           </Link>
-          <button
-            type="button"
-            onClick={() => setCollapsed((value) => !value)}
-            className={`flex shrink-0 items-center justify-center rounded-xl text-lavender-ink transition-colors hover:bg-white ${
-              collapsed ? "h-7 w-7" : "h-10 w-10"
-            }`}
-            aria-label={collapsed ? "Déployer la navigation" : "Réduire la navigation"}
-            title={collapsed ? "Déployer la navigation" : "Réduire la navigation"}
-            aria-expanded={!collapsed}
-          >
-            {collapsed ? <ArrowRightIcon className="h-5 w-5" /> : <ChevronLeftIcon className="h-5 w-5" />}
-          </button>
         </div>
 
         <div
-          className={`mt-5 flex min-h-10 shrink-0 items-center gap-2 border-b border-lavender/40 pb-4 ${
-            collapsed ? "justify-center" : ""
+          className={`mt-4 flex min-h-10 shrink-0 items-center gap-2 border-b border-white/15 pb-4 ${
+            collapsed ? "hidden" : ""
           }`}
         >
           <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-lavender-ink"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sun-soft"
             aria-hidden="true"
           >
             <HomeIcon className="h-4 w-4" />
@@ -277,8 +273,8 @@ export function AppShell({
             <span className="sr-only">Établissement actif : {brand.displayName}</span>
           ) : (
             <span className="min-w-0">
-              <span className="eyebrow block text-ink-soft">Établissement actif</span>
-              <span className="mt-0.5 block truncate text-sm font-semibold text-ink">
+              <span className="eyebrow block text-sun-soft/75">Établissement actif</span>
+              <span className="mt-0.5 block truncate text-sm font-semibold text-surface">
                 {brand.displayName}
               </span>
             </span>
@@ -286,10 +282,11 @@ export function AppShell({
         </div>
 
         <nav
-          className="app-shell-sidebar__nav mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1"
+          id="desktop-navigation"
+          className={`app-shell-sidebar__nav min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1 ${collapsed ? "mt-8" : "mt-4"}`}
           aria-label="Navigation principale"
         >
-          {navItems.map((item) => (
+          {(collapsed ? compactNavItems : navItems).map((item) => (
             <SidebarNavItem
               key={item.label}
               item={item}
@@ -299,22 +296,44 @@ export function AppShell({
           ))}
         </nav>
 
-        <div
-          className={`mt-3 flex shrink-0 items-center gap-2 border-t border-lavender/40 pt-3 text-xs text-ink-soft ${
-            collapsed ? "justify-center" : ""
-          }`}
-        >
-          <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-lavender-ink"
-            title="Profil utilisateur"
-          >
-            <UserIcon className="h-4 w-4" />
-          </span>
-          {collapsed ? <span className="sr-only">Espace établissement</span> : <span>Espace établissement</span>}
+        <div className={`mt-3 flex shrink-0 items-center border-t border-white/15 pt-3 ${collapsed ? "justify-center" : "justify-between"}`}>
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-surface transition-colors hover:bg-white/15"
+              aria-label="Afficher les autres espaces"
+              aria-controls="desktop-navigation"
+              title="Autres espaces"
+              aria-expanded="false"
+            >
+              <MoreIcon className="h-5 w-5" />
+            </button>
+          ) : (
+            <>
+              <span className="flex min-w-0 items-center gap-2 text-xs text-surface/75" title="Profil utilisateur">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sun-soft">
+                  <UserIcon className="h-4 w-4" />
+                </span>
+                <span className="truncate">Espace établissement</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-surface/75 transition-colors hover:bg-white/10"
+                aria-label="Réduire la navigation"
+                aria-controls="desktop-navigation"
+                title="Réduire la navigation"
+                aria-expanded="true"
+              >
+                <ChevronLeftIcon className="h-5 w-5" />
+              </button>
+            </>
+          )}
         </div>
       </aside>
 
-      <div className={collapsed ? "lg:pl-20" : "lg:pl-72"}>
+      <div className={collapsed ? "lg:pl-[72px]" : "lg:pl-64"}>
         <header className="app-shell-header sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-border/70 bg-canvas/90 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="min-w-0 flex-1 lg:hidden">
             <BrandMark brand={brand} compact mobile />

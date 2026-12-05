@@ -6,8 +6,8 @@ import { demoDeliveries } from "@/features/deliveries/services/demo-deliveries";
 import { deliveryStatusLabel, deliveryStatusTone } from "@/features/deliveries/services/delivery-labels";
 import { destinationTypeLabel, groupDeliveriesBySlot } from "@/features/deliveries/services/delivery-rules";
 import { formatAmount } from "@/features/orders";
-import { ArrowRightIcon, DeliveryIcon, PlusIcon } from "@/shared/components/icons";
-import { Card, DemoNote, EmptyState, PageHeader, StatusBadge } from "@/shared/components/ui";
+import { ArrowRightIcon, DeliveryIcon } from "@/shared/components/icons";
+import { Card, DemoNote, EmptyState, StatusBadge, WorkspaceHero } from "@/shared/components/ui";
 
 export function DeliveriesOverview() {
   const local = useLocalDeliveries();
@@ -15,20 +15,14 @@ export function DeliveriesOverview() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <PageHeader
-          eyebrow="Livraisons · DEL-01"
-          title="Livraisons à suivre"
-          description="Les livraisons sont regroupées par créneau, avec le statut écrit en clair."
-        />
-        <Link
-          href="/livraisons/nouvelle"
-          className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-6 py-3 text-base font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-        >
-          <PlusIcon className="h-5 w-5" />
-          Nouvelle livraison
-        </Link>
-      </div>
+      <WorkspaceHero
+        eyebrow="Livraisons · du comptoir à la porte"
+        title="Le bon repas, au bon endroit."
+        description="Gardez chaque départ à portée de main : créneau, destination, contact et montant à percevoir."
+        image="/images/chicken-braise-demo-rice.jpg"
+        primaryHref="/livraisons/nouvelle"
+        primaryLabel="Préparer une livraison"
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />

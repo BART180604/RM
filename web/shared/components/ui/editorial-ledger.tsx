@@ -49,7 +49,7 @@ export function LedgerSection({
   children: ReactNode;
 }) {
   return (
-    <section className="texture-grain border-t-[3px] border-ink pt-5">
+    <section className="ledger-panel texture-grain border-t-[3px] border-ink pt-5">
       <div className="grid gap-5 lg:grid-cols-[7.5rem_minmax(0,1fr)] lg:gap-8">
         <div className="flex items-baseline gap-4 lg:block">
           <p className="font-display text-5xl leading-none text-brand sm:text-6xl">{index}</p>

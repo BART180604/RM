@@ -14,3 +14,4 @@ export { SelectField } from "./select-field";
 export { StatusBadge } from "./status-badge";
 export { TextAreaField } from "./text-area-field";
 export { TextField } from "./text-field";
+export { WorkspaceHero } from "./workspace-hero";

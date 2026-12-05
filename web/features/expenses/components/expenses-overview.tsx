@@ -17,7 +17,7 @@ import {
 } from "../services/expense-rules";
 import type { Expense, ExpenseCategory } from "../types/expenses.types";
 import { recordActivity } from "@/shared/utils/local-activity";
-import { AlertIcon, ArrowRightIcon, FinanceIcon, PlusIcon } from "@/shared/components/icons";
+import { AlertIcon, ArrowRightIcon, FinanceIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -28,6 +28,7 @@ import {
   StatusBadge,
   TextAreaField,
   TextField,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 
 type Filter = "TOUT" | ExpenseCategory;
@@ -94,39 +95,21 @@ export function ExpensesOverview() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand">Finances · FIN-06</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Une dépense se trace, elle ne s&apos;efface pas.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Chaque sortie est datée, catégorisée et rattachée à un règlement. Une erreur
-            s&apos;annule avec un motif, sans supprimer la ligne d&apos;origine.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <DemoNote />
-            <span className="text-xs text-ink-soft">
-              Les montants sont des entiers en F CFA, sans décimale.
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/finances/historique"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-ink px-5 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          >
-            Historique financier
-          </Link>
-          <Link
-            href="/finances/depenses/nouvelle"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          >
-            <PlusIcon className="h-5 w-5" />
-            Nouvelle dépense
-          </Link>
-        </div>
-      </header>
+      <WorkspaceHero
+        eyebrow="Finances · le registre des sorties"
+        title="Chaque dépense a son histoire."
+        description="Consultez les sorties par période, ajoutez une ligne ou annulez une erreur avec son motif. La ligne d’origine reste conservée."
+        image="/images/menu-brochettes-demo.jpg"
+        primaryHref="/finances/depenses/nouvelle"
+        primaryLabel="Enregistrer une dépense"
+        secondaryHref="/finances/historique"
+        secondaryLabel="Parcourir l’historique"
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <DemoNote />
+        <span className="text-xs text-ink-soft">Montants en F CFA, sans décimale.</span>
+      </div>
 
       <div className="grid gap-8 border-y border-border py-6 sm:grid-cols-2 xl:grid-cols-4">
         <LedgerFigure

@@ -9,13 +9,14 @@ import {
   readStock,
   stockTone,
 } from "@/features/inventory/services/inventory-rules";
-import { ArrowRightIcon, StockIcon } from "@/shared/components/icons";
+import { ArrowRightIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   LedgerFigure,
   LedgerSection,
   SignalStrip,
   StatusBadge,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 import { formatDate } from "@/shared/utils/formatDate";
 
@@ -31,33 +32,16 @@ export function InventoryOverview() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand">Stocks · INV-01</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Ce qui reste, et ce qui reste à vérifier.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Le stock ci-dessous est calculé à partir des mouvements enregistrés. Il ne remplace pas
-            un comptage physique : les écarts se voient, s&apos;expliquent et ne sont jamais effacés.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/stocks/inventaire"
-            className="inline-flex min-h-12 items-center justify-center rounded-pill border border-ink px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          >
-            Compter le stock
-          </Link>
-          <Link
-            href="/stocks/mouvements"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-terracotta px-6 py-3 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          >
-            <StockIcon className="h-5 w-5" />
-            Ajouter un mouvement
-          </Link>
-        </div>
-      </header>
+      <WorkspaceHero
+        eyebrow="Stocks · la mise en place"
+        title="Les ingrédients du prochain service."
+        description="Repères calculés depuis les mouvements saisis. Le comptage physique reste la mesure certaine ; chaque écart se note et s’explique."
+        image="/images/menu-poisson-demo.jpg"
+        primaryHref="/stocks/mouvements"
+        primaryLabel="Enregistrer un mouvement"
+        secondaryHref="/stocks/inventaire"
+        secondaryLabel="Faire un comptage"
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />

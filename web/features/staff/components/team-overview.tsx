@@ -12,13 +12,14 @@ import {
   statusLabel,
 } from "@/features/staff/services/staff-rules";
 import type { StaffStatus } from "@/features/staff/types/staff.types";
-import { ArrowRightIcon, KeyIcon, UserIcon } from "@/shared/components/icons";
+import { ArrowRightIcon, UserIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   LedgerFigure,
   LedgerSection,
   SignalStrip,
   StatusBadge,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 
 type Filter = "TOUS" | "ACTIFS" | "DESACTIVES";
@@ -57,33 +58,16 @@ export function TeamOverview() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand">Équipe · TEAM-01</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Travailler seul est une configuration complète.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Cette feuille existe pour quand l&apos;activité grandit. Elle ne suggère pas qu&apos;un
-            propriétaire indépendant a quelque chose à corriger.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/equipe/roles"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          >
-            <KeyIcon className="h-5 w-5" />
-            Voir les droits
-          </Link>
-          <Link
-            href="/equipe/nouveau"
-            className="inline-flex min-h-12 items-center justify-center rounded-pill bg-terracotta px-6 py-3 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          >
-            Ajouter une personne
-          </Link>
-        </div>
-      </header>
+      <WorkspaceHero
+        eyebrow="Équipe · les visages du service"
+        title="Ensemble, le service roule."
+        description="Retrouvez les personnes de la maison, leurs rôles et leurs accès. Chaque membre garde sa place dans l’équipe."
+        image="/images/chicken-braise-demo-plate.jpg"
+        primaryHref="/equipe/nouveau"
+        primaryLabel="Ajouter une personne"
+        secondaryHref="/equipe/roles"
+        secondaryLabel="Voir les rôles"
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />

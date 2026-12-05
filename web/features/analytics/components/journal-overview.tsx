@@ -28,6 +28,7 @@ import {
   LedgerField,
   LedgerSection,
   SignalStrip,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 
@@ -129,19 +130,19 @@ export function JournalOverview() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <WorkspaceHero
+        eyebrow="Rapports · la mémoire du service"
+        title="La journée, dans son vrai rythme."
+        description="Le journal rassemble les traces du service : commandes, caisse, production et stock. Chaque écriture garde son origine et son statut."
+        image="/images/production-hero.webp"
+        primaryHref="/rapports/financier"
+        primaryLabel="Lire le rapport financier"
+        secondaryHref="/rapports/exports"
+        secondaryLabel="Exporter les données"
+      />
+
+      <div className="grid gap-4 rounded-card border border-border bg-surface px-4 py-4 shadow-soft sm:grid-cols-[minmax(14rem,20rem)_1fr] sm:items-end">
         <div>
-          <p className="eyebrow text-brand">Rapports · DASH-02 à DASH-04</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Un journal, pas un mur de chiffres.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Chaque ligne garde sa source. Les commandes, les encaissements, la caisse, la production
-            et le stock restent des écritures distinctes, même quand elles concernent le même
-            service.
-          </p>
-        </div>
-        <div className="min-w-[15rem]">
           <label htmlFor="journal-day" className="eyebrow text-ink-soft">
             Jour de service · Porto-Novo
           </label>
@@ -150,16 +151,15 @@ export function JournalOverview() {
             type="date"
             value={day}
             onChange={(event) => setDay(event.target.value)}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-border bg-surface px-4 text-sm text-ink focus:border-brand"
+            className="mt-2 min-h-12 w-full rounded-2xl border border-border bg-canvas px-4 text-sm text-ink focus:border-brand"
           />
         </div>
-      </header>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <DemoNote />
-        <span className="text-xs text-ink-soft">
-          Agrégation des écritures affichées : aucun rapprochement définitif n’est affirmé ici.
-        </span>
+        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+          <DemoNote />
+          <span className="text-xs text-ink-soft">
+            Aperçu des écritures locales · aucun rapprochement définitif.
+          </span>
+        </div>
       </div>
 
       <SignalStrip label={formatJournalDay(day)} tone="neutral">

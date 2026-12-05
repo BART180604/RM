@@ -27,7 +27,7 @@ import {
 } from "@/features/payments/services/payment-rules";
 import type { Payment } from "@/features/payments/types/payments.types";
 import { ArrowRightIcon, FinanceIcon } from "@/shared/components/icons";
-import { Card, CardContent, CardHeader, DemoNote, EmptyState, PageHeader, StatusBadge } from "@/shared/components/ui";
+import { Card, CardContent, CardHeader, DemoNote, EmptyState, StatusBadge, WorkspaceHero } from "@/shared/components/ui";
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -65,26 +65,15 @@ export function CashRegisterOverview() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Caisse · FIN-01"
-        title="Encaissement"
-        description="Répartition des paiements par commande, avec solde et résultat visibles selon les confirmations reçues."
-        actions={
-          <>
-            <Link
-              href="/finances/historique"
-              className="inline-flex min-h-11 items-center rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-ink hover:bg-inset"
-            >
-              Historique financier
-            </Link>
-            <Link
-              href="/finances/depenses"
-              className="inline-flex min-h-11 items-center rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-ink hover:bg-inset"
-            >
-              Dépenses
-            </Link>
-          </>
-        }
+      <WorkspaceHero
+        eyebrow="Caisse · le fil des encaissements"
+        title="Chaque règlement trouve sa commande."
+        description="Vérifiez les paiements par commande et gardez séparés les montants confirmés, partiels et en attente."
+        image="/images/menu-poisson-demo.jpg"
+        primaryHref="/finances/ouverture"
+        primaryLabel="Ouvrir la caisse"
+        secondaryHref="/finances/historique"
+        secondaryLabel="Voir l’historique"
       />
 
       <div className="flex flex-wrap items-center gap-3">

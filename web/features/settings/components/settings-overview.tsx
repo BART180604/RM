@@ -9,7 +9,6 @@ import { useLocalActivity } from "@/shared/hooks/use-local-activity";
 import {
   ArrowRightIcon,
   BellIcon,
-  CalendarIcon,
   CustomersIcon,
   FinanceIcon,
   HomeIcon,
@@ -25,6 +24,7 @@ import {
   LedgerSection,
   SignalStrip,
   StatusBadge,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 
 const sectionIcons: Record<SettingsSectionKey, ComponentType<{ className?: string }>> = {
@@ -48,40 +48,23 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand">Paramètres · SET-01 à SET-09</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Régler la maison sans jamais forcer une fonctionnalité.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Ces écrans enregistrent des préférences sur cet appareil et gardent la trace des gestes sensibles.
-            Les rôles, sessions et moyens de paiement ne prennent effet qu&apos;après validation du
-            version en ligne.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <DemoNote />
-            <span className="text-xs text-ink-soft">
-              Valeurs d&apos;exemple tant qu&apos;aucune modification n&apos;est enregistrée sur cet appareil.
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/reservations"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-ink px-5 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          >
-            <CalendarIcon className="h-5 w-5" />
-            Réservations
-          </Link>
-          <Link
-            href="/parametres/aide"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          >
-            Aide et diagnostic
-          </Link>
-        </div>
-      </header>
+      <WorkspaceHero
+        eyebrow="Paramètres · l’esprit de la maison"
+        title="La maison, comme vous la faites tourner."
+        description="Modes, établissements, paiements et notifications : chaque préférence évolue à votre rythme. Les gestes sensibles restent historisés."
+        image="/images/chicken-braise-demo-leg.jpg"
+        primaryHref="/parametres/restaurant"
+        primaryLabel="Configurer le restaurant"
+        secondaryHref="/parametres/aide"
+        secondaryLabel="Aide et diagnostic"
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <DemoNote />
+        <span className="text-xs text-ink-soft">
+          Les valeurs d’exemple restent locales ; les accès et paiements attendent une validation serveur.
+        </span>
+      </div>
 
       <div className="grid gap-8 border-y border-border py-6 sm:grid-cols-2 xl:grid-cols-4">
         <LedgerFigure

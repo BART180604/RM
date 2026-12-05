@@ -20,7 +20,7 @@ import {
   weekDays,
 } from "../services/reservation-rules";
 import type { DiningTable, Reservation } from "../types/reservations.types";
-import { CalendarIcon, ChevronLeftIcon, PlusIcon, TableIcon } from "@/shared/components/icons";
+import { CalendarIcon, ChevronLeftIcon, PlusIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   EmptyState,
@@ -28,6 +28,7 @@ import {
   LedgerSection,
   SignalStrip,
   StatusBadge,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 
 type View = "jour" | "semaine";
@@ -82,34 +83,16 @@ export function ReservationsOverview() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand">Réservations · RES-01</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Le service de salle reste un choix, jamais une obligation.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Ce registre ne s&apos;active que si l&apos;activité reçoit des tables. Une activité de
-            livraison ou à emporter peut continuer sans plan de salle.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/reservations/plan-de-salle"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          >
-            <TableIcon className="h-5 w-5" />
-            Plan de salle
-          </Link>
-          <Link
-            href="/reservations/nouvelle"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-terracotta px-6 py-3 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          >
-            <PlusIcon className="h-5 w-5" />
-            Nouvelle réservation
-          </Link>
-        </div>
-      </header>
+      <WorkspaceHero
+        eyebrow="Réservations · le plan de salle"
+        title="Les rendez-vous du service."
+        description="Préparez l’arrivée de vos clients, attribuez une table et gardez chaque demande à portée de main."
+        image="/images/chicken-braise-demo-plate.jpg"
+        primaryHref="/reservations/nouvelle"
+        primaryLabel="Ajouter une réservation"
+        secondaryHref="/reservations/plan-de-salle"
+        secondaryLabel="Explorer le plan de salle"
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />

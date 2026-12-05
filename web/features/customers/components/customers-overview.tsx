@@ -11,7 +11,7 @@ import {
   sortCustomers,
 } from "@/features/customers/services/customer-rules";
 import { formatDate } from "@/shared/utils/formatDate";
-import { PinIcon, PhoneIcon, PlusIcon } from "@/shared/components/icons";
+import { PinIcon, PhoneIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   LedgerField,
@@ -19,6 +19,7 @@ import {
   LedgerSection,
   SignalStrip,
   StatusBadge,
+  WorkspaceHero,
 } from "@/shared/components/ui";
 
 const filters = [
@@ -51,25 +52,14 @@ export function CustomersOverview() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand">Répertoire · CUST-01</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
-            Le bon client, retrouvé avant qu&apos;il ne le demande.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-            Recherchez par nom, téléphone, ville ou habitude utile. Les adresses de livraison restent
-            attachées à la fiche, pas à une commande isolée.
-          </p>
-        </div>
-        <Link
-          href="/clients/nouveau"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-terracotta-strong bg-terracotta px-6 py-3 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-        >
-          <PlusIcon className="h-5 w-5" />
-          Nouveau client
-        </Link>
-      </header>
+      <WorkspaceHero
+        eyebrow="Répertoire · les habitués de la maison"
+        title="Les visages familiers, retrouvés en un instant."
+        description="Retrouvez un contact, ses habitudes et ses adresses utiles au service. Chaque repère reste attaché à sa fiche client."
+        image="/images/menu-salade-demo.jpg"
+        primaryHref="/clients/nouveau"
+        primaryLabel="Ajouter un client"
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />

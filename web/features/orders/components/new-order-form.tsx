@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { CatalogPicker } from "@/features/catalog/components/catalog-picker";
 import type { OrderChannel, OrderLine } from "@/features/orders/types/order-draft";
-import { XIcon } from "@/shared/components/icons";
+import { CheckIcon, PlusIcon, XIcon } from "@/shared/components/icons";
 import { Button, Card, CardContent, CardHeader, DemoNote, PageHeader, SelectField, StatusBadge, TextAreaField, TextField } from "@/shared/components/ui";
 import {
   calculateLineTotalCents,
@@ -29,6 +29,7 @@ export function NewOrderForm() {
   const [instruction, setInstruction] = useState("");
   const [lines, setLines] = useState<OrderLine[]>([]);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
   function addLine(line: OrderLine) {
     setError("");
@@ -55,7 +56,8 @@ export function NewOrderForm() {
         createdAt: new Date().toISOString(),
       });
       saveDraft(draft);
-      router.push(`/commandes/${draft.id}`);
+      setSaved(true);
+      window.setTimeout(() => router.push(`/commandes/${draft.id}`), 420);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Impossible d'enregistrer le brouillon.");
     }
@@ -179,9 +181,24 @@ export function NewOrderForm() {
                 </p>
               ) : null}
 
-              <Button type="submit" variant="terracotta" size="lg" fullWidth disabled={lines.length === 0}>
-                Enregistrer le brouillon ici
+              <Button
+                type="submit"
+                variant="terracotta"
+                size="lg"
+                fullWidth
+                disabled={lines.length === 0 || saved}
+                className={`order-save-button min-h-[52px] ${saved ? "success-pulse" : ""}`}
+                aria-label={saved ? "Brouillon enregistré sur cet appareil" : "Enregistrer le brouillon ici"}
+              >
+                <span className={`confirmation-icon ${saved ? "is-confirmed" : ""}`} aria-hidden="true">
+                  <PlusIcon className="confirmation-icon__before h-4 w-4" />
+                  <CheckIcon className="confirmation-icon__after h-4 w-4" />
+                </span>
+                <span>{saved ? "Brouillon enregistré" : "Enregistrer le brouillon ici"}</span>
               </Button>
+              <span className="sr-only" role="status" aria-live="polite">
+                {saved ? "Brouillon enregistré sur cet appareil. Ouverture de la fiche." : ""}
+              </span>
             </CardContent>
           </Card>
         </aside>

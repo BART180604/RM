@@ -144,7 +144,7 @@ export function OrdersOverview() {
 
       <form
         onSubmit={resetFilters}
-        className="orders-filters grid gap-3 rounded-2xl border border-line-soft bg-surface/55 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-[minmax(15rem,1.4fr)_minmax(11rem,0.8fr)_minmax(11rem,0.8fr)_auto]"
+        className="orders-filters grid gap-3 rounded-2xl border border-line-soft bg-surface/55 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-[minmax(15rem,1.4fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)_auto]"
       >
         <label className="relative block min-w-0">
           <span className="sr-only">Rechercher par numéro ou client</span>
@@ -188,6 +188,26 @@ export function OrdersOverview() {
             ))}
           </select>
         </label>
+        <label className="min-w-0">
+          <span className="sr-only">Filtrer par état de préparation</span>
+          <select
+            id="orders-preparation"
+            value={preparation}
+            onChange={(event) => setPreparation(event.target.value as PreparationFilter)}
+            className="min-h-11 w-full rounded-full border border-line-soft bg-canvas/75 px-4 text-sm text-ink focus:border-brand focus:outline-none"
+          >
+            {preparationOptions.map((option) => {
+              const count = option.value === "all"
+                ? matchingOrders.length
+                : matchingOrders.filter((order) => order.statuses.preparationState === option.value).length;
+              return (
+                <option key={option.value} value={option.value}>
+                  {option.label} · {count}
+                </option>
+              );
+            })}
+          </select>
+        </label>
         <button
           type="submit"
           className="min-h-11 rounded-full px-4 text-sm font-semibold text-forest transition-colors hover:bg-surface-muted"
@@ -195,32 +215,6 @@ export function OrdersOverview() {
           Réinitialiser
         </button>
       </form>
-
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par état de préparation">
-        {preparationOptions.map((option) => {
-          const count =
-            option.value === "all"
-              ? matchingOrders.length
-              : matchingOrders.filter((order) => order.statuses.preparationState === option.value).length;
-          const active = preparation === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setPreparation(option.value)}
-              aria-pressed={active}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors ${
-                active
-                  ? "bg-forest text-white"
-                  : "border border-line-soft bg-surface/45 text-ink-soft hover:bg-surface"
-              }`}
-            >
-              {option.label}
-              <span className={active ? "text-white/75" : "text-ink-soft"}>({count})</span>
-            </button>
-          );
-        })}
-      </div>
 
       {filteredOrders.length === 0 ? (
         <EmptyState
