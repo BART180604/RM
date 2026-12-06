@@ -1834,7 +1834,21 @@
   .dashboard-focus-pulse::after,
   .dashboard-finance__meter-confirmed,
   .page-reveal__item,
-  .page-reveal__image {
+  .page-reveal__image,
+  .app-route-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+@media print {
+  .app-route-enter,
+  .page-reveal__item,
+  .page-reveal__image,
+  .dashboard-reveal__item,
+  .dashboard-masthead__image {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
