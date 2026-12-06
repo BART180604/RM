@@ -265,6 +265,12 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-canvas">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-pill focus:bg-forest focus:px-4 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Aller au contenu
+      </a>
       <aside
         className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden min-h-0 flex-col overflow-hidden border-r border-white/10 bg-forest-strong transition-[width] duration-ui lg:flex ${
           collapsed ? "w-[72px] px-3 py-4" : `${expandedSidebarWidth} px-3 py-5`
@@ -387,7 +393,10 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="app-shell-main mx-auto w-full max-w-7xl px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-12">
+        <main
+          id="contenu"
+          className="app-shell-main mx-auto w-full max-w-7xl px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-12"
+        >
           {children}
         </main>
       </div>

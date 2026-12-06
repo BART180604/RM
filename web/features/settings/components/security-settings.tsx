@@ -34,7 +34,7 @@ export function SecuritySettings() {
   function requestRevoke(device: string) {
     setError("");
     setFeedback("");
-    if (!window.confirm(`Déconnecter l&apos;appareil « ${device} » ?`)) {
+    if (!window.confirm(`Déconnecter l'appareil « ${device} » ?`)) {
       return;
     }
     recordActivity({

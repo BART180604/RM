@@ -63,6 +63,7 @@ export function ProductionHero({
         <div className="relative flex min-h-[18rem] lg:min-h-full page-reveal__image">
           <FoodFrame
             src="/images/production-hero.webp"
+            alt="Plats en préparation dans une cuisine de restaurant"
             sizes="(max-width: 1024px) 100vw, 46vw"
             preload
             onDark

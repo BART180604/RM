@@ -12,8 +12,8 @@
   --color-champagne: #d6b477;
   --color-gold-soft: #e7c995;
   --color-text-primary: #25251d;
-  --color-text-secondary: #706b5f;
-  --color-text-muted: #9a907f;
+  --color-text-secondary: #625d52;
+  --color-text-muted: #6b665a;
   --color-text-light: #f7f0e4;
 
   --canvas: var(--color-ivory);
@@ -25,15 +25,15 @@
   --forest-strong: var(--color-forest-deep);
   --sage: var(--color-sage);
   --sage-pale: var(--color-sage-light);
-  --terracotta: #a94f31;
+  --terracotta: #9c472b;
   --terracotta-strong: #8b3d26;
   --lavender: #b8a6d9;
   --lavender-pale: #eee8f7;
   --border: #d6cdbd;
   --success: #2f6b4f;
-  --warning: #a46a16;
+  --warning: #8a5a10;
   --danger: #b33a32;
-  --focus: #a94f31;
+  --focus: #9c472b;
   --radius-card-size: 1.25rem;
   --radius-pill-size: 999px;
   --radius-inset-size: 1rem;
@@ -71,9 +71,9 @@
   --color-forest-strong: var(--forest-strong);
   --color-sage: var(--sage);
   --color-sage-pale: var(--sage-pale);
-  --color-terracotta: var(--brand-accent, #a94f31);
+  --color-terracotta: var(--brand-accent, #9c472b);
   --color-terracotta-strong: var(--brand-accent-strong, #8b3d26);
-  --color-brand: var(--brand-accent, #a94f31);
+  --color-brand: var(--brand-accent, #9c472b);
   --color-brand-strong: var(--brand-accent-strong, #8b3d26);
   --color-brand-tint: var(--brand-tint, #f1e4d8);
   --color-lavender: var(--lavender);
@@ -89,7 +89,7 @@
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
   --color-danger-ink: var(--danger-ink);
-  --color-focus: var(--brand-accent, #a94f31);
+  --color-focus: var(--brand-accent, #9c472b);
   --color-inset: var(--inset-surface);
   --color-panel-wash: var(--panel-wash);
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -136,7 +136,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--brand-accent, #a94f31);
+    outline: 3px solid var(--brand-accent, #9c472b);
     outline-offset: 3px;
   }
 

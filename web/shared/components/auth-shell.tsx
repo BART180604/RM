@@ -55,6 +55,7 @@ export function AuthShell({
           <div className="page-reveal__item" style={{ animationDelay: "360ms" }}>
             <FoodFrame
               src="/images/auth-hero.webp"
+              alt="Illustration d'une cuisine de restaurant en service"
               sizes="(max-width: 1024px) 0px, 42vw"
               shape="portrait"
               onDark
