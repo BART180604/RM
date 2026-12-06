@@ -23,6 +23,7 @@ import type { Reservation, ReservationChannel, ReservationDraftInput, Reservatio
 import { recordActivity } from "@/shared/utils/local-activity";
 import { AlertIcon, ArrowRightIcon, CalendarIcon } from "@/shared/components/icons";
 import {
+  ConsentField,
   EmptyState,
   LedgerField,
   LedgerSection,
@@ -83,6 +84,8 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
   );
   const [errors, setErrors] = useState<ReservationErrors>({});
   const [formError, setFormError] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState("");
 
   const tables = useMemo(() => [...localTables, ...demoTables], [localTables]);
   const zones = useMemo(() => [...demoZones], []);
@@ -134,6 +137,11 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
     event.preventDefault();
     setErrors({});
     setFormError("");
+    if (!consent) {
+      setConsentError("Cochez cette case pour enregistrer la demande.");
+      return;
+    }
+    setConsentError("");
     const context = {
       now: new Date(),
       author: "Propriétaire",
@@ -358,6 +366,17 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
               />
             </div>
           </LedgerSection>
+
+          <ConsentField
+            id="reservation-consent"
+            checked={consent}
+            onChange={(checked) => {
+              setConsent(checked);
+              if (checked) setConsentError("");
+            }}
+            purpose="gérer cette réservation (nom, téléphone, date et préférences)"
+            error={consentError}
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">

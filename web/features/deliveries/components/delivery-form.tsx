@@ -13,6 +13,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  ConsentField,
   DemoNote,
   EmptyState,
   PageHeader,
@@ -54,6 +55,8 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(() => valuesFrom(existing));
   const [error, setError] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState("");
 
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -62,6 +65,11 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!consent) {
+      setConsentError("Cochez cette case pour enregistrer la livraison.");
+      return;
+    }
+    setConsentError("");
     try {
       const created = createDeliveryRecord(values);
       const delivery: Delivery = existing
@@ -203,6 +211,17 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
           />
         </CardContent>
       </Card>
+
+      <ConsentField
+        id="delivery-consent"
+        checked={consent}
+        onChange={(checked) => {
+          setConsent(checked);
+          if (checked) setConsentError("");
+        }}
+        purpose="préparer cette livraison (destinataire, téléphone, adresse et repère)"
+        error={consentError}
+      />
 
       {error ? (
         <p className="rounded-2xl bg-danger-surface px-4 py-3 text-sm font-medium text-danger-ink" role="alert">

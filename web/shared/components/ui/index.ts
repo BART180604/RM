@@ -1,5 +1,6 @@
 export { Button } from "./button";
 export { Card, CardContent, CardHeader } from "./card";
+export { ConsentField } from "./consent-field";
 export { DemoNote } from "./demo-note";
 export {
   LedgerField,

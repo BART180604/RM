@@ -9,6 +9,7 @@ import { saveCustomer } from "@/features/customers/services/local-customers";
 import type { Customer, CustomerDraftInput } from "@/features/customers/types/customers.types";
 import { AlertIcon } from "@/shared/components/icons";
 import {
+  ConsentField,
   LedgerSection,
   TextAreaField,
   TextField,
@@ -55,6 +56,8 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
     customer ? draftFromCustomer(customer) : emptyDraft,
   );
   const [error, setError] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState("");
 
   function update(field: keyof CustomerDraftInput, value: string) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -63,6 +66,11 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!consent) {
+      setConsentError("Cochez cette case pour enregistrer la fiche.");
+      return;
+    }
+    setConsentError("");
     try {
       const saved = customer
         ? updateCustomer(customer, draft, [...localCustomers])
@@ -204,10 +212,21 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
           />
         </LedgerSection>
 
+        <ConsentField
+          id="customer-consent"
+          checked={consent}
+          onChange={(checked) => {
+            setConsent(checked);
+            if (checked) setConsentError("");
+          }}
+          purpose="gérer la fiche de ce client (nom, contact, adresse et habitudes)"
+          error={consentError}
+        />
+
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
           <p className="text-xs text-ink-soft">
-            Exemple : rien ne quitte cet appareil. La fiche restera sur cet
-            cet appareil jusqu&apos;au branchement de la version en ligne.
+            Rien ne quitte cet appareil. La fiche reste sur cet appareil jusqu&apos;à sa
+            suppression ou au branchement de la version en ligne.
           </p>
           <button
             type="submit"

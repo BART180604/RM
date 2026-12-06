@@ -14,6 +14,7 @@ import { saveStaffMember } from "@/features/staff/services/local-staff";
 import type { StaffDraftInput, StaffMember } from "@/features/staff/types/staff.types";
 import { AlertIcon, ArrowRightIcon } from "@/shared/components/icons";
 import {
+  ConsentField,
   LedgerField,
   LedgerSection,
   SelectField,
@@ -59,6 +60,8 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
     member ? draftFromMember(member) : emptyDraft,
   );
   const [error, setError] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState("");
 
   function update(field: keyof StaffDraftInput, value: string) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -67,6 +70,11 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!consent) {
+      setConsentError("Cochez cette case pour enregistrer la fiche.");
+      return;
+    }
+    setConsentError("");
     try {
       const saved = member
         ? updateStaffMember(member, draft, [...localMembers])
@@ -193,6 +201,17 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
               />
             </div>
           </LedgerSection>
+
+          <ConsentField
+            id="staff-consent"
+            checked={consent}
+            onChange={(checked) => {
+              setConsent(checked);
+              if (checked) setConsentError("");
+            }}
+            purpose="gérer la fiche de ce collaborateur (nom, contact et rôle)"
+            error={consentError}
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
             <p className="text-xs text-ink-soft">
