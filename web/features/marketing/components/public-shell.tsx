@@ -93,29 +93,54 @@ export function PublicShell({
             </p>
             <p className="stamp mt-4 text-sun-soft">Le restaurant garde la main</p>
           </div>
-          <nav aria-label="Liens de pied de page" className="flex flex-wrap gap-x-6 gap-y-2">
-            {publicNavigation.map((link) => (
+          <div className="flex flex-col gap-6 sm:flex-row sm:gap-12">
+            <nav aria-label="Liens de pied de page" className="flex flex-col gap-y-1">
+              <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-sun-soft">
+                Le service
+              </p>
+              {publicNavigation.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
+                >
+                  {link.label}
+                </Link>
+              ))}
               <Link
-                key={link.href}
-                href={link.href}
+                href={publicEntryLinks.preview}
                 className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
               >
-                {link.label}
+                Connexion
               </Link>
-            ))}
-            <Link
-              href={publicEntryLinks.preview}
-              className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
-            >
-              Connexion
-            </Link>
-            <Link
-              href={publicEntryLinks.help}
-              className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
-            >
-              Aide
-            </Link>
-          </nav>
+              <Link
+                href={publicEntryLinks.help}
+                className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
+              >
+                Aide
+              </Link>
+            </nav>
+            <nav aria-label="Informations légales" className="flex flex-col gap-y-1">
+              <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-sun-soft">
+                Le cadre
+              </p>
+              {[
+                { href: "/mentions-legales", label: "Mentions légales" },
+                { href: "/confidentialite", label: "Confidentialité" },
+                { href: "/conditions-generales", label: "Conditions générales" },
+                { href: "/retractation", label: "Rétractation" },
+                { href: "/cookies", label: "Cookies et stockage" },
+              ].map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </footer>
     </div>
