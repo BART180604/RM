@@ -29,5 +29,12 @@ export function isAtelierPath(pathname: string): boolean {
 export function ModeSurface({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
-  return <div className={isAtelierPath(pathname) ? "mode-atelier" : undefined}>{children}</div>;
+  return (
+    <div className={isAtelierPath(pathname) ? "mode-atelier" : undefined}>
+      {/* Une entrée discrète par navigation : courte, une seule fois, sans concurrence avec le contenu. */}
+      <div key={pathname} className="app-route-enter">
+        {children}
+      </div>
+    </div>
+  );
 }
