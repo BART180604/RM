@@ -8,6 +8,7 @@ import {
   createCategory,
   createMenuCard,
   hasErrors,
+  menuItemStats,
   searchMenuItems,
   sortMenuItems,
   validateMenuCardDraft,
@@ -53,6 +54,7 @@ export function MenuOverview() {
       ),
     [menu.items, menu.categories, query, categoryId, availability],
   );
+  const stats = menuItemStats(menu.items);
   const activeMenu = menu.menus.find((entry) => entry.id === menu.activeMenuId);
   const groups = menu.categories
     .map((category, categoryIndex) => ({
@@ -126,11 +128,13 @@ export function MenuOverview() {
             franchement. Ce qui n&apos;est pas vérifié n&apos;est pas affirmé.
           </p>
           <div className="menu-masthead__meta page-reveal__item" style={{ animationDelay: "250ms" }}>
-            <span>{menu.items.length} plats</span>
+            <span>{stats.total} plat{stats.total > 1 ? "s" : ""} référencé{stats.total > 1 ? "s" : ""}</span>
             <span aria-hidden="true">·</span>
-            <span>{menu.categories.length} catégories</span>
+            <span>{stats.available} en service</span>
             <span aria-hidden="true">·</span>
-            <span>F CFA sans décimale</span>
+            <span>{stats.unavailable} indisponible{stats.unavailable > 1 ? "s" : ""}</span>
+            <span aria-hidden="true">·</span>
+            <span>{menu.categories.length} catégories · F CFA</span>
           </div>
           <div className="menu-masthead__actions page-reveal__item" style={{ animationDelay: "300ms" }}>
             <Link
@@ -362,22 +366,40 @@ export function MenuOverview() {
                     Nom de la carte
                     <input
                       value={menuName}
-                      onChange={(event) => setMenuName(event.target.value)}
+                      onChange={(event) => {
+                        setMenuName(event.target.value);
+                        setMenuError("");
+                      }}
+                      maxLength={60}
+                      aria-invalid={menuError ? true : undefined}
+                      aria-describedby={menuError ? "menu-card-error" : undefined}
                       className="mt-2 min-h-11 w-full border border-border bg-surface px-3 text-sm font-normal text-ink focus:border-brand focus:outline-none"
                       placeholder="Ex. : Carte du soir"
                     />
                   </label>
                   {menuError ? (
-                    <p role="alert" className="text-sm font-medium text-danger-ink">
+                    <p id="menu-card-error" role="alert" className="text-sm font-medium text-danger-ink">
                       {menuError}
                     </p>
                   ) : null}
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-11 items-center rounded-pill bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong"
-                  >
-                    Créer la carte
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-11 items-center rounded-pill bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong"
+                    >
+                      Créer la carte
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreatingMenu(false);
+                        setMenuError("");
+                      }}
+                      className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-ink-soft transition-colors hover:text-ink"
+                    >
+                      Annuler
+                    </button>
+                  </div>
                 </form>
               ) : null}
             </div>
