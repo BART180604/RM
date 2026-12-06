@@ -10,17 +10,41 @@ type DishGalleryProps = {
   isDemo?: boolean;
 };
 
+/**
+ * Galerie circulaire : l'ordre des images décide des places.
+ * La première occupe le centre, les suivantes se répartissent sur l'anneau.
+ * Choisir une secondaire l'échange avec la principale ; les autres ne bougent pas.
+ */
 export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGalleryProps) {
   const images = [...new Set(imagePaths.map((path) => path.trim()).filter(Boolean))];
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [order, setOrder] = useState<string[]>(() => images);
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
 
+  const mainPath = order[0];
+  const ringCount = Math.max(order.length - 1, 0);
+
+  function select(path: string) {
+    setOrder((current) => {
+      const index = current.indexOf(path);
+      if (index <= 0) return current;
+      const next = [...current];
+      [next[0], next[index]] = [next[index], next[0]];
+      return next;
+    });
+  }
+
   function move(direction: -1 | 1) {
-    setActiveIndex((current) => (current + direction + images.length) % images.length);
+    setOrder((current) => {
+      if (current.length < 2) return current;
+      const next = [...current];
+      const other = direction === 1 ? 1 : current.length - 1;
+      [next[0], next[other]] = [next[other], next[0]];
+      return next;
+    });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (images.length < 2) return;
+    if (order.length < 2) return;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
       move(-1);
@@ -78,19 +102,22 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
   return (
     <section
       className="dish-gallery"
-      aria-label={`Galerie photo de ${dishName}`}
+      aria-label={`Galerie photo de ${dishName}, ${images.length} vues`}
       onKeyDown={handleKeyDown}
-      tabIndex={0}
     >
       <div className="dish-gallery__stage">
+        <span className="dish-gallery__orbit" aria-hidden="true" />
         {images.map((path, index) => {
-          const isActive = index === activeIndex;
-          const slot = index === 0 ? activeIndex - 1 : index - 1;
-          const angle = -90 + (360 * slot) / (images.length - 1);
-          const position: CSSProperties = {
-            left: isActive ? "50%" : `${50 + Math.cos((angle * Math.PI) / 180) * 41}%`,
-            top: isActive ? "50%" : `${50 + Math.sin((angle * Math.PI) / 180) * 41}%`,
-          };
+          const slot = order.indexOf(path);
+          const isActive = slot === 0;
+          const angle =
+            ringCount <= 1 ? 0 : -90 + (360 * (slot - 1)) / ringCount;
+          const position: CSSProperties = isActive
+            ? { left: "50%", top: "50%" }
+            : {
+                left: `${50 + Math.cos((angle * Math.PI) / 180) * 41}%`,
+                top: `${50 + Math.sin((angle * Math.PI) / 180) * 38}%`,
+              };
 
           return (
             <button
@@ -98,7 +125,7 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
               type="button"
               className={isActive ? "dish-gallery__main" : "dish-gallery__thumbnail"}
               style={position}
-              onClick={() => setActiveIndex(index)}
+              onClick={() => select(path)}
               aria-label={
                 isActive
                   ? `Photo principale, ${index + 1} sur ${images.length}`
@@ -129,23 +156,23 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
         })}
       </div>
 
-      {images.length > 1 ? (
-        <div className="dish-gallery__controls">
-          <button type="button" onClick={() => move(-1)} aria-label="Photo précédente">
-            <GalleryArrow direction="left" />
-          </button>
-          <span aria-live="polite">
-            {String(activeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
-          </span>
-          <button type="button" onClick={() => move(1)} aria-label="Photo suivante">
-            <GalleryArrow direction="right" />
-          </button>
-        </div>
-      ) : (
-        <p className="dish-gallery__caption">
-          {isDemo ? "Photographie d'exemple" : "Photographie du plat"}
-        </p>
-      )}
+      <div className="dish-gallery__controls">
+        <button type="button" onClick={() => move(-1)} aria-label="Photo précédente">
+          <GalleryArrow direction="left" />
+        </button>
+        <span aria-live="polite" className="dish-gallery__counter">
+          <strong>{String(images.indexOf(mainPath) + 1).padStart(2, "0")}</strong>
+          <span aria-hidden="true"> / </span>
+          <span className="sr-only">sur</span>
+          {String(images.length).padStart(2, "0")}
+        </span>
+        <button type="button" onClick={() => move(1)} aria-label="Photo suivante">
+          <GalleryArrow direction="right" />
+        </button>
+      </div>
+      <p className="dish-gallery__caption">
+        {isDemo ? "Photographies d'exemple" : "Photographies du plat"} · flèches ou pastilles pour changer de vue
+      </p>
     </section>
   );
 }

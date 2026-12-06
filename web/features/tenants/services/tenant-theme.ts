@@ -8,5 +8,7 @@ export function tenantThemeStyle(brand: TenantBrand): CSSProperties {
     "--brand-accent": preset.accent,
     "--brand-accent-strong": preset.accentStrong,
     "--brand-tint": preset.accentSoft,
+    "--brand-secondary": preset.secondary,
+    "--brand-secondary-soft": preset.secondarySoft,
   } as CSSProperties;
 }

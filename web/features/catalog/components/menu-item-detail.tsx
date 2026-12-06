@@ -22,6 +22,7 @@ import {
 } from "@/shared/components/ui";
 import { AvailabilityControl } from "./availability-control";
 import { DishGallery } from "./dish-gallery";
+import { DishOrderPanel } from "./dish-order-panel";
 
 export function MenuItemDetail({ itemId }: { itemId: string }) {
   const menu = useLocalMenu();
@@ -51,7 +52,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
   ];
 
   return (
-    <div className="space-y-6 sm:space-y-14">
+    <div className="menu-detail space-y-10 sm:space-y-14">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4">
         <Link
           href="/menu"
@@ -61,7 +62,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
           <ArrowRightIcon className="h-4 w-4 rotate-180" />
           Retour à la carte
         </Link>
-        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
+        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "120ms" }}>
           <Link
             href={`/menu/${item.id}/modifier`}
             className="inline-flex min-h-11 items-center justify-center gap-2 border-b border-ink/30 px-1 text-sm font-semibold text-ink transition-colors hover:text-brand"
@@ -69,18 +70,11 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
             <PencilIcon className="h-4 w-4" />
             Corriger la fiche
           </Link>
-          <Link
-            href="/commandes/nouvelle"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-strong"
-          >
-            Utiliser en commande
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
         </div>
       </header>
 
       {item.origin === "demo" ? (
-        <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "280ms" }}>
+        <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "160ms" }}>
           <DemoNote />
           <span className="text-xs text-ink-soft">
             Les modifications créent une copie de cet exemple sur cet appareil.
@@ -88,8 +82,11 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
         </div>
       ) : null}
 
-      <section className="grid items-center gap-8 xl:grid-cols-[minmax(0,1.12fr)_minmax(22rem,0.88fr)] xl:gap-12">
-        <div className="page-reveal__item" style={{ animationDelay: "100ms" }}>
+      <section
+        aria-labelledby="dish-title"
+        className="grid items-start gap-10 xl:grid-cols-[minmax(0,1.08fr)_minmax(24rem,0.92fr)] xl:gap-14"
+      >
+        <div className="page-reveal__item xl:sticky xl:top-24" style={{ animationDelay: "100ms" }}>
           <DishGallery
             key={`${item.id}:${JSON.stringify(photos)}`}
             dishName={item.name}
@@ -98,7 +95,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
           />
         </div>
 
-        <div className="min-w-0 py-2">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "140ms" }}>
             <p className="eyebrow text-brand">{category?.name ?? "Catégorie inconnue"}</p>
             <StatusBadge tone={availabilityTone(item.availability)}>
@@ -106,36 +103,69 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
             </StatusBadge>
             {item.origin === "demo" ? <StatusBadge tone="lavender">Exemple</StatusBadge> : null}
           </div>
-          <h1 className="mt-4 max-w-2xl break-words font-display text-5xl leading-[0.98] text-ink sm:text-6xl xl:text-7xl page-reveal__item" style={{ animationDelay: "180ms" }}>
+          <h1
+            id="dish-title"
+            className="mt-4 max-w-2xl break-words font-display text-5xl leading-[0.95] text-ink sm:text-6xl xl:text-7xl page-reveal__item"
+            style={{ animationDelay: "180ms" }}
+          >
             {item.name}
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft page-reveal__item" style={{ animationDelay: "230ms" }}>
+          <p
+            className="mt-5 max-w-xl text-base leading-7 text-ink-soft page-reveal__item"
+            style={{ animationDelay: "230ms" }}
+          >
             {item.description || "Aucune description renseignée pour ce plat."}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-y border-border/80 py-5 page-reveal__item" style={{ animationDelay: "290ms" }}>
+          <div
+            className="mt-7 flex flex-wrap items-end justify-between gap-4 border-y border-border/80 py-5 page-reveal__item"
+            style={{ animationDelay: "280ms" }}
+          >
             <div>
               <p className="eyebrow text-ink-soft">Prix à la carte</p>
-              <p className="mt-1 font-display text-4xl leading-none text-forest tabular-nums sm:text-5xl">
+              <p className="mt-1 font-display text-5xl leading-none text-forest tabular-nums sm:text-6xl">
                 {formatXofAmount(item.unitPriceCents, item.currency)}
               </p>
             </div>
-            <p className="text-sm text-ink-soft">{formatPrepMinutes(item.prepMinutes)}</p>
+            <div className="text-right text-sm text-ink-soft">
+              <p>{formatPrepMinutes(item.prepMinutes)}</p>
+              <p className="mt-1">
+                {optionChoiceCount(item)} choix · {photos.length} photo{photos.length === 1 ? "" : "s"}
+              </p>
+            </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-4 text-sm page-reveal__item" style={{ animationDelay: "340ms" }}>
-            <div>
-              <p className="eyebrow text-ink-soft">Personnalisations</p>
-              <p className="mt-1 font-semibold text-ink">
-                {optionChoiceCount(item)} choix disponibles
+          <div
+            className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm page-reveal__item"
+            style={{ animationDelay: "320ms" }}
+          >
+            {item.ingredients && item.ingredients.length > 0 ? (
+              <p className="min-w-0">
+                <span className="eyebrow text-ink-soft">Ingrédients</span>
+                <span className="mt-1 block text-ink">{item.ingredients.join(" · ")}</span>
               </p>
-            </div>
-            <div>
-              <p className="eyebrow text-ink-soft">Photos</p>
-              <p className="mt-1 font-semibold text-ink">
-                {photos.length} photo{photos.length === 1 ? "" : "s"} renseignée{photos.length === 1 ? "" : "s"}
+            ) : null}
+            {item.dietaryTags && item.dietaryTags.length > 0 ? (
+              <p className="min-w-0">
+                <span className="eyebrow text-ink-soft">Caractéristiques</span>
+                <span className="mt-1 block text-ink">{item.dietaryTags.join(" · ")}</span>
               </p>
-            </div>
+            ) : null}
+            {item.allergens && item.allergens.length > 0 ? (
+              <p className="min-w-0">
+                <span className="eyebrow text-ink-soft">Allergènes identifiés</span>
+                <span className="mt-1 block text-ink">{item.allergens.join(" · ")}</span>
+              </p>
+            ) : (
+              <p className="min-w-0">
+                <span className="eyebrow text-ink-soft">Allergènes</span>
+                <span className="mt-1 block text-ink">Non renseignés dans la fiche</span>
+              </p>
+            )}
+          </div>
+
+          <div className="page-reveal__item" style={{ animationDelay: "360ms" }}>
+            <DishOrderPanel item={item} />
           </div>
         </div>
       </section>
@@ -144,50 +174,6 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
         <div className="space-y-10">
           <LedgerSection
             index="01"
-            eyebrow="Personnalisation"
-            title="Options proposées"
-            description="Les minimums et maximums sont vérifiés avant l'ajout à la commande."
-          >
-            {item.optionGroups.length === 0 ? (
-              <p className="border-l-2 border-border py-3 pl-4 text-sm text-ink-soft">
-                Aucune option : le plat est ajouté tel quel.
-              </p>
-            ) : (
-              <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-                {item.optionGroups.map((group) => (
-                  <section key={group.id} className="border-t border-border pt-4">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-display text-2xl text-ink">{group.label}</h3>
-                      <p className="text-xs text-ink-soft">
-                        {group.required ? "Obligatoire" : "Facultatif"} · {group.minSelections} à{" "}
-                        {group.maxSelections} choix
-                      </p>
-                    </div>
-                    <ul className="mt-3 space-y-2">
-                      {group.choices.map((choice) => (
-                        <li
-                          key={choice.id}
-                          className="flex items-baseline justify-between gap-3 border-b border-border/50 py-2 text-sm"
-                        >
-                          <span className="text-ink">{choice.label}</span>
-                          {choice.priceDeltaCents > 0 ? (
-                            <span className="shrink-0 font-semibold text-forest tabular-nums">
-                              +{formatXofAmount(choice.priceDeltaCents)}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-ink-soft">Inclus</span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-            )}
-          </LedgerSection>
-
-          <LedgerSection
-            index="02"
             eyebrow="Service"
             title="Historique de disponibilité"
             description="Chaque changement est conservé avec son auteur et son motif."
@@ -216,6 +202,15 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
               </ol>
             )}
           </LedgerSection>
+
+          <LedgerSection index="02" eyebrow="Gestion" title="Disponibilité du service">
+            <div className="flex flex-wrap items-center gap-4">
+              <AvailabilityControl item={item} />
+              {item.availabilityReason ? (
+                <p className="text-sm text-ink-soft">Motif : {item.availabilityReason}</p>
+              ) : null}
+            </div>
+          </LedgerSection>
         </div>
 
         <aside className="space-y-8">
@@ -230,15 +225,6 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
               <LedgerField label="Modifié le" value={formatDate(item.updatedAt)} />
               <LedgerField label="Photos" value={String(photos.length)} />
             </dl>
-            <div className="mt-5 border-t border-border/60 pt-5">
-              <p className="eyebrow text-ink-soft">Disponibilité du service</p>
-              <div className="mt-3">
-                <AvailabilityControl item={item} />
-              </div>
-              {item.availabilityReason ? (
-                <p className="mt-3 text-sm text-ink-soft">Motif : {item.availabilityReason}</p>
-              ) : null}
-            </div>
           </LedgerSection>
 
           <LedgerSection index="04" eyebrow="Composition" title="Repères alimentaires">
