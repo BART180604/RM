@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import {
   BellIcon,
@@ -244,8 +244,8 @@ export function AppShell({
       item.href !== "/tableau-de-bord" &&
       (pathname === item.href || pathname.startsWith(`${item.href}/`)),
   );
+  // L'état de la barre reste celui choisi par la personne : la navigation ne le referme plus.
   const [collapsed, setCollapsed] = useState(startsInCompactRail);
-  const previousPathname = useRef(pathname);
   const [moreOpen, setMoreOpen] = useState(false);
   const expandedSidebarWidth = pathname === "/tableau-de-bord" ? "w-52" : "w-64";
   const mainIndent = collapsed
@@ -253,15 +253,6 @@ export function AppShell({
     : pathname === "/tableau-de-bord"
       ? "lg:pl-52"
       : "lg:pl-64";
-
-  useEffect(() => {
-    if (previousPathname.current === pathname) {
-      return;
-    }
-
-    previousPathname.current = pathname;
-    setCollapsed(startsInCompactRail);
-  }, [pathname, startsInCompactRail]);
 
   return (
     <div className="min-h-screen bg-canvas">
