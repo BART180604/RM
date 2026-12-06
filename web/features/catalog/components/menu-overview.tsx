@@ -204,6 +204,9 @@ export function MenuOverview() {
               <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
                 {items.map((item, index) => {
                   const imagePath = item.imagePath || item.galleryImagePaths?.[0];
+                  const photoCount = [item.imagePath, ...(item.galleryImagePaths ?? [])].filter(
+                    (path) => path.trim().length > 0,
+                  ).length;
                   const layout = cardLayouts[index % cardLayouts.length];
                   const imageRatio = index % 3 === 0 ? "aspect-[4/3]" : "aspect-[5/4]";
 
@@ -237,6 +240,11 @@ export function MenuOverview() {
                         {imagePath && item.origin === "demo" ? (
                           <span className="absolute bottom-3 left-3 bg-canvas/90 px-2 py-1 text-[0.62rem] uppercase tracking-[0.14em] text-ink-soft">
                             Photographie culinaire
+                          </span>
+                        ) : null}
+                        {photoCount > 1 ? (
+                          <span className="absolute bottom-3 right-3 rounded-full bg-forest/90 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-white">
+                            {photoCount} vues
                           </span>
                         ) : null}
                       </Link>

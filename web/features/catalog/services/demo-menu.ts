@@ -72,7 +72,11 @@ export const demoMenuItems: CatalogItem[] = [
     availability: "DISPONIBLE",
     availabilityReason: "",
     availabilityHistory: [availableEntry(createdAt, "Ajout à la carte.")],
-    imagePath: "/images/production-hero.webp",
+    imagePath: "/images/chicken-braise-demo-rice.jpg",
+    galleryImagePaths: [
+      "/images/chicken-braise-demo-plate.jpg",
+      "/images/chicken-braise-demo-leg.jpg",
+    ],
     origin: "demo",
     createdAt,
     updatedAt: createdAt,

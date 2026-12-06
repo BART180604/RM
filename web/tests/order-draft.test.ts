@@ -35,7 +35,11 @@ describe("brouillon de commande", () => {
     });
 
     assert.equal(line.nameSnapshot, "Riz au poulet");
-    assert.deepEqual(line.imagePathsSnapshot, ["/images/production-hero.webp"]);
+    assert.deepEqual(line.imagePathsSnapshot, [
+      "/images/chicken-braise-demo-rice.jpg",
+      "/images/chicken-braise-demo-plate.jpg",
+      "/images/chicken-braise-demo-leg.jpg",
+    ]);
     assert.equal(line.unitPriceCents, 1500);
     assert.equal(line.instruction, "Sauce à part");
   });
