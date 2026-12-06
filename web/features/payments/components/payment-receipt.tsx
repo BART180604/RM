@@ -97,17 +97,17 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         </Button>
       </div>
 
-      <article className="mx-auto w-full max-w-2xl border border-ink bg-surface p-6 sm:p-10 print:border-0 print:p-0">
+      <article className="mx-auto w-full max-w-2xl border border-ink bg-surface p-6 sm:p-10 print:border-0 print:p-0 page-reveal__item" style={{ animationDelay: "80ms" }}>
         <header className="border-b-2 border-ink pb-5 text-center">
-          <p className="eyebrow text-ink-soft">Reçu de paiement · FIN-09</p>
-          <h1 className="mt-2 font-display text-3xl text-ink">
+          <p className="eyebrow text-ink-soft page-reveal__item" style={{ animationDelay: "120ms" }}>Reçu de paiement · FIN-09</p>
+          <h1 className="mt-2 font-display text-3xl text-ink page-reveal__item" style={{ animationDelay: "170ms" }}>
             {restaurant.displayName || "RestauManager"}
           </h1>
-          <p className="mt-1 text-sm text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "220ms" }}>
             {restaurant.address || "Adresse à compléter"}
             {restaurant.city ? ` · ${restaurant.city}` : ""}
           </p>
-          <p className="mt-1 text-sm text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "260ms" }}>
             {restaurant.phone || "Téléphone à compléter"}
           </p>
         </header>
