@@ -483,5 +483,15 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
       tone: "sage",
       order: 9,
     },
+    {
+      key: "donnees",
+      code: "SET-10",
+      title: "Données personnelles",
+      description: "Ce qui est conservé sur cet appareil, export lisible et effacement complet.",
+      href: "/parametres/donnees",
+      state: "Export · effacement",
+      tone: "sage",
+      order: 10,
+    },
   ];
 }

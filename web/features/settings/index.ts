@@ -1,4 +1,5 @@
 export { ActivityJournal } from "./components/activity-journal";
+export { DataSettings } from "./components/data-settings";
 export { EstablishmentsSettings } from "./components/establishments-settings";
 export { HelpCenter } from "./components/help-center";
 export { NotificationsSettings } from "./components/notifications-settings";

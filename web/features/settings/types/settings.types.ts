@@ -108,7 +108,8 @@ export type SettingsSectionKey =
   | "etablissements"
   | "securite"
   | "journal"
-  | "aide";
+  | "aide"
+  | "donnees";
 
 export type ProfileDraft = {
   fullName: string;

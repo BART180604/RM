@@ -6,6 +6,7 @@ import { useLocalSettings } from "../hooks/use-local-settings";
 import { SettingsPageHeader } from "./settings-page-header";
 import { activeModuleCount, modeLabels } from "../services/settings-rules";
 import { AlertIcon, CheckIcon, DownloadIcon, SyncIcon } from "@/shared/components/icons";
+import { localDataStores, presentLocalDataKeys } from "@/shared/utils/local-data";
 import {
   LedgerField,
   LedgerSection,
@@ -51,26 +52,13 @@ const faq = [
   },
 ];
 
-const stores = [
-  { key: "restaumanager.order-drafts.v1", label: "Brouillons de commandes" },
-  { key: "restaumanager.payments.v1", label: "Paiements et corrections" },
-  { key: "restaumanager.cash-sessions.v1", label: "Sessions de caisse" },
-  { key: "restaumanager.reservations.v1", label: "Réservations" },
-  { key: "restaumanager.dining-tables.v1", label: "Tables de salle" },
-  { key: "restaumanager.settings.v1", label: "Paramètres" },
-  { key: "restaumanager.activity-log.v1", label: "Journal d'activité" },
-];
-
 function subscribeStorage(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
   return () => window.removeEventListener("storage", onStoreChange);
 }
 
 function presentStoresSnapshot(): string {
-  return stores
-    .filter((store) => window.localStorage.getItem(store.key) !== null)
-    .map((store) => store.key)
-    .join("|");
+  return presentLocalDataKeys().join("|");
 }
 
 export function HelpCenter() {
@@ -190,7 +178,7 @@ export function HelpCenter() {
                 : `${presentKeys.length} espace${presentKeys.length > 1 ? "s" : ""} de données présent${presentKeys.length > 1 ? "s" : ""} sur cet appareil.`}
             </p>
             <ul className="mt-3 space-y-2 text-xs text-ink-soft">
-              {stores.map((store) => {
+              {localDataStores.map((store) => {
                 const present = presentKeys.includes(store.key);
                 return (
                   <li key={store.key} className="flex items-start gap-2">
@@ -206,6 +194,13 @@ export function HelpCenter() {
                 );
               })}
             </ul>
+            <Link
+              href="/parametres/donnees"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 border-b border-border text-sm font-semibold text-forest transition-colors hover:text-brand"
+            >
+              <DownloadIcon className="h-4 w-4" />
+              Exporter ou effacer mes données
+            </Link>
           </LedgerSection>
 
           <SignalStrip label="À confirmer avec le restaurant" tone="warning">

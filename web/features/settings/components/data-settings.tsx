@@ -1,0 +1,200 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import {
+  clearLocalData,
+  exportLocalData,
+  snapshotLocalData,
+  type LocalDataSnapshot,
+} from "@/shared/utils/local-data";
+import { SettingsPageHeader } from "./settings-page-header";
+import { DownloadIcon, SyncIcon } from "@/shared/components/icons";
+import {
+  Button,
+  LedgerSection,
+  StatusBadge,
+  TextField,
+} from "@/shared/components/ui";
+
+const legalLinks = [
+  { href: "/confidentialite", label: "Politique de confidentialité" },
+  { href: "/cookies", label: "Politique cookies et stockage" },
+  { href: "/conditions-generales", label: "Conditions générales" },
+  { href: "/retractation", label: "Droit de rétractation" },
+  { href: "/mentions-legales", label: "Mentions légales" },
+];
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} o`;
+  return `${Math.round(bytes / 102.4) / 10} Ko`;
+}
+
+function downloadJson(content: string) {
+  const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `restaumanager-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function subscribeStorage(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+function snapshotString(): string {
+  return JSON.stringify(snapshotLocalData());
+}
+
+export function DataSettings() {
+  const router = useRouter();
+  const rawSnapshot = useSyncExternalStore(subscribeStorage, snapshotString, () => "");
+  const snapshot: LocalDataSnapshot[] | null = rawSnapshot
+    ? (JSON.parse(rawSnapshot) as LocalDataSnapshot[])
+    : null;
+  const [confirmText, setConfirmText] = useState("");
+  const [message, setMessage] = useState("");
+
+  const present = snapshot?.filter((entry) => entry.present) ?? [];
+  const totalSize = present.reduce((total, entry) => total + entry.sizeBytes, 0);
+  const canDelete = confirmText.trim().toUpperCase() === "SUPPRIMER";
+
+  function exportData() {
+    downloadJson(exportLocalData());
+    setMessage("Une copie JSON vient d'être téléchargée. Vérifiez qu'elle est bien sur cet appareil.");
+  }
+
+  function deleteData() {
+    if (!canDelete) return;
+    clearLocalData();
+    setMessage("Données locales supprimées. L'application repart d'un état propre.");
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-10">
+      <SettingsPageHeader
+        code="SET-10"
+        title="Vos données restent les vôtres."
+        description="Tout ce que vous saisissez est conservé dans le stockage local de ce navigateur, jamais sur un serveur. Vous pouvez en garder une copie ou tout effacer, sans demander la permission."
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <StatusBadge tone="sage">Aucun envoi vers un serveur</StatusBadge>
+        <StatusBadge tone="neutral">Aucun traceur publicitaire</StatusBadge>
+        <span className="text-xs text-ink-soft">
+          {present.length} espace{present.length > 1 ? "s" : ""} de stockage actif
+          {present.length > 1 ? "s" : ""}
+          {present.length > 0 ? ` · ${formatSize(totalSize)} au total` : ""}.
+        </span>
+      </div>
+
+      <LedgerSection
+        index="01"
+        eyebrow="Inventaire"
+        title="Ce qui est conservé sur cet appareil"
+        description="Chaque espace correspond à un domaine de l'application. Les clefs techniques changent de version en version ; le contenu reste lisible dans l'export."
+      >
+        <ul className="divide-y divide-border/70">
+          {(snapshot ?? []).map((entry) => (
+            <li key={entry.store.key} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-ink">{entry.store.label}</p>
+                <p className="mt-0.5 text-sm text-ink-soft">{entry.store.purpose}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                {entry.store.personal ? <StatusBadge tone="warning">Donnée personnelle</StatusBadge> : null}
+                <StatusBadge tone={entry.present ? "success" : "neutral"}>
+                  {entry.present ? formatSize(entry.sizeBytes) : "Vide"}
+                </StatusBadge>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {snapshot === null ? <p className="py-3 text-sm text-ink-soft">Lecture du stockage…</p> : null}
+      </LedgerSection>
+
+      <LedgerSection
+        index="02"
+        eyebrow="Portabilité"
+        title="En garder une copie"
+        description="L'export produit un fichier JSON lisible, avec la date et le contenu de chaque espace. Aucune donnée n'est modifiée par cette opération."
+      >
+        <div className="flex flex-wrap items-center gap-4">
+          <Button type="button" onClick={exportData} disabled={present.length === 0}>
+            <DownloadIcon className="h-5 w-5" />
+            Exporter mes données
+          </Button>
+          <span className="text-sm text-ink-soft">
+            {present.length === 0
+              ? "Rien à exporter pour l'instant."
+              : "Le fichier est téléchargé sur cet appareil uniquement."}
+          </span>
+        </div>
+      </LedgerSection>
+
+      <LedgerSection
+        index="03"
+        eyebrow="Effacement"
+        title="Tout supprimer"
+        description="Cette action efface les données locales de l'application sur cet appareil. Elle est définitive : exportez d'abord une copie si vous en avez besoin."
+      >
+        <div className="rounded-card border border-danger/40 bg-danger-surface/60 p-4 sm:p-5">
+          <p className="text-sm font-semibold text-danger-ink">
+            Écrivez SUPPRIMER pour confirmer. Rien n&apos;est envoyé, rien n&apos;est conservé ailleurs.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,14rem)_auto] sm:items-end">
+            <TextField
+              id="data-delete-confirmation"
+              label="Confirmation"
+              value={confirmText}
+              onChange={(event) => setConfirmText(event.target.value)}
+              placeholder="SUPPRIMER"
+              autoComplete="off"
+            />
+            <Button
+              type="button"
+              variant="terracotta"
+              onClick={deleteData}
+              disabled={!canDelete}
+            >
+              <SyncIcon className="h-5 w-5" />
+              Effacer et repartir à zéro
+            </Button>
+          </div>
+        </div>
+        {message ? (
+          <p role="status" className="mt-3 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+            {message}
+          </p>
+        ) : null}
+      </LedgerSection>
+
+      <LedgerSection
+        index="04"
+        eyebrow="En savoir plus"
+        title="Les textes de référence"
+        description="Ces documents expliquent ce qui est conservé, pourquoi, et comment exercer vos droits."
+      >
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {legalLinks.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                className="inline-flex min-h-11 items-center border-b border-border text-sm font-semibold text-forest transition-colors hover:text-brand"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </LedgerSection>
+    </div>
+  );
+}

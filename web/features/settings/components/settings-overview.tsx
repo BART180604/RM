@@ -15,6 +15,7 @@ import {
   KeyIcon,
   ReportIcon,
   SettingsIcon,
+  SyncIcon,
   TeamIcon,
   UserIcon,
 } from "@/shared/components/icons";
@@ -37,6 +38,7 @@ const sectionIcons: Record<SettingsSectionKey, ComponentType<{ className?: strin
   securite: KeyIcon,
   journal: ReportIcon,
   aide: CustomersIcon,
+  donnees: SyncIcon,
 };
 
 export function SettingsOverview({ children }: { children?: ReactNode }) {
@@ -94,7 +96,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
       <LedgerSection
         index="01"
         eyebrow="Réglages"
-        title="Neuf sections, une seule autorité"
+        title="Dix sections, une seule autorité"
         description="Chaque section reste indépendante. Les préférences ne remplacent pas le contrôle d'accès par restaurant et par rôle."
       >
         <div className="divide-y divide-border/70">
