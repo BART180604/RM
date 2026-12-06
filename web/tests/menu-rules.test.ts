@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   closeCategory,
   createCategory,
+  createMenuCard,
   createMenuItem,
   availabilityLabel,
   formatPrepMinutes,
@@ -19,6 +20,7 @@ import {
   updateCategory,
   updateMenuItem,
   validateCategoryDraft,
+  validateMenuCardDraft,
   validateMenuDraft,
   validateOptionGroups,
 } from "../features/catalog/services/menu-rules";
@@ -39,6 +41,38 @@ const brochettes = demoMenuItems.find((item) => item.id === "plat-brochettes-boe
 if (!riz || !salade || !brochettes) {
   throw new Error("Données de démonstration du menu introuvables.");
 }
+
+describe("cartes distinctes", () => {
+  it("crée une carte séparée avec des catégories propres", () => {
+    const menu = createMenuCard(
+      { name: "Menu du soir" },
+      {
+        id: "CARTE-SOIR",
+        createdAt: "2026-12-05T09:00:00.000Z",
+        existing: [{ id: "CARTE-MIDI", name: "Menu du midi", origin: "local", createdAt: "" }],
+      },
+    );
+    const category = createCategory(
+      { name: "Plats", note: "" },
+      {
+        id: "CAT-SOIR",
+        createdAt: "2026-12-05T09:00:00.000Z",
+        menuId: menu.id,
+      },
+    );
+
+    assert.equal(menu.name, "Menu du soir");
+    assert.equal(menu.origin, "local");
+    assert.equal(category.menuId, menu.id);
+  });
+
+  it("refuse un nom vide ou déjà utilisé sans tenir compte des accents", () => {
+    const existing = [{ id: "CARTE-MIDI", name: "Menu du midi", origin: "local" as const, createdAt: "" }];
+    assert.ok(validateMenuCardDraft({ name: "" }).name);
+    assert.ok(validateMenuCardDraft({ name: "menu du mídí" }, existing).name);
+    assert.equal(validateMenuCardDraft({ name: "Menu du soir" }, existing).name, undefined);
+  });
+});
 
 function group(overrides: Partial<CatalogOptionGroup> = {}): CatalogOptionGroup {
   return {

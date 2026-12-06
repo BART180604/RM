@@ -9,7 +9,7 @@ import { Button, Card, CardContent, CardHeader, StatusBadge, TextAreaField, Text
 import { buildOrderLine, calculateLineTotalCents, formatAmount } from "../../orders/services/order-draft";
 
 export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
-  const { items } = useLocalMenu();
+  const { allItems: items } = useLocalMenu();
   const availableCatalog = useMemo(
     () => items.filter((entry) => entry.availability === "DISPONIBLE"),
     [items],

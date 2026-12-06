@@ -75,6 +75,7 @@ export function MenuCategories() {
         id: localId("CAT-LOCAL"),
         createdAt: new Date().toISOString(),
         existing: menu.categories,
+        menuId: menu.activeMenuId,
       });
       saveMenuCategory(category);
       recordActivity({
@@ -194,12 +195,15 @@ export function MenuCategories() {
   }
 
   const openCount = menu.categories.filter((category) => category.active).length;
+  const activeMenuName = menu.menus.find((entry) => entry.id === menu.activeMenuId)?.name ?? "Carte";
 
   return (
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Carte · MENU-03</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
+            {activeMenuName} · Catégories · MENU-03
+          </p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             L&apos;ordre de la carte se décide, il ne s&apos;efface pas.
           </h1>

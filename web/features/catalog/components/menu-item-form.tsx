@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLocalMenu } from "../hooks/use-local-menu";
+import { useResolvedMenuImage } from "../hooks/use-resolved-menu-image";
 import { saveMenuItem } from "../services/local-menu";
+import {
+  isLocalMenuImagePath,
+  saveLocalMenuImages,
+} from "@/shared/utils/local-menu-images";
 import {
   createMenuItem,
   formatPrepMinutes,
@@ -59,6 +64,9 @@ const emptyDraft: CatalogItemDraft = {
   optionGroups: [],
 };
 
+const maxPhotosPerDish = 6;
+const maxPhotoSizeBytes = 2_000_000;
+
 const catalogFactFields = [
   {
     key: "ingredients",
@@ -86,27 +94,38 @@ const catalogFactFields = [
 export function MenuItemForm({ item }: { item?: CatalogItem }) {
   const router = useRouter();
   const menu = useLocalMenu();
+  const itemMenuId = item
+    ? menu.allCategories.find((category) => category.id === item.categoryId)?.menuId
+    : undefined;
+  const formMenuId = itemMenuId ?? menu.activeMenuId;
+  const formMenuName = menu.menus.find((entry) => entry.id === formMenuId)?.name ?? "Carte";
+  const categoriesForForm = menu.allCategories.filter((category) => category.menuId === formMenuId);
+  const categoryIdsForForm = new Set(categoriesForForm.map((category) => category.id));
+  const itemsForForm = menu.allItems.filter((entry) => categoryIdsForForm.has(entry.categoryId));
+  const defaultCategoryId = categoriesForForm.find((category) => category.active)?.id ?? "";
   const [draft, setDraft] = useState<CatalogItemDraft>(() =>
     item
       ? menuItemToDraft(item)
       : {
           ...emptyDraft,
-          categoryId: menu.categories.find((category) => category.active)?.id ?? "",
+          categoryId: defaultCategoryId,
         },
   );
   const [errors, setErrors] = useState<MenuErrors>({});
   const [error, setError] = useState("");
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [imageName, setImageName] = useState("");
+  const [selectedImages, setSelectedImages] = useState<Array<{ file: File; previewUrl: string }>>([]);
   const [imageError, setImageError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const previewUrls = useRef(new Set<string>());
 
   useEffect(() => {
+    const urls = previewUrls.current;
     return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
+      for (const url of urls) {
+        URL.revokeObjectURL(url);
       }
     };
-  }, [previewUrl]);
+  }, []);
 
   function update<K extends keyof CatalogItemDraft>(field: K, value: CatalogItemDraft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -207,45 +226,88 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
   }
 
   function handleImage(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (files.length === 0) {
       return;
     }
-    if (!file.type.startsWith("image/")) {
-      setImageError("Choisissez un fichier image (JPEG, PNG ou WebP).");
+    const existingPaths = new Set(
+      [draft.imagePath, ...(draft.galleryImagePaths ?? [])].map((path) => path.trim()).filter(Boolean),
+    );
+    if (existingPaths.size + selectedImages.length + files.length > maxPhotosPerDish) {
+      setImageError(`Une fiche peut contenir ${maxPhotosPerDish} photos au maximum.`);
       return;
     }
-    if (file.size > 2_000_000) {
-      setImageError("L'image dépasse 2 Mo. Choisissez un fichier plus léger.");
+    const invalidType = files.find((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type));
+    if (invalidType) {
+      setImageError("Choisissez des fichiers JPEG, PNG ou WebP.");
       return;
     }
+    const oversized = files.find((file) => file.size > maxPhotoSizeBytes);
+    if (oversized) {
+      setImageError("Chaque photo doit peser au maximum 2 Mo.");
+      return;
+    }
+
     setImageError("");
-    setImageName(file.name);
-    setPreviewUrl(URL.createObjectURL(file));
+    const nextImages = files.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      previewUrls.current.add(previewUrl);
+      return { file, previewUrl };
+    });
+    setSelectedImages((current) => [...current, ...nextImages]);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function removeSelectedImage(previewUrl: string) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrls.current.delete(previewUrl);
+    setSelectedImages((current) => current.filter((entry) => entry.previewUrl !== previewUrl));
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) {
+      return;
+    }
     setError("");
-    const nextErrors = validateMenuDraft(draft, menu.categories, menu.items, item?.id);
+    const submittedDraft = {
+      ...draft,
+      categoryId: draft.categoryId || defaultCategoryId,
+    };
+    const nextErrors = validateMenuDraft(submittedDraft, categoriesForForm, itemsForForm, item?.id);
     setErrors(nextErrors);
     if (hasErrors(nextErrors)) {
       setError("Corrigez les champs signalés avant d'enregistrer.");
       return;
     }
 
+    setIsSaving(true);
     try {
+      const uploadedPaths = await saveLocalMenuImages(selectedImages.map(({ file }) => file));
+      const currentPhotoPaths = [draft.imagePath, ...(draft.galleryImagePaths ?? [])]
+        .map((path) => path.trim())
+        .filter(Boolean);
+      const savedDraft: CatalogItemDraft = {
+        ...submittedDraft,
+        imagePath: currentPhotoPaths.length === 0 && uploadedPaths.length > 0
+          ? uploadedPaths[0]
+          : submittedDraft.imagePath,
+        galleryImagePaths: [
+          ...(submittedDraft.galleryImagePaths ?? []),
+          ...(currentPhotoPaths.length === 0 ? uploadedPaths.slice(1) : uploadedPaths),
+        ],
+      };
       const saved = item
-        ? updateMenuItem(item, draft, {
-            categories: menu.categories,
-            existing: menu.items,
+        ? updateMenuItem(item, savedDraft, {
+            categories: categoriesForForm,
+            existing: itemsForForm,
             updatedAt: new Date().toISOString(),
           })
-        : createMenuItem(draft, {
+        : createMenuItem(savedDraft, {
             id: localId("PLAT-LOCAL"),
             createdAt: new Date().toISOString(),
-            categories: menu.categories,
-            existing: menu.items,
+            categories: categoriesForForm,
+            existing: itemsForForm,
           });
       saveMenuItem(saved);
       recordActivity({
@@ -258,21 +320,33 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
       router.push(`/menu/${saved.id}`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Le plat n'a pas pu être enregistré.");
+    } finally {
+      setIsSaving(false);
     }
   }
 
-  const categoryOptions = menu.categories.map((category) => ({
+  const categoryOptions = categoriesForForm.map((category) => ({
     value: category.id,
     label: category.active ? category.name : `${category.name} (fermée)`,
   }));
-  const selectedCategory = menu.categories.find((category) => category.id === draft.categoryId);
-  const previewImage = previewUrl || item?.imagePath || item?.galleryImagePaths?.[0] || "";
+  const categoryId = draft.categoryId || defaultCategoryId;
+  const selectedCategory = categoriesForForm.find((category) => category.id === categoryId);
+  const previewImage =
+    draft.imagePath || draft.galleryImagePaths?.[0] || selectedImages[0]?.previewUrl || "";
+  const resolvedPreviewImage = useResolvedMenuImage(previewImage);
+  const savedLocalPhotos = [...new Set([draft.imagePath, ...(draft.galleryImagePaths ?? [])])]
+    .filter(isLocalMenuImagePath);
+  const savedPhotoCount = new Set(
+    [draft.imagePath, ...(draft.galleryImagePaths ?? [])].map((path) => path.trim()).filter(Boolean),
+  ).size;
 
   return (
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche plat · MENU-02 · MENU-04</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
+            {formMenuName} · Fiche plat · MENU-02 · MENU-04
+          </p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             {item ? "Corriger la fiche du plat" : "Inscrire un plat à la carte"}
           </h1>
@@ -321,7 +395,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                 <SelectField
                   id="menu-item-category"
                   label="Catégorie"
-                  value={draft.categoryId}
+                  value={categoryId}
                   onChange={(event) => update("categoryId", event.target.value)}
                   options={categoryOptions}
                   error={errors.categoryId}
@@ -395,61 +469,117 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
 
             <LedgerSection
               index="02"
-              eyebrow="Photo"
-              title="Une image, sans promesse trompeuse"
-              description="La photo choisie s'affiche en aperçu. Elle n'est pas transmise depuis cet écran."
+              eyebrow="Photos"
+              title="Plusieurs vues du plat"
+              description="Les fichiers sont conservés dans le stockage local de ce navigateur, sans être envoyés à un serveur."
             >
               <div className="grid gap-5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
                 <div
                   className="flex aspect-[4/3] items-center justify-center border border-ink/15 bg-inset bg-cover bg-center"
-                  style={previewImage ? { backgroundImage: `url(${previewImage})` } : undefined}
+                  style={resolvedPreviewImage.src ? { backgroundImage: `url(${resolvedPreviewImage.src})` } : undefined}
                   role={previewImage ? "img" : undefined}
-                  aria-label={previewImage ? `Vue de ${draft.name || "la photo du plat"}` : undefined}
+                  aria-label={
+                    previewImage
+                      ? resolvedPreviewImage.error
+                        ? "Photo indisponible sur cet appareil"
+                        : `Vue de ${draft.name || "la photo du plat"}`
+                      : undefined
+                  }
                 >
-                  {previewImage ? null : <ImageIcon className="h-8 w-8 text-ink-soft" />}
+                  {resolvedPreviewImage.src ? null : <ImageIcon className="h-8 w-8 text-ink-soft" />}
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label htmlFor="menu-item-image" className="block text-sm font-semibold text-ink">
-                      Choisir une image
+                    <label htmlFor="menu-item-images" className="block text-sm font-semibold text-ink">
+                      Ajouter des fichiers photo
                     </label>
+                    <p className="text-xs text-ink-soft">
+                      {savedPhotoCount} référence{savedPhotoCount === 1 ? "" : "s"} existante
+                      {savedPhotoCount === 1 ? "" : "s"} · {selectedImages.length} nouveau
+                      {selectedImages.length === 1 ? " fichier" : "x fichiers"} sélectionné
+                      {selectedImages.length === 1 ? "" : "s"}.
+                    </p>
                     <input
-                      id="menu-item-image"
+                      id="menu-item-images"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      disabled={savedPhotoCount + selectedImages.length >= maxPhotosPerDish}
                       onChange={handleImage}
                       className="block min-h-11 w-full cursor-pointer border border-border bg-surface px-3 py-2 text-sm text-ink file:mr-3 file:min-h-9 file:rounded-pill file:border-0 file:bg-sage-pale file:px-3 file:text-sm file:font-semibold file:text-forest"
                     />
                     <p className="text-xs text-ink-soft">
-                      {imageName
-                        ? `${imageName} — aperçu, non enregistré.`
-                        : "JPEG, PNG ou WebP, 2 Mo maximum."}
+                      Jusqu&apos;à {maxPhotosPerDish} photos par plat, 2 Mo chacune. Une image principale est choisie automatiquement si aucune référence principale n&apos;est indiquée.
                     </p>
                     {imageError ? (
                       <p className="text-sm font-medium text-danger" role="alert">
                         {imageError}
                       </p>
                     ) : null}
+                    {selectedImages.length > 0 ? (
+                      <ul className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3">
+                        {selectedImages.map(({ file, previewUrl }) => (
+                          <li key={previewUrl} className="relative min-w-0">
+                            <div
+                              className="aspect-[4/3] border border-ink/15 bg-inset bg-cover bg-center"
+                              style={{ backgroundImage: `url(${previewUrl})` }}
+                              role="img"
+                              aria-label={`Aperçu de ${file.name}`}
+                            />
+                            <p className="mt-1 truncate text-xs text-ink-soft">{file.name}</p>
+                            <button
+                              type="button"
+                              onClick={() => removeSelectedImage(previewUrl)}
+                              className="mt-1 min-h-9 text-xs font-semibold text-danger-ink underline underline-offset-2"
+                            >
+                              Retirer
+                              <span className="sr-only"> {file.name}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                   </div>
                   <TextField
                     id="menu-item-image-path"
-                    label="Référence photo (facultatif)"
-                    value={draft.imagePath}
+                    label="Référence photo principale (facultatif)"
+                    value={isLocalMenuImagePath(draft.imagePath) ? "" : draft.imagePath}
                     onChange={(event) => update("imagePath", event.target.value)}
                     placeholder="/images/plats/riz-poulet.webp"
-                    hint="Photo principale. Référence utilisée par la carte ; aucun fichier n'est envoyé."
+                    hint={
+                      isLocalMenuImagePath(draft.imagePath)
+                        ? "La photo principale est enregistrée localement. Une référence publique peut la remplacer."
+                        : "Référence facultative qui garde la priorité pour la photo principale."
+                    }
                   />
+                  {savedLocalPhotos.length > 0 ? (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-ink">Photos conservées sur cet appareil</p>
+                      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {savedLocalPhotos.map((path, index) => (
+                          <li key={path} className="min-w-0">
+                            <SavedPhotoPreview path={path} index={index} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                   <div className="space-y-2">
                     <label htmlFor="menu-item-gallery-paths" className="block text-sm font-semibold text-ink">
                       Autres photos (facultatif)
                     </label>
                     <textarea
                       id="menu-item-gallery-paths"
-                      value={(draft.galleryImagePaths ?? []).join("\n")}
+                      value={(draft.galleryImagePaths ?? [])
+                        .filter((path) => !isLocalMenuImagePath(path))
+                        .join("\n")}
                       onChange={(event) =>
                         update(
                           "galleryImagePaths",
-                          event.target.value.split(/\r?\n/).map((path) => path.trim()).filter(Boolean),
+                          [
+                            ...(draft.galleryImagePaths ?? []).filter(isLocalMenuImagePath),
+                            ...event.target.value.split(/\r?\n/).map((path) => path.trim()).filter(Boolean),
+                          ],
                         )
                       }
                       rows={3}
@@ -458,7 +588,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                       aria-describedby="menu-item-gallery-hint"
                     />
                     <p id="menu-item-gallery-hint" className="text-xs text-ink-soft">
-                      Une référence publique par ligne. Les anciennes fiches sans galerie restent compatibles.
+                      Une référence publique par ligne. Les anciennes fiches restent compatibles.
                     </p>
                   </div>
                 </div>
@@ -613,7 +743,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
               <div className="border border-border bg-surface p-4">
                 <div
                   className="mb-3 aspect-[4/3] border border-ink/10 bg-inset bg-cover bg-center"
-                  style={previewImage ? { backgroundImage: `url(${previewImage})` } : undefined}
+                  style={resolvedPreviewImage.src ? { backgroundImage: `url(${resolvedPreviewImage.src})` } : undefined}
                 />
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="font-display text-xl leading-tight text-ink">
@@ -675,14 +805,32 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
           <p className="max-w-xl text-xs text-ink-soft">
-            Les changements restent sur cet appareil. Aucun fichier, prix ou statut n&apos;est
-            envoyé et aucune mise à jour n&apos;est déclenchée.
+            Les changements restent sur cet appareil. Les photos ne sont pas envoyées et aucune
+            mise à jour n&apos;est déclenchée.
           </p>
-          <Button type="submit" variant="terracotta" size="lg">
-            {item ? "Enregistrer les corrections" : "Créer le plat"}
+          <Button type="submit" variant="terracotta" size="lg" disabled={isSaving}>
+            {isSaving ? "Enregistrement…" : item ? "Enregistrer les corrections" : "Créer le plat"}
           </Button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function SavedPhotoPreview({ path, index }: { path: string; index: number }) {
+  const { src, error } = useResolvedMenuImage(path);
+  return (
+    <div
+      className="flex aspect-[4/3] items-center justify-center border border-ink/15 bg-inset bg-cover bg-center"
+      style={src ? { backgroundImage: `url(${src})` } : undefined}
+      role="img"
+      aria-label={`Photo locale ${index + 1}${error ? ", indisponible sur cet appareil" : ""}`}
+    >
+      {!src ? (
+        <span className="px-2 text-center text-xs text-ink-soft">
+          {error ? "Photo indisponible" : "Chargement…"}
+        </span>
+      ) : null}
     </div>
   );
 }

@@ -29,6 +29,7 @@ export function MenuAvailability() {
   const [categoryId, setCategoryId] = useState("TOUTES");
   const stats = menuItemStats(menu.items);
   const sortedCategories = useMemo(() => sortCategories(menu.categories), [menu.categories]);
+  const activeMenuName = menu.menus.find((entry) => entry.id === menu.activeMenuId)?.name ?? "Carte";
 
   const groups = useMemo(() => {
     const items = sortMenuItems(
@@ -49,7 +50,9 @@ export function MenuAvailability() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Service · MENU-06</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
+            {activeMenuName} · Service · MENU-06
+          </p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Ce qui manque doit se voir avant le service.
           </h1>

@@ -1,3 +1,10 @@
+import {
+  clearLocalMenuImages,
+  exportLocalMenuImages,
+  localMenuImageTotalBytesKey,
+  localMenuImagesUpdatedEvent,
+} from "./local-menu-images";
+
 /**
  * Registre unique des données conservées dans le navigateur.
  * Il sert à l'aide, à la page « Mes données » et aux politiques légales.
@@ -57,6 +64,24 @@ export const localDataStores: LocalDataStore[] = [
     key: "restaumanager.menu-categories",
     label: "Carte · catégories",
     purpose: "Catégories, ordre et ouverture.",
+    personal: false,
+  },
+  {
+    key: "restaumanager.menu-cards",
+    label: "Carte · cartes distinctes",
+    purpose: "Cartes du restaurant et contenu organisé par carte.",
+    personal: false,
+  },
+  {
+    key: "restaumanager.active-menu",
+    label: "Carte · sélection active",
+    purpose: "Dernière carte consultée sur cet appareil.",
+    personal: false,
+  },
+  {
+    key: "restaumanager.menu-images",
+    label: "Carte · photos",
+    purpose: "Photos des plats conservées dans IndexedDB sur cet appareil.",
     personal: false,
   },
   {
@@ -139,9 +164,13 @@ function matchingKeys(registryKey: string): string[] {
 export function snapshotLocalData(): LocalDataSnapshot[] {
   return localDataStores.map((store) => {
     const keys = matchingKeys(store.key);
+    const storedBytes =
+      store.key === "restaumanager.menu-images"
+        ? Number(window.localStorage.getItem(localMenuImageTotalBytesKey) ?? 0)
+        : 0;
     const sizeBytes = keys.reduce(
       (total, key) => total + new Blob([window.localStorage.getItem(key) ?? ""]).size,
-      0,
+      Number.isSafeInteger(storedBytes) && storedBytes > 0 ? storedBytes : 0,
     );
     return { store, present: keys.length > 0, sizeBytes };
   });
@@ -153,7 +182,7 @@ export function presentLocalDataKeys(): string[] {
     .map((entry) => entry.store.key);
 }
 
-export function exportLocalData(): string {
+export async function exportLocalData(): Promise<string> {
   const stores: Record<string, unknown> = {};
   for (const store of localDataStores) {
     for (const key of matchingKeys(store.key)) {
@@ -165,6 +194,10 @@ export function exportLocalData(): string {
         stores[key] = raw;
       }
     }
+  }
+  const menuImages = await exportLocalMenuImages();
+  if (menuImages.length > 0) {
+    stores["restaumanager.menu-images.files"] = menuImages;
   }
   return JSON.stringify(
     {
@@ -178,7 +211,8 @@ export function exportLocalData(): string {
   );
 }
 
-export function clearLocalData(): string[] {
+export async function clearLocalData(): Promise<string[]> {
+  await clearLocalMenuImages();
   const removed: string[] = [];
   for (const store of localDataStores) {
     for (const key of matchingKeys(store.key)) {
@@ -187,4 +221,13 @@ export function clearLocalData(): string[] {
     }
   }
   return removed;
+}
+
+export function subscribeLocalData(onStoreChange: () => void): () => void {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(localMenuImagesUpdatedEvent, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(localMenuImagesUpdatedEvent, onStoreChange);
+  };
 }

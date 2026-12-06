@@ -1738,6 +1738,12 @@
     transform: scale(1.02);
   }
 
+  .dish-gallery__loading {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-muted);
+  }
+
   .dish-gallery__fallback {
     display: flex;
     width: 100%;

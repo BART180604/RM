@@ -1,4 +1,7 @@
+"use client";
+
 import type { CatalogItem } from "../types/catalog.types";
+import { useResolvedMenuImage } from "../hooks/use-resolved-menu-image";
 
 function initials(name: string): string {
   return name
@@ -11,13 +14,14 @@ function initials(name: string): string {
 
 export function MenuThumb({ item, className = "h-16 w-16" }: { item: CatalogItem; className?: string }) {
   const imagePath = item.imagePath || item.galleryImagePaths?.[0];
+  const { src, error } = useResolvedMenuImage(imagePath ?? "");
   if (imagePath) {
     return (
       <span
         role="img"
-        aria-label={`Photo de ${item.name}`}
+        aria-label={error ? `Photo de ${item.name} indisponible sur cet appareil` : `Photo de ${item.name}`}
         className={`shrink-0 border border-ink/15 bg-inset bg-cover bg-center ${className}`}
-        style={{ backgroundImage: `url(${imagePath})` }}
+        style={src ? { backgroundImage: `url(${src})` } : undefined}
       />
     );
   }

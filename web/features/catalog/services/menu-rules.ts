@@ -5,14 +5,18 @@ import type {
   CatalogCategoryDraft,
   CatalogItem,
   CatalogItemDraft,
+  CatalogMenu,
+  CatalogMenuDraft,
   CatalogOptionGroup,
 } from "../types/catalog.types";
+import { primaryCatalogMenuId } from "../types/catalog.types";
 
 export type MenuErrors = Partial<
   Record<"name" | "description" | "categoryId" | "unitPriceCents" | "prepMinutes" | "optionGroups", string>
 >;
 
 export type CategoryErrors = Partial<Record<"name" | "note", string>>;
+export type MenuCardErrors = Partial<Record<"name", string>>;
 
 export const maxOptionGroups = 8;
 export const maxChoicesPerGroup = 12;
@@ -187,6 +191,38 @@ export function validateCategoryDraft(
   return errors;
 }
 
+export function validateMenuCardDraft(input: CatalogMenuDraft, existing: CatalogMenu[] = []): MenuCardErrors {
+  const errors: MenuCardErrors = {};
+  const name = input.name.trim();
+
+  if (name.length < 2) {
+    errors.name = "Indiquez un nom de carte d'au moins deux caractères.";
+  } else if (name.length > 60) {
+    errors.name = "Le nom de la carte ne peut pas dépasser 60 caractères.";
+  } else if (existing.some((menu) => normalizeName(menu.name) === normalizeName(name))) {
+    errors.name = "Une carte porte déjà ce nom.";
+  }
+
+  return errors;
+}
+
+export function createMenuCard(
+  input: CatalogMenuDraft,
+  { id, createdAt, existing = [] }: { id: string; createdAt: string; existing?: CatalogMenu[] },
+): CatalogMenu {
+  const errors = validateMenuCardDraft(input, existing);
+  const firstError = Object.values(errors)[0];
+  if (firstError) {
+    throw new Error(firstError);
+  }
+  return {
+    id,
+    name: input.name.trim(),
+    origin: "local",
+    createdAt,
+  };
+}
+
 export function assertValidCategoryDraft(
   input: CatalogCategoryDraft,
   existing: CatalogCategory[] = [],
@@ -220,12 +256,18 @@ function normalizeCatalogList(values: string[] | undefined): string[] {
 
 export function createCategory(
   input: CatalogCategoryDraft,
-  { id, createdAt, existing = [] }: { id: string; createdAt: string; existing?: CatalogCategory[] },
+  {
+    id,
+    createdAt,
+    existing = [],
+    menuId = primaryCatalogMenuId,
+  }: { id: string; createdAt: string; existing?: CatalogCategory[]; menuId?: string },
 ): CatalogCategory {
   assertValidCategoryDraft(input, existing);
   const position = existing.reduce((max, category) => Math.max(max, category.position), 0) + 1;
   return {
     id,
+    menuId,
     name: input.name.trim(),
     position,
     active: true,
@@ -473,6 +515,11 @@ export function mergeMenuItems(local: CatalogItem[], demo: CatalogItem[]): Catal
 export function mergeCategories(local: CatalogCategory[], demo: CatalogCategory[]): CatalogCategory[] {
   const localIds = new Set(local.map((category) => category.id));
   return [...local, ...demo.filter((category) => !localIds.has(category.id))];
+}
+
+export function mergeMenuCards(local: CatalogMenu[], demo: CatalogMenu[]): CatalogMenu[] {
+  const localIds = new Set(local.map((menu) => menu.id));
+  return [...local, ...demo.filter((menu) => !localIds.has(menu.id))];
 }
 
 export function searchMenuItems(

@@ -1,9 +1,21 @@
-import type { CatalogCategory, CatalogItem } from "../types/catalog.types";
+import {
+  primaryCatalogMenuId,
+  type CatalogCategory,
+  type CatalogItem,
+  type CatalogMenu,
+} from "../types/catalog.types";
+import { demoMenu } from "./demo-menu";
 
 export const menuItemsStorageKey = "restaumanager.menu-items.v1";
 export const menuItemsUpdatedEvent = "restaumanager:menu-items-updated";
 export const menuCategoriesStorageKey = "restaumanager.menu-categories.v1";
 export const menuCategoriesUpdatedEvent = "restaumanager:menu-categories-updated";
+export const menuCardsStorageKey = "restaumanager.menu-cards.v1";
+export const menuCardsUpdatedEvent = "restaumanager:menu-cards-updated";
+export const activeMenuStorageKey = "restaumanager.active-menu.v1";
+export const activeMenuUpdatedEvent = "restaumanager:active-menu-updated";
+
+type StoredCatalogCategory = Omit<CatalogCategory, "menuId"> & { menuId?: string };
 
 function isCatalogItem(value: unknown): value is CatalogItem {
   if (typeof value !== "object" || value === null) {
@@ -32,18 +44,32 @@ function isCatalogItem(value: unknown): value is CatalogItem {
   );
 }
 
-function isCatalogCategory(value: unknown): value is CatalogCategory {
+function isCatalogCategory(value: unknown): value is StoredCatalogCategory {
   if (typeof value !== "object" || value === null) {
     return false;
   }
   const category = value as Partial<CatalogCategory>;
   return (
     typeof category.id === "string" &&
+    (category.menuId === undefined || typeof category.menuId === "string") &&
     typeof category.name === "string" &&
     Number.isSafeInteger(category.position) &&
     typeof category.active === "boolean" &&
     Array.isArray(category.closures) &&
     typeof category.createdAt === "string"
+  );
+}
+
+function isCatalogMenu(value: unknown): value is CatalogMenu {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const menu = value as Partial<CatalogMenu>;
+  return (
+    typeof menu.id === "string" &&
+    typeof menu.name === "string" &&
+    (menu.origin === "demo" || menu.origin === "local") &&
+    typeof menu.createdAt === "string"
   );
 }
 
@@ -65,7 +91,24 @@ export function parseMenuCategories(raw: string | null): CatalogCategory[] {
   }
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isCatalogCategory) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(isCatalogCategory).map((category) => ({
+          ...category,
+          menuId: category.menuId ?? primaryCatalogMenuId,
+        }))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function parseMenuCards(raw: string | null): CatalogMenu[] {
+  if (!raw) {
+    return [];
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isCatalogMenu) : [];
   } catch {
     return [];
   }
@@ -77,6 +120,66 @@ export function readMenuItems(): CatalogItem[] {
 
 export function readMenuCategories(): CatalogCategory[] {
   return parseMenuCategories(window.localStorage.getItem(menuCategoriesStorageKey));
+}
+
+export function readMenuCards(): CatalogMenu[] {
+  return parseMenuCards(window.localStorage.getItem(menuCardsStorageKey));
+}
+
+export function readActiveMenuId(): string {
+  return window.localStorage.getItem(activeMenuStorageKey) ?? demoMenu.id;
+}
+
+export function saveMenuCard(menu: CatalogMenu): CatalogMenu[] {
+  const menus = [menu, ...readMenuCards().filter((entry) => entry.id !== menu.id)];
+  window.localStorage.setItem(menuCardsStorageKey, JSON.stringify(menus));
+  window.dispatchEvent(new Event(menuCardsUpdatedEvent));
+  return menus;
+}
+
+export function saveMenuCardAndCategory(menu: CatalogMenu, category: CatalogCategory): void {
+  if (category.menuId !== menu.id) {
+    throw new Error("La catégorie initiale doit appartenir à la nouvelle carte.");
+  }
+
+  const previousCards = window.localStorage.getItem(menuCardsStorageKey);
+  const previousCategories = window.localStorage.getItem(menuCategoriesStorageKey);
+  const previousActiveMenu = window.localStorage.getItem(activeMenuStorageKey);
+  const menus = [menu, ...readMenuCards().filter((entry) => entry.id !== menu.id)];
+  const categoriesById = new Map(readMenuCategories().map((entry) => [entry.id, entry]));
+  categoriesById.set(category.id, category);
+
+  try {
+    window.localStorage.setItem(menuCardsStorageKey, JSON.stringify(menus));
+    window.localStorage.setItem(menuCategoriesStorageKey, JSON.stringify([...categoriesById.values()]));
+    window.localStorage.setItem(activeMenuStorageKey, menu.id);
+  } catch (error) {
+    try {
+      restoreStorageValue(menuCardsStorageKey, previousCards);
+      restoreStorageValue(menuCategoriesStorageKey, previousCategories);
+      restoreStorageValue(activeMenuStorageKey, previousActiveMenu);
+    } catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], "La nouvelle carte n'a pas pu être rétablie.");
+    }
+    throw error;
+  }
+
+  window.dispatchEvent(new Event(menuCardsUpdatedEvent));
+  window.dispatchEvent(new Event(menuCategoriesUpdatedEvent));
+  window.dispatchEvent(new Event(activeMenuUpdatedEvent));
+}
+
+export function setActiveMenuId(menuId: string): void {
+  window.localStorage.setItem(activeMenuStorageKey, menuId);
+  window.dispatchEvent(new Event(activeMenuUpdatedEvent));
+}
+
+function restoreStorageValue(key: string, value: string | null): void {
+  if (value === null) {
+    window.localStorage.removeItem(key);
+  } else {
+    window.localStorage.setItem(key, value);
+  }
 }
 
 export function saveMenuItem(item: CatalogItem): CatalogItem[] {

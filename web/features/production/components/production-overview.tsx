@@ -42,7 +42,7 @@ function QuantityBlock({ label, value, hint }: { label: string; value: number; h
 export function ProductionOverview() {
   const local = useLocalProductionState();
   const drafts = useLocalDrafts();
-  const { items: menuItems } = useLocalMenu();
+  const { allItems: menuItems } = useLocalMenu();
   const availableMenu = useMemo(
     () => menuItems.filter((item) => item.availability === "DISPONIBLE"),
     [menuItems],

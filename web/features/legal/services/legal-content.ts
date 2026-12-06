@@ -536,7 +536,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
           dataTable,
           {
             kind: "paragraph",
-            text: "Ces espaces utilisent localStorage, pas des cookies : ils ne sont pas envoyés au serveur à chaque requête. Ils restent sur l'appareil jusqu'à suppression manuelle.",
+            text: "Ces espaces utilisent localStorage et IndexedDB, pas des cookies : ils ne sont pas envoyés au serveur à chaque requête. Ils restent sur l'appareil jusqu'à suppression manuelle.",
           },
         ],
       },

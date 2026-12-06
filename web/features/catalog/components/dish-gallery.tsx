@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useResolvedMenuImage } from "../hooks/use-resolved-menu-image";
 
 type DishGalleryProps = {
   dishName: string;
@@ -29,30 +30,6 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
     }
   }
 
-  function imageContent(path: string, index: number, main = false) {
-    if (failedImages.has(path)) {
-      return <PhotoFallback dishName={dishName} />;
-    }
-    return (
-      <Image
-        src={path}
-        alt={`${isDemo ? "Photographie d'exemple" : dishName} — photo ${index + 1}`}
-        fill
-        preload={main}
-        unoptimized
-        sizes={main ? "(max-width: 1024px) 70vw, 35vw" : "120px"}
-        className="dish-gallery__image"
-        onError={() =>
-          setFailedImages((current) => {
-            const next = new Set(current);
-            next.add(path);
-            return next;
-          })
-        }
-      />
-    );
-  }
-
   if (images.length === 0) {
     return (
       <div className="dish-gallery dish-gallery--empty">
@@ -71,7 +48,24 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
       <div className="dish-gallery">
         <div className="dish-gallery__stage dish-gallery__stage--single">
           <div className="dish-gallery__main dish-gallery__main--static">
-            {imageContent(images[0], 0, true)}
+            {failedImages.has(images[0]) ? (
+              <PhotoFallback dishName={dishName} label="Photo indisponible." />
+            ) : (
+              <GalleryPhoto
+                path={images[0]}
+                dishName={dishName}
+                index={0}
+                isDemo={isDemo}
+                main
+                onError={() =>
+                  setFailedImages((current) => {
+                    const next = new Set(current);
+                    next.add(images[0]);
+                    return next;
+                  })
+                }
+              />
+            )}
           </div>
         </div>
         <p className="dish-gallery__caption">
@@ -112,7 +106,24 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
               }
               aria-pressed={isActive}
             >
-              {imageContent(path, index, isActive)}
+              {failedImages.has(path) ? (
+                <PhotoFallback dishName={dishName} label="Photo indisponible." />
+              ) : (
+                <GalleryPhoto
+                  path={path}
+                  dishName={dishName}
+                  index={index}
+                  isDemo={isDemo}
+                  main={isActive}
+                  onError={() =>
+                    setFailedImages((current) => {
+                      const next = new Set(current);
+                      next.add(path);
+                      return next;
+                    })
+                  }
+                />
+              )}
             </button>
           );
         })}
@@ -139,7 +150,49 @@ export function DishGallery({ dishName, imagePaths, isDemo = false }: DishGaller
   );
 }
 
-function PhotoFallback({ dishName }: { dishName: string }) {
+function GalleryPhoto({
+  path,
+  dishName,
+  index,
+  isDemo,
+  main,
+  onError,
+}: {
+  path: string;
+  dishName: string;
+  index: number;
+  isDemo: boolean;
+  main: boolean;
+  onError: () => void;
+}) {
+  const { src, error } = useResolvedMenuImage(path);
+  if (error) {
+    return <PhotoFallback dishName={dishName} label="Photo indisponible sur cet appareil." />;
+  }
+  if (!src) {
+    return <span className="dish-gallery__loading" aria-label="Chargement de la photo" />;
+  }
+  return (
+    <Image
+      src={src}
+      alt={`${isDemo ? "Photographie d'exemple" : dishName} — photo ${index + 1}`}
+      fill
+      preload={main}
+      unoptimized
+      sizes={main ? "(max-width: 1024px) 70vw, 35vw" : "120px"}
+      className="dish-gallery__image"
+      onError={onError}
+    />
+  );
+}
+
+function PhotoFallback({
+  dishName,
+  label = "Photo à ajouter",
+}: {
+  dishName: string;
+  label?: string;
+}) {
   const initials = dishName
     .split(/\s+/)
     .filter(Boolean)
@@ -150,7 +203,7 @@ function PhotoFallback({ dishName }: { dishName: string }) {
   return (
     <span className="dish-gallery__fallback" aria-hidden="true">
       <span>{initials}</span>
-      <small>Photo à ajouter</small>
+      <small>{label}</small>
     </span>
   );
 }

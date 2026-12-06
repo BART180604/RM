@@ -4,6 +4,19 @@ export type CatalogOrigin = "demo" | "local";
 
 export type CatalogAvailability = "DISPONIBLE" | "INDISPONIBLE";
 
+export const primaryCatalogMenuId = "menu-principal";
+
+export type CatalogMenu = {
+  id: string;
+  name: string;
+  origin: CatalogOrigin;
+  createdAt: string;
+};
+
+export type CatalogMenuDraft = {
+  name: string;
+};
+
 export type CatalogOptionChoice = {
   id: string;
   label: string;
@@ -56,6 +69,7 @@ export type CatalogCategoryClosure = {
 
 export type CatalogCategory = {
   id: string;
+  menuId: string;
   name: string;
   position: number;
   active: boolean;

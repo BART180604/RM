@@ -25,8 +25,8 @@ import { DishGallery } from "./dish-gallery";
 
 export function MenuItemDetail({ itemId }: { itemId: string }) {
   const menu = useLocalMenu();
-  const item = menu.items.find((entry) => entry.id === itemId);
-  const category = item ? menu.categories.find((entry) => entry.id === item.categoryId) : undefined;
+  const item = menu.allItems.find((entry) => entry.id === itemId);
+  const category = item ? menu.allCategories.find((entry) => entry.id === item.categoryId) : undefined;
 
   if (!item) {
     return (
@@ -46,7 +46,9 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
   }
 
   const history = [...item.availabilityHistory].reverse();
-  const photos = [item.imagePath, ...(item.galleryImagePaths ?? [])].filter(Boolean);
+  const photos = [
+    ...new Set([item.imagePath, ...(item.galleryImagePaths ?? [])].map((path) => path.trim()).filter(Boolean)),
+  ];
 
   return (
     <div className="space-y-6 sm:space-y-14">

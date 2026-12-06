@@ -1,6 +1,18 @@
-import type { CatalogCategory, CatalogItem } from "../types/catalog.types";
+import {
+  primaryCatalogMenuId,
+  type CatalogCategory,
+  type CatalogItem,
+  type CatalogMenu,
+} from "../types/catalog.types";
 
 const createdAt = "2026-11-01T08:00:00.000Z";
+
+export const demoMenu: CatalogMenu = {
+  id: primaryCatalogMenuId,
+  name: "Carte principale",
+  origin: "demo",
+  createdAt,
+};
 
 function availableEntry(at: string, reason: string) {
   return {
@@ -14,6 +26,7 @@ function availableEntry(at: string, reason: string) {
 export const demoMenuCategories: CatalogCategory[] = [
   {
     id: "cat-plats",
+    menuId: primaryCatalogMenuId,
     name: "Plats",
     position: 1,
     active: true,
@@ -24,6 +37,7 @@ export const demoMenuCategories: CatalogCategory[] = [
   },
   {
     id: "cat-leger",
+    menuId: primaryCatalogMenuId,
     name: "Léger",
     position: 2,
     active: true,
@@ -34,6 +48,7 @@ export const demoMenuCategories: CatalogCategory[] = [
   },
   {
     id: "cat-boissons",
+    menuId: primaryCatalogMenuId,
     name: "Boissons",
     position: 3,
     active: true,
@@ -44,6 +59,7 @@ export const demoMenuCategories: CatalogCategory[] = [
   },
   {
     id: "cat-desserts",
+    menuId: primaryCatalogMenuId,
     name: "Desserts",
     position: 4,
     active: false,

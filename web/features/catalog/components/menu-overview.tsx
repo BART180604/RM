@@ -2,17 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useLocalMenu } from "../hooks/use-local-menu";
+import { saveMenuCardAndCategory, setActiveMenuId } from "../services/local-menu";
 import {
   availabilityLabel,
   availabilityTone,
+  createCategory,
+  createMenuCard,
+  hasErrors,
   menuItemStats,
   searchMenuItems,
   sortMenuItems,
+  validateMenuCardDraft,
 } from "../services/menu-rules";
 import type { CatalogAvailability } from "../types/catalog.types";
 import { demoTenantBrand } from "@/features/tenants/services/tenant-brand";
+import { recordActivity } from "@/shared/utils/local-activity";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 import { ArrowRightIcon, PlusIcon, SearchIcon } from "@/shared/components/icons";
 import { DemoNote, StatusBadge } from "@/shared/components/ui";
@@ -40,6 +46,9 @@ export function MenuOverview() {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("TOUTES");
   const [availability, setAvailability] = useState<AvailabilityFilter>("TOUT");
+  const [creatingMenu, setCreatingMenu] = useState(false);
+  const [menuName, setMenuName] = useState("");
+  const [menuError, setMenuError] = useState("");
 
   const stats = menuItemStats(menu.items);
   const visible = useMemo(
@@ -53,12 +62,51 @@ export function MenuOverview() {
       ),
     [menu.items, menu.categories, query, categoryId, availability],
   );
+  const activeMenu = menu.menus.find((entry) => entry.id === menu.activeMenuId);
   const groups = menu.categories
     .map((category) => ({
       category,
       items: visible.filter((item) => item.categoryId === category.id),
     }))
     .filter((group) => group.items.length > 0);
+
+  function addMenu(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMenuError("");
+    const errors = validateMenuCardDraft({ name: menuName }, menu.menus);
+    if (hasErrors(errors)) {
+      setMenuError(errors.name ?? "Vérifiez le nom de la carte.");
+      return;
+    }
+
+    try {
+      const createdAt = new Date().toISOString();
+      const card = createMenuCard(
+        { name: menuName },
+        { id: `CARTE-${crypto.randomUUID()}`, createdAt, existing: menu.menus },
+      );
+      const category = createCategory(
+        { name: "Plats", note: "" },
+        {
+          id: `CAT-${crypto.randomUUID()}`,
+          createdAt,
+          menuId: card.id,
+        },
+      );
+      saveMenuCardAndCategory(card, category);
+      recordActivity({
+        actor: "Propriétaire",
+        action: "Carte créée",
+        targetType: "MENU",
+        targetId: card.id,
+        detail: card.name,
+      });
+      setMenuName("");
+      setCreatingMenu(false);
+    } catch (caught) {
+      setMenuError(caught instanceof Error ? caught.message : "La carte n'a pas pu être créée.");
+    }
+  }
 
   return (
     <div className="space-y-10 sm:space-y-14">
@@ -108,6 +156,93 @@ export function MenuOverview() {
           </figcaption>
         </figure>
       </header>
+
+      <section
+        aria-label="Choisir une carte"
+        className="space-y-4 border-b border-border/70 pb-6"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="grid gap-3 sm:grid-cols-[minmax(14rem,22rem)_auto] sm:items-end">
+            <label className="block text-sm font-semibold text-ink">
+              Carte affichée
+              <select
+                aria-label="Carte affichée"
+                value={menu.activeMenuId}
+                onChange={(event) => {
+                  setActiveMenuId(event.target.value);
+                  setCategoryId("TOUTES");
+                }}
+                className="mt-2 min-h-11 w-full border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              >
+                {menu.menus.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setCreatingMenu((current) => !current);
+                setMenuError("");
+              }}
+              className="inline-flex min-h-11 items-center justify-center gap-2 border-b border-ink/35 px-1 text-sm font-semibold text-ink transition-colors hover:text-brand"
+            >
+              <PlusIcon className="h-4 w-4" />
+              Nouvelle carte
+            </button>
+          </div>
+          <p className="max-w-md text-xs leading-5 text-ink-soft">
+            Chaque carte garde ses propres catégories et plats. Les données restent sur cet appareil.
+          </p>
+        </div>
+        {creatingMenu ? (
+          <form onSubmit={addMenu} className="grid w-full gap-3 sm:grid-cols-[minmax(14rem,22rem)_auto] sm:items-end">
+            <label className="block text-sm font-semibold text-ink">
+              Nom de la carte
+              <input
+                autoFocus
+                value={menuName}
+                onChange={(event) => {
+                  setMenuName(event.target.value);
+                  setMenuError("");
+                }}
+                maxLength={60}
+                placeholder="Ex. : Menu du soir"
+                className="mt-2 min-h-11 w-full border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                aria-describedby={menuError ? "menu-card-error" : undefined}
+              />
+              {menuError ? (
+                <span id="menu-card-error" className="mt-1 block text-sm text-danger-ink" role="alert">
+                  {menuError}
+                </span>
+              ) : null}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                className="min-h-11 rounded-pill bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest/90"
+              >
+                Créer la carte
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCreatingMenu(false);
+                  setMenuError("");
+                }}
+                className="min-h-11 px-3 text-sm font-semibold text-ink-soft hover:text-ink"
+              >
+                Annuler
+              </button>
+            </div>
+          </form>
+        ) : null}
+        <p className="sr-only" aria-live="polite">
+          Carte sélectionnée : {activeMenu?.name ?? "aucune"}
+        </p>
+      </section>
 
       <section aria-label="État de la carte" className="grid grid-cols-2 border-y border-border/70 sm:grid-cols-4">
         <MenuStat value={stats.total} label="Plats référencés" />
@@ -204,9 +339,11 @@ export function MenuOverview() {
               <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
                 {items.map((item, index) => {
                   const imagePath = item.imagePath || item.galleryImagePaths?.[0];
-                  const photoCount = [item.imagePath, ...(item.galleryImagePaths ?? [])].filter(
-                    (path) => path.trim().length > 0,
-                  ).length;
+                  const photoCount = new Set(
+                    [item.imagePath, ...(item.galleryImagePaths ?? [])]
+                      .map((path) => path.trim())
+                      .filter(Boolean),
+                  ).size;
                   const layout = cardLayouts[index % cardLayouts.length];
                   const imageRatio = index % 3 === 0 ? "aspect-[4/3]" : "aspect-[5/4]";
 

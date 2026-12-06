@@ -7,7 +7,7 @@ import { EmptyState } from "@/shared/components/ui";
 
 export function MenuItemEdit({ itemId }: { itemId: string }) {
   const menu = useLocalMenu();
-  const item = menu.items.find((entry) => entry.id === itemId);
+  const item = menu.allItems.find((entry) => entry.id === itemId);
 
   if (!item) {
     return (

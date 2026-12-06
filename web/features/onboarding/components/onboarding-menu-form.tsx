@@ -88,7 +88,12 @@ export function OnboardingMenuForm() {
             name: categoryName,
             note: "Catégorie créée pendant la configuration initiale.",
           },
-          { id: localId("CAT-LOCAL"), createdAt, existing: categories },
+          {
+            id: localId("CAT-LOCAL"),
+            createdAt,
+            existing: categories,
+            menuId: menu.activeMenuId,
+          },
         );
         saveMenuCategory(created);
         categories = [...categories, created];

@@ -6,6 +6,7 @@ import {
   clearLocalData,
   exportLocalData,
   snapshotLocalData,
+  subscribeLocalData,
   type LocalDataSnapshot,
 } from "@/shared/utils/local-data";
 import { SettingsPageHeader } from "./settings-page-header";
@@ -42,39 +43,52 @@ function downloadJson(content: string) {
   URL.revokeObjectURL(url);
 }
 
-function subscribeStorage(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange);
-  return () => window.removeEventListener("storage", onStoreChange);
-}
-
 function snapshotString(): string {
   return JSON.stringify(snapshotLocalData());
 }
 
 export function DataSettings() {
   const router = useRouter();
-  const rawSnapshot = useSyncExternalStore(subscribeStorage, snapshotString, () => "");
+  const rawSnapshot = useSyncExternalStore(subscribeLocalData, snapshotString, () => "");
   const snapshot: LocalDataSnapshot[] | null = rawSnapshot
     ? (JSON.parse(rawSnapshot) as LocalDataSnapshot[])
     : null;
   const [confirmText, setConfirmText] = useState("");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [isWorking, setIsWorking] = useState(false);
 
   const present = snapshot?.filter((entry) => entry.present) ?? [];
   const totalSize = present.reduce((total, entry) => total + entry.sizeBytes, 0);
   const canDelete = confirmText.trim().toUpperCase() === "SUPPRIMER";
 
-  function exportData() {
-    downloadJson(exportLocalData());
-    setMessage("Une copie JSON vient d'être téléchargée. Vérifiez qu'elle est bien sur cet appareil.");
+  async function exportData() {
+    setError("");
+    setIsWorking(true);
+    try {
+      downloadJson(await exportLocalData());
+      setMessage("Une copie JSON vient d'être téléchargée. Vérifiez qu'elle est bien sur cet appareil.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "L'export des données a échoué.");
+    } finally {
+      setIsWorking(false);
+    }
   }
 
-  function deleteData() {
+  async function deleteData() {
     if (!canDelete) return;
-    clearLocalData();
-    setMessage("Données locales supprimées. L'application repart d'un état propre.");
-    router.push("/");
-    router.refresh();
+    setError("");
+    setIsWorking(true);
+    try {
+      await clearLocalData();
+      setMessage("Données locales supprimées. L'application repart d'un état propre.");
+      router.push("/");
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Les données locales n'ont pas pu être effacées.");
+    } finally {
+      setIsWorking(false);
+    }
   }
 
   return (
@@ -124,12 +138,12 @@ export function DataSettings() {
         index="02"
         eyebrow="Portabilité"
         title="En garder une copie"
-        description="L'export produit un fichier JSON lisible, avec la date et le contenu de chaque espace. Aucune donnée n'est modifiée par cette opération."
+        description="L'export produit un fichier JSON avec la date, les données et les photos locales des plats. Aucune donnée n'est modifiée."
       >
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="button" onClick={exportData} disabled={present.length === 0}>
+          <Button type="button" onClick={exportData} disabled={present.length === 0 || isWorking}>
             <DownloadIcon className="h-5 w-5" />
-            Exporter mes données
+            {isWorking ? "Opération en cours…" : "Exporter mes données"}
           </Button>
           <span className="text-sm text-ink-soft">
             {present.length === 0
@@ -143,7 +157,7 @@ export function DataSettings() {
         index="03"
         eyebrow="Effacement"
         title="Tout supprimer"
-        description="Cette action efface les données locales de l'application sur cet appareil. Elle est définitive : exportez d'abord une copie si vous en avez besoin."
+        description="Cette action efface les données locales et les photos de l'application sur cet appareil. Elle est définitive : exportez d'abord une copie si vous en avez besoin."
       >
         <div className="rounded-card border border-danger/40 bg-danger-surface/60 p-4 sm:p-5">
           <p className="text-sm font-semibold text-danger-ink">
@@ -162,13 +176,18 @@ export function DataSettings() {
               type="button"
               variant="terracotta"
               onClick={deleteData}
-              disabled={!canDelete}
+              disabled={!canDelete || isWorking}
             >
               <SyncIcon className="h-5 w-5" />
-              Effacer et repartir à zéro
+              {isWorking ? "Effacement…" : "Effacer et repartir à zéro"}
             </Button>
           </div>
         </div>
+        {error ? (
+          <p role="alert" className="mt-3 rounded-2xl bg-danger-surface px-4 py-3 text-sm font-semibold text-danger-ink">
+            {error}
+          </p>
+        ) : null}
         {message ? (
           <p role="status" className="mt-3 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
             {message}
