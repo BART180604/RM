@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { CatalogPicker } from "@/features/catalog/components/catalog-picker";
 import type { OrderChannel, OrderLine } from "@/features/orders/types/order-draft";
 import { CheckIcon, PlusIcon, XIcon } from "@/shared/components/icons";
@@ -14,12 +14,15 @@ import {
   formatChannelLabel,
 } from "../services/order-draft";
 import { saveDraft } from "../services/local-drafts";
+import { clearPendingOrderLine, readPendingOrderLine } from "../services/pending-order-line";
 
 const channelOptions: { value: OrderChannel; label: string }[] = [
   { value: "sur-place", label: "Sur place" },
   { value: "a-emporter", label: "À emporter" },
   { value: "livraison", label: "Livraison" },
 ];
+
+const subscribeNothing = () => () => {};
 
 export function NewOrderForm() {
   const router = useRouter();
@@ -28,8 +31,22 @@ export function NewOrderForm() {
   const [channel, setChannel] = useState<OrderChannel>("sur-place");
   const [instruction, setInstruction] = useState("");
   const [lines, setLines] = useState<OrderLine[]>([]);
+  const [removedPendingId, setRemovedPendingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  // Lu seulement après l'hydratation : le serveur ne connaît pas le stockage de session.
+  const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const pendingLine = useMemo(() => (mounted ? readPendingOrderLine() : null), [mounted]);
+  const allLines = useMemo(() => {
+    if (
+      pendingLine &&
+      pendingLine.id !== removedPendingId &&
+      !lines.some((line) => line.id === pendingLine.id)
+    ) {
+      return [pendingLine, ...lines];
+    }
+    return lines;
+  }, [pendingLine, removedPendingId, lines]);
 
   function addLine(line: OrderLine) {
     setError("");
@@ -37,6 +54,11 @@ export function NewOrderForm() {
   }
 
   function removeLine(id: string) {
+    if (pendingLine?.id === id) {
+      setRemovedPendingId(id);
+      clearPendingOrderLine();
+      return;
+    }
     setLines((current) => current.filter((line) => line.id !== id));
   }
 
@@ -51,11 +73,12 @@ export function NewOrderForm() {
         idempotencyKey: idempotencyKeyRef.current,
         customerLabel,
         channel,
-        lines,
+        lines: allLines,
         instruction,
         createdAt: new Date().toISOString(),
       });
       saveDraft(draft);
+      clearPendingOrderLine();
       setSaved(true);
       window.setTimeout(() => router.push(`/commandes/${draft.id}`), 320);
     } catch (caught) {
@@ -63,7 +86,7 @@ export function NewOrderForm() {
     }
   }
 
-  const totalCents = calculateOrderTotalCents(lines);
+  const totalCents = calculateOrderTotalCents(allLines);
 
   return (
     <form onSubmit={submit} className="space-y-6">
@@ -124,16 +147,16 @@ export function NewOrderForm() {
             <CardHeader
               title="Récapitulatif"
               description="Le prix est affiché en F CFA, sans décimale."
-              action={<StatusBadge tone="sage">{lines.length} ligne{lines.length > 1 ? "s" : ""}</StatusBadge>}
+              action={<StatusBadge tone="sage">{allLines.length} ligne{allLines.length > 1 ? "s" : ""}</StatusBadge>}
             />
             <CardContent className="space-y-4">
-              {lines.length === 0 ? (
+              {allLines.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-ink-soft">
                   Ajoutez un plat pour voir le récapitulatif.
                 </p>
               ) : (
                 <ul className="space-y-3">
-                  {lines.map((line) => (
+                  {allLines.map((line) => (
                     <li key={line.id} className="border-b border-border/60 py-3 last:border-0">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -186,7 +209,7 @@ export function NewOrderForm() {
                 variant="terracotta"
                 size="lg"
                 fullWidth
-                disabled={lines.length === 0 || saved}
+                disabled={allLines.length === 0 || saved}
                 className={`order-save-button min-h-[52px] ${saved ? "success-pulse" : ""}`}
                 aria-label={saved ? "Brouillon enregistré sur cet appareil" : "Enregistrer le brouillon ici"}
               >
