@@ -92,6 +92,22 @@ export function OrdersOverview() {
   const heroPhoto = selectedOrder
     ? getOrderCoverPhotos(selectedOrder.lines).find((photo) => photo.imagePath)?.imagePath
     : undefined;
+  const currency = filteredOrders[0]?.currency ?? "XOF";
+  const totals = filteredOrders.reduce(
+    (accumulator, order) => {
+      const lines = order.lines;
+      return {
+        amountCents: accumulator.amountCents + calculateOrderTotalCents(lines),
+        items: accumulator.items + lines.reduce((total, line) => total + line.quantity, 0),
+      };
+    },
+    { amountCents: 0, items: 0 },
+  );
+  const averageCents =
+    filteredOrders.length > 0 ? Math.round(totals.amountCents / filteredOrders.length) : 0;
+  const toPrepareCount = orders.filter(
+    (order) => order.statuses.preparationState === "A_PREPARER",
+  ).length;
 
   function resetFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -123,6 +139,13 @@ export function OrdersOverview() {
             <p className="mt-2 max-w-lg text-sm leading-6 text-white/85 sm:text-base page-reveal__item" style={{ animationDelay: "200ms" }}>
               Suivez, gérez et servez avec élégance.
             </p>
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-white/70 page-reveal__item" style={{ animationDelay: "240ms" }}>
+              <span>{orders.length} commande{orders.length > 1 ? "s" : ""} suivie{orders.length > 1 ? "s" : ""}</span>
+              <span aria-hidden="true">·</span>
+              <span>{toPrepareCount} à préparer</span>
+              <span aria-hidden="true">·</span>
+              <span>{drafts.length} sur cet appareil</span>
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "280ms" }}>
             <Link
@@ -144,7 +167,7 @@ export function OrdersOverview() {
 
       <form
         onSubmit={resetFilters}
-        className="orders-filters grid gap-3 rounded-2xl border border-line-soft bg-surface/55 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-[minmax(15rem,1.4fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)_auto]"
+        className="orders-filters grid gap-3 rounded-2xl border border-line-soft bg-surface/55 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-[minmax(15rem,1.4fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)_auto]"
       >
         <label className="relative block min-w-0">
           <span className="sr-only">Rechercher par numéro ou client</span>
@@ -188,26 +211,6 @@ export function OrdersOverview() {
             ))}
           </select>
         </label>
-        <label className="min-w-0">
-          <span className="sr-only">Filtrer par état de préparation</span>
-          <select
-            id="orders-preparation"
-            value={preparation}
-            onChange={(event) => setPreparation(event.target.value as PreparationFilter)}
-            className="min-h-11 w-full rounded-full border border-line-soft bg-canvas/75 px-4 text-sm text-ink focus:border-brand focus:outline-none"
-          >
-            {preparationOptions.map((option) => {
-              const count = option.value === "all"
-                ? matchingOrders.length
-                : matchingOrders.filter((order) => order.statuses.preparationState === option.value).length;
-              return (
-                <option key={option.value} value={option.value}>
-                  {option.label} · {count}
-                </option>
-              );
-            })}
-          </select>
-        </label>
         <button
           type="submit"
           className="min-h-11 rounded-full px-4 text-sm font-semibold text-forest transition-colors hover:bg-surface-muted"
@@ -216,11 +219,95 @@ export function OrdersOverview() {
         </button>
       </form>
 
+      <div
+        role="group"
+        aria-label="Filtrer par état de préparation"
+        className="flex flex-wrap items-center gap-2 page-reveal__item"
+        style={{ animationDelay: "120ms" }}
+      >
+        <span className="mr-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+          Préparation
+        </span>
+        {preparationOptions.map((option) => {
+          const count =
+            option.value === "all"
+              ? matchingOrders.length
+              : matchingOrders.filter(
+                  (order) => order.statuses.preparationState === option.value,
+                ).length;
+          const active = preparation === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setPreparation(option.value)}
+              aria-pressed={active}
+              className={`inline-flex min-h-10 items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                active
+                  ? "border-forest bg-forest text-white"
+                  : "border-line-soft bg-surface/70 text-ink-soft hover:bg-surface-muted"
+              }`}
+            >
+              {option.label}
+              <span
+                className={`ml-1.5 tabular-nums ${active ? "text-white/70" : "text-ink-soft/80"}`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <dl className="orders-tally grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line-soft bg-line-soft sm:grid-cols-4 page-reveal__item" style={{ animationDelay: "160ms" }}>
+        {[
+          {
+            label: "Commandes",
+            value: String(filteredOrders.length),
+            hint: preparation === "all" ? "dans cette vue" : preparationOptions.find((option) => option.value === preparation)?.label ?? "",
+          },
+          {
+            label: "Montant suivi",
+            value: formatAmount(totals.amountCents, currency),
+            hint: "toutes lignes cumulées",
+          },
+          {
+            label: "Articles",
+            value: String(totals.items),
+            hint: "quantités additionnées",
+          },
+          {
+            label: "Panier moyen",
+            value: formatAmount(averageCents, currency),
+            hint: "par commande affichée",
+          },
+        ].map((figure) => (
+          <div key={figure.label} className="bg-surface/80 px-4 py-3">
+            <dt className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+              {figure.label}
+            </dt>
+            <dd className="mt-1 font-display text-2xl leading-none tabular-nums text-ink sm:text-3xl">
+              {figure.value}
+            </dd>
+            <p className="mt-1 truncate text-[0.68rem] text-ink-soft">{figure.hint}</p>
+          </div>
+        ))}
+      </dl>
+
       {filteredOrders.length === 0 ? (
         <EmptyState
           icon={<OrdersIcon className="h-8 w-8" />}
           title="Aucune commande affichée"
           description="Modifiez la période ou les filtres, ou créez une commande."
+          action={
+            <Link
+              href="/commandes/nouvelle"
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong"
+            >
+              <PlusIcon className="h-4 w-4" />
+              Créer une commande
+            </Link>
+          }
         />
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(18rem,0.82fr)_minmax(0,1.38fr)]">
@@ -239,7 +326,7 @@ export function OrdersOverview() {
             </header>
 
             <div className="orders-list-scroll divide-y divide-line-soft/70">
-              {filteredOrders.map((order) => {
+              {filteredOrders.map((order, index) => {
                 const isSelected = selectedOrder?.id === order.id;
                 const local = drafts.some((draft) => draft.id === order.id);
                 const coverPhotos = getOrderCoverPhotos(order.lines);
@@ -248,14 +335,18 @@ export function OrdersOverview() {
                 return (
                   <article
                     key={order.id}
-                    className={`orders-list-row grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-1 px-2 py-2 transition-colors sm:px-3 ${
-                      isSelected ? "bg-brand-tint/55" : "hover:bg-canvas/65"
+                    style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
+                    className={`orders-list-row page-reveal__item grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-1 border-l-2 px-2 py-2 transition-colors sm:px-3 ${
+                      isSelected
+                        ? "border-l-brand bg-brand-tint/55"
+                        : "border-l-transparent hover:bg-canvas/65"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setSelectedId(order.id)}
                       aria-pressed={isSelected}
+                      aria-controls="orders-preview"
                       className="flex min-w-0 items-center gap-3 rounded-xl p-2 text-left focus-visible:outline-offset-2"
                     >
                       <OrderPhotoGallery photos={coverPhotos} mode="compact" />
@@ -330,9 +421,12 @@ function QuickOrderPreview({ order, isLocal }: { order: OrderDraft; isLocal: boo
   const articleCount = order.lines.reduce((total, line) => total + line.quantity, 0);
 
   return (
-    <section className="orders-preview min-w-0 rounded-[1.5rem] border border-line-soft bg-surface/65 p-4 sm:p-5 lg:p-6">
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft pb-4">
-        <div>
+    <section
+      id="orders-preview"
+      className="orders-preview min-w-0 rounded-[1.5rem] border border-line-soft bg-surface/65 p-4 sm:p-5 lg:p-6"
+    >
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft pb-4 page-reveal__item" style={{ animationDelay: "40ms" }}>
+        <div aria-live="polite">
           <p className="eyebrow text-brand">Aperçu de la commande</p>
           <h2 className="mt-1 font-display text-2xl leading-tight text-ink sm:text-3xl">
             #{order.id.replace(/^CMD(?:-DEMO)?-?/i, "")}
@@ -349,11 +443,11 @@ function QuickOrderPreview({ order, isLocal }: { order: OrderDraft; isLocal: boo
       </header>
 
       <div className="grid items-center gap-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(12rem,0.78fr)] lg:gap-6">
-        <div className="orders-preview__gallery rounded-[1.25rem] bg-canvas/65 px-2 py-3 sm:px-4">
+        <div className="orders-preview__gallery rounded-[1.25rem] bg-canvas/65 px-2 py-3 sm:px-4 page-reveal__item" style={{ animationDelay: "90ms" }}>
           <OrderPhotoGallery photos={photos} mode="interactive" />
         </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0 page-reveal__item" style={{ animationDelay: "140ms" }}>
           <p className="eyebrow text-ink-soft">Client / service</p>
           <p className="mt-1 font-display text-2xl leading-tight text-ink">{order.customerLabel}</p>
           <p className="mt-2 text-sm text-ink-soft">{formatChannelLabel(order.channel)}</p>
@@ -372,7 +466,7 @@ function QuickOrderPreview({ order, isLocal }: { order: OrderDraft; isLocal: boo
         </div>
       </div>
 
-      <div className="border-t border-line-soft py-4">
+      <div className="border-t border-line-soft py-4 page-reveal__item" style={{ animationDelay: "190ms" }}>
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h3 className="font-display text-xl text-ink">Articles commandés</h3>
           <span className="text-xs text-ink-soft">{order.lines.length} ligne{order.lines.length > 1 ? "s" : ""}</span>
@@ -401,16 +495,19 @@ function QuickOrderPreview({ order, isLocal }: { order: OrderDraft; isLocal: boo
       </div>
 
       {order.instruction ? (
-        <p className="border-t border-line-soft py-3 text-sm leading-5 text-ink-soft">
+        <p className="border-t border-line-soft py-3 text-sm leading-5 text-ink-soft page-reveal__item" style={{ animationDelay: "240ms" }}>
           <span className="font-semibold text-ink">Instruction :</span> {order.instruction}
         </p>
       ) : null}
 
-      <OrderStatusSummary statuses={order.statuses} />
+      <div className="page-reveal__item" style={{ animationDelay: "280ms" }}>
+        <OrderStatusSummary statuses={order.statuses} />
+      </div>
 
       <Link
         href={`/commandes/${order.id}`}
-        className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong sm:w-auto"
+        className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong sm:w-auto page-reveal__item"
+        style={{ animationDelay: "320ms" }}
       >
         Ouvrir la fiche complète
         <ArrowRightIcon className="h-4 w-4" />
