@@ -12,19 +12,10 @@ import {
   formatChannelLabel,
 } from "../services/order-draft";
 import { getOrderGalleryPhotos } from "../services/order-presentation";
-import { statusLabel, statusTone } from "../services/status-labels";
+import { statusLabel } from "../services/status-labels";
 import { OrderPhotoGallery } from "./order-photo-gallery";
 import { OrderStatusSummary } from "./order-status-summary";
 import { PreparationTicket } from "./preparation-ticket";
-
-const toneClasses = {
-  neutral: "bg-surface-muted text-ink-soft",
-  success: "bg-sage-pale text-forest-strong",
-  warning: "bg-warning-surface text-warning-ink",
-  danger: "bg-danger-surface text-danger-ink",
-  sage: "bg-sage-pale text-forest",
-  lavender: "bg-brand-tint text-ink",
-} as const;
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -66,14 +57,14 @@ export function OrderDetail({ id }: { id: string }) {
   const history = [...order.history].sort(
     (left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime(),
   );
-  const preparationTone = statusTone(order.statuses.preparationState);
 
   return (
     <div className="orders-editorial space-y-5 sm:space-y-7">
       <header className="orders-detail-header">
         <Link
           href="/commandes"
-          className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-forest transition-colors hover:bg-surface-muted"
+          className="page-reveal__item inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-forest transition-colors hover:bg-surface-muted"
+          style={{ animationDelay: "30ms" }}
         >
           <ArrowRightIcon className="h-4 w-4 rotate-180" />
           Retour aux commandes
@@ -81,22 +72,21 @@ export function OrderDetail({ id }: { id: string }) {
 
         <div className="mt-4 flex flex-col gap-4 border-b border-line-soft pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="eyebrow text-brand">Fiche de commande</p>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h1 className="font-display text-4xl leading-none text-ink sm:text-5xl">
-                #{order.id.replace(/^CMD(?:-DEMO)?-?/i, "")}
-              </h1>
-              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${toneClasses[preparationTone]}`}>
-                {statusLabel(order.statuses.preparationState)}
-              </span>
+            <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Fiche de commande</p>
+            <div className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-3">
+              <p className="detail-focus-number page-reveal__item" style={{ animationDelay: "120ms" }}>#{order.id.replace(/^CMD(?:-DEMO)?-?/i, "")}</p>
+              <div className="min-w-0 pb-1 page-reveal__item" style={{ animationDelay: "170ms" }}>
+                <p className="detail-focus-kicker"><span className="dashboard-focus-pulse" aria-hidden="true" />{statusLabel(order.statuses.preparationState)}</p>
+                <h1 className="mt-1 font-display text-3xl leading-none text-ink sm:text-4xl">{order.customerLabel}</h1>
+              </div>
             </div>
-            <p className="mt-2 text-sm text-ink-soft">
+            <p className="mt-3 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "230ms" }}>
               {formatDate(order.createdAt)} <span aria-hidden="true">·</span>{" "}
               {formatChannelLabel(order.channel)}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 page-reveal__item" style={{ animationDelay: "280ms" }}>
             <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
               local ? "bg-warning-surface text-warning-ink" : "bg-surface-muted text-ink-soft"
             }`}>

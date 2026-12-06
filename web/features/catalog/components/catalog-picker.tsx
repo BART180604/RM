@@ -223,7 +223,7 @@ export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
                   {preview ? formatAmount(calculateLineTotalCents(preview), item.currency) : "—"}
                 </p>
               </div>
-              <Button variant="terracotta" onClick={addLine}>
+              <Button variant="terracotta" size="lg" onClick={addLine} className="min-h-12 min-w-[11rem]">
                 <PlusIcon className="h-5 w-5" />
                 Ajouter la ligne
               </Button>

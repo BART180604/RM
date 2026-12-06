@@ -272,18 +272,19 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand">Fiche plat · MENU-02 · MENU-04</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl">
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche plat · MENU-02 · MENU-04</p>
+          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             {item ? "Corriger la fiche du plat" : "Inscrire un plat à la carte"}
           </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
+          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
             Un nom, un prix entier, une catégorie ouverte. Les options précisent les choix
             obligatoires et les suppléments sans jamais réécrire une commande passée.
           </p>
         </div>
         <Link
           href={item ? `/menu/${item.id}` : "/menu"}
-          className="inline-flex min-h-11 items-center justify-center border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
+          className="page-reveal__item inline-flex min-h-11 items-center justify-center border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
+          style={{ animationDelay: "260ms" }}
         >
           {item ? "Retour à la fiche" : "Retour à la carte"}
         </Link>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import {
   BellIcon,
@@ -240,16 +240,34 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const startsInCompactRail = compactNavItems.some(
-    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+    (item) =>
+      item.href !== "/tableau-de-bord" &&
+      (pathname === item.href || pathname.startsWith(`${item.href}/`)),
   );
   const [collapsed, setCollapsed] = useState(startsInCompactRail);
+  const previousPathname = useRef(pathname);
   const [moreOpen, setMoreOpen] = useState(false);
+  const expandedSidebarWidth = pathname === "/tableau-de-bord" ? "w-52" : "w-64";
+  const mainIndent = collapsed
+    ? "lg:pl-[72px]"
+    : pathname === "/tableau-de-bord"
+      ? "lg:pl-52"
+      : "lg:pl-64";
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) {
+      return;
+    }
+
+    previousPathname.current = pathname;
+    setCollapsed(startsInCompactRail);
+  }, [pathname, startsInCompactRail]);
 
   return (
     <div className="min-h-screen bg-canvas">
       <aside
         className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden min-h-0 flex-col overflow-hidden border-r border-white/10 bg-forest-strong transition-[width] duration-ui lg:flex ${
-          collapsed ? "w-[72px] px-3 py-4" : "w-64 px-3 py-5"
+          collapsed ? "w-[72px] px-3 py-4" : `${expandedSidebarWidth} px-3 py-5`
         }`}
       >
         <div className={`flex shrink-0 items-center ${collapsed ? "justify-center" : "justify-start"}`}>
@@ -333,7 +351,7 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className={collapsed ? "lg:pl-[72px]" : "lg:pl-64"}>
+      <div className={mainIndent}>
         <header className="app-shell-header sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-border/70 bg-canvas/90 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="min-w-0 flex-1 lg:hidden">
             <BrandMark brand={brand} compact mobile />

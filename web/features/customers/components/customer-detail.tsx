@@ -44,16 +44,17 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
         <div className="flex min-w-0 items-start gap-5">
           <span
             aria-hidden="true"
-            className="flex h-16 w-16 shrink-0 items-center justify-center border border-ink/20 bg-inset font-display text-2xl text-forest"
+            className="page-reveal__item flex h-16 w-16 shrink-0 items-center justify-center border border-ink/20 bg-inset font-display text-2xl text-forest"
+            style={{ animationDelay: "60ms" }}
           >
             {customerInitials(customer.name)}
           </span>
           <div className="min-w-0">
-            <p className="eyebrow text-brand">Fiche client · CUST-02</p>
-            <h1 className="mt-2 break-words font-display text-4xl leading-tight text-ink sm:text-5xl">
+            <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Fiche client · CUST-02</p>
+            <h1 className="mt-2 break-words font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "140ms" }}>
               {customer.name}
             </h1>
-            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
+            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "210ms" }}>
               {customer.city ? (
                 <span className="inline-flex items-center gap-1">
                   <PinIcon className="h-4 w-4" />
@@ -73,7 +74,8 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
         </div>
         <Link
           href={`/clients/${customer.id}/modifier`}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink bg-transparent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
+          className="page-reveal__item inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink bg-transparent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
+          style={{ animationDelay: "260ms" }}
         >
           Corriger la fiche
           <ArrowRightIcon className="h-4 w-4" />
@@ -81,7 +83,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
       </header>
 
       {customer.origin === "demo" ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>
           <DemoNote />
           <span className="text-xs text-ink-soft">Aucune donnée personnelle réelle n&apos;est affichée.</span>
         </div>

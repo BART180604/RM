@@ -15,16 +15,16 @@ export function PublicHome() {
     <PublicShell active="/">
       <section className="mx-auto grid w-full max-w-7xl gap-10 px-4 pb-12 pt-10 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-16 lg:pt-16">
         <div>
-          <p className="eyebrow text-brand">Gestion de restaurant · Bénin / UEMOA</p>
-          <h1 className="mt-3 font-display text-5xl leading-[0.98] text-ink sm:text-6xl lg:text-7xl">
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Gestion de restaurant · Bénin / UEMOA</p>
+          <h1 className="mt-3 font-display text-5xl leading-[0.98] text-ink sm:text-6xl lg:text-7xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Le service file <em className="marker-terracotta font-display italic text-brand">droit.</em>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft">
+          <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
             Commandes, cuisine, invendus, livraisons et caisse dans une seule application pensée
             pour le téléphone. Les prix restent en francs entiers, les états restent séparés, et
             c&apos;est vous qui tranchez.
           </p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row page-reveal__item" style={{ animationDelay: "270ms" }}>
             <Link
               href={publicEntryLinks.preview}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-[4px_4px_0_var(--sun-soft)] transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
@@ -39,11 +39,11 @@ export function PublicHome() {
               Découvrir les espaces
             </Link>
           </div>
-          <p className="mt-4 text-xs font-semibold text-ink-soft">
+          <p className="mt-4 text-xs font-semibold text-ink-soft page-reveal__item" style={{ animationDelay: "320ms" }}>
             Parcourez les écrans sans compte. Les exemples sont signalés.
           </p>
 
-          <dl className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-y-2 border-ink py-4">
+          <dl className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-y-2 border-ink py-4 page-reveal__item" style={{ animationDelay: "380ms" }}>
             <div>
               <dt className="eyebrow text-ink-soft">États suivis</dt>
               <dd className="mt-1 font-display text-3xl leading-none text-ink tabular-nums">4</dd>
@@ -59,7 +59,7 @@ export function PublicHome() {
           </dl>
         </div>
 
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+        <div className="relative mx-auto w-full max-w-md lg:max-w-none page-reveal__image">
           <FoodFrame
             src="/images/auth-hero.webp"
             alt="Illustration d'une cuisine de restaurant en service"

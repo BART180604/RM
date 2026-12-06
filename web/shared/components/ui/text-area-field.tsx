@@ -28,8 +28,8 @@ export function TextAreaField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className={`min-h-24 w-full rounded-[0.4rem] border-[1.5px] bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 transition-[border-color,box-shadow] duration-quick focus:border-brand focus:shadow-[3px_3px_0_var(--sun-soft)] focus:outline-none ${
-          error ? "border-danger" : "border-ink/25"
+        className={`min-h-24 w-full rounded-xl border bg-surface/90 px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 transition-[border-color,box-shadow] duration-quick focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 focus:outline-none ${
+          error ? "border-danger" : "border-border"
         } ${className}`}
         {...props}
       />

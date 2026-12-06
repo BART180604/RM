@@ -17,18 +17,18 @@ export function PublicCapabilities() {
   return (
     <PublicShell active="/fonctionnalites">
       <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-        <p className="eyebrow text-brand">Les écrans · inventaire sans filtre</p>
-        <h1 className="mt-3 max-w-4xl font-display text-5xl leading-[0.98] text-ink sm:text-6xl">
+        <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Les écrans · inventaire sans filtre</p>
+        <h1 className="mt-3 max-w-4xl font-display text-5xl leading-[0.98] text-ink sm:text-6xl page-reveal__item" style={{ animationDelay: "130ms" }}>
           Les espaces de RestauManager.
           <br />
           <em className="font-display italic text-brand">Pensés pour le rythme du service.</em>
         </h1>
-        <p className="mt-5 max-w-3xl text-base leading-7 text-ink-soft">
+        <p className="mt-5 max-w-3xl text-base leading-7 text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
           Chaque fonction indique clairement si elle est à découvrir, à confirmer avec le
           restaurant ou prévue pour plus tard.
         </p>
 
-        <dl className="mt-7 grid gap-3 sm:grid-cols-3">
+        <dl className="mt-7 grid gap-3 sm:grid-cols-3 page-reveal__item" style={{ animationDelay: "280ms" }}>
           {stateOrder.map((state) => (
             <div key={state} className="service-card p-4">
               <dt>

@@ -82,18 +82,19 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand">Fiche client · CUST-03</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl">
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche client · CUST-03</p>
+          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             {customer ? "Corriger la fiche" : "Ouvrir une fiche client"}
           </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
+          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
             Le strict nécessaire : un nom, un téléphone, une ville. Les adresses et les habitudes
             viennent ensuite, seulement si elles servent au service.
           </p>
         </div>
         <Link
           href={customer ? `/clients/${customer.id}` : "/clients"}
-          className="inline-flex min-h-11 items-center justify-center border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
+          className="page-reveal__item inline-flex min-h-11 items-center justify-center border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
+          style={{ animationDelay: "260ms" }}
         >
           {customer ? "Retour à la fiche" : "Retour au répertoire"}
         </Link>

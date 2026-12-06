@@ -146,17 +146,20 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand">Réservation · RES-03</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl">
-            {reservation.customerName}
-          </h1>
-          <p className="mt-3 text-sm text-ink-soft">
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Réservation · RES-03</p>
+          <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "120ms" }}>
+            <p className="detail-focus-number">{reservation.partySize}</p>
+            <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
+              {reservation.customerName}
+            </h1>
+          </div>
+          <p className="mt-3 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
             {formatReservationDay(serviceDate(reservation.startsAt))} ·{" "}
             {formatReservationRange(reservation)} · {reservation.partySize} couvert
             {reservation.partySize > 1 ? "s" : ""}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
           {!readOnly && !terminal ? (
             <Link
               href={`/reservations/${reservation.id}/modifier`}
@@ -175,7 +178,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>
         {readOnly ? <DemoNote /> : null}
         <StatusBadge tone={statusTone(reservation.status)}>{statusLabel(reservation.status)}</StatusBadge>
         <span className="text-xs text-ink-soft">

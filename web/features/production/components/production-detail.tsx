@@ -76,7 +76,7 @@ export function ProductionDetail({ id }: { id: string }) {
           title={plan.productName}
           description={`${plan.serviceLabel} · ${formatServiceDay(plan.serviceDate)} · plan ${plan.id}`}
         />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "280ms" }}>
           <DemoNote />
           {localPlan ? <StatusBadge tone="lavender">Brouillon ici</StatusBadge> : <StatusBadge tone="neutral">Exemple</StatusBadge>}
           {summary.anticipated ? <StatusBadge tone="sage">Production anticipée</StatusBadge> : null}
@@ -87,6 +87,17 @@ export function ProductionDetail({ id }: { id: string }) {
             Enregistrer une production
           </Link>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-5">
+        <div className="page-reveal__item" style={{ animationDelay: "320ms" }}>
+          <p className="detail-focus-kicker"><span className="dashboard-focus-pulse" aria-hidden="true" />Restant à statuer</p>
+          <p className="detail-focus-number mt-2">{summary.remainingQuantity}</p>
+          <p className="mt-2 text-sm text-ink-soft">parts encore à confirmer · {summary.soldQuantity} vendues sur {summary.preparedQuantity} préparées</p>
+        </div>
+        <p className="page-reveal__item text-sm font-semibold text-forest" style={{ animationDelay: "360ms" }}>
+          {formatServiceDay(plan.serviceDate)}
+        </p>
       </div>
 
       <Card>

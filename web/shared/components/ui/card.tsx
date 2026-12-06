@@ -9,7 +9,7 @@ type CardProps = {
 export function Card({ children, className = "", variant = "default" }: CardProps) {
   return (
     <section
-      className={`${variant === "editorial" ? "rounded-none border-0 bg-transparent shadow-none" : "rounded-[0.35rem] border-[1.5px] border-ink bg-surface shadow-[5px_5px_0_var(--sage-pale)]"} ${className}`}
+      className={`${variant === "editorial" ? "rounded-none border-0 bg-transparent shadow-none" : "rounded-[1.25rem] border border-border/70 bg-surface/85 shadow-soft"} ${className}`}
     >
       {children}
     </section>
@@ -26,7 +26,7 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink/15 px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-4">
       <div>
         <h2 className="font-display text-xl leading-tight text-ink">{title}</h2>
         {description ? <p className="mt-1 text-sm text-ink-soft">{description}</p> : null}

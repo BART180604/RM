@@ -90,18 +90,19 @@ export function StockMovementForm() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand">Journal de stock · INV-07</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl">
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Journal de stock · INV-07</p>
+          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Un mouvement sans trace n&apos;est pas un stock fiable.
           </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
+          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
             Entrez le geste tel qu&apos;il s&apos;est passé. Le registre garde le motif, l&apos;auteur
             et l&apos;horodatage ; il ne supprime jamais une ligne déjà écrite.
           </p>
         </div>
         <Link
           href="/stocks"
-          className="inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
+          className="page-reveal__item inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
+          style={{ animationDelay: "260ms" }}
         >
           Retour à la feuille de stock
           <ArrowRightIcon className="h-4 w-4" />

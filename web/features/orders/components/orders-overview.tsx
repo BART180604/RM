@@ -112,19 +112,19 @@ export function OrdersOverview() {
             priority
             unoptimized
             sizes="(max-width: 1023px) 100vw, 75vw"
-            className="orders-cover__image"
+            className="orders-cover__image page-reveal__image"
           />
         ) : null}
         <div className="orders-cover__veil" aria-hidden="true" />
         <div className="relative flex min-h-36 flex-col justify-between gap-6 sm:min-h-32 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="orders-cover__eyebrow">Le service, en un regard</p>
-            <h1 className="mt-1 font-display text-4xl leading-none sm:text-5xl">Commandes</h1>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-white/85 sm:text-base">
+            <p className="orders-cover__eyebrow page-reveal__item" style={{ animationDelay: "60ms" }}>Le service, en un regard</p>
+            <h1 className="mt-1 font-display text-4xl leading-none sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>Commandes</h1>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-white/85 sm:text-base page-reveal__item" style={{ animationDelay: "200ms" }}>
               Suivez, gérez et servez avec élégance.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "280ms" }}>
             <Link
               href="/commandes/nouvelle"
               className="hidden min-h-11 items-center gap-2 rounded-full bg-surface px-5 text-sm font-semibold text-forest transition-colors hover:bg-white lg:inline-flex"

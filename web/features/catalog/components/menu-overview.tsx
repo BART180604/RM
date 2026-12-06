@@ -64,19 +64,19 @@ export function MenuOverview() {
     <div className="space-y-10 sm:space-y-14">
       <header className="grid overflow-hidden border-b border-ink/15 lg:min-h-[25rem] lg:grid-cols-[1fr_0.92fr]">
         <div className="flex flex-col justify-center py-8 sm:py-12 lg:py-10 lg:pr-10">
-          <p className="eyebrow text-brand">La carte · {demoTenantBrand.displayName}</p>
-          <h1 className="mt-4 max-w-2xl font-display text-5xl leading-[0.98] text-ink sm:text-6xl xl:text-7xl">
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>La carte · {demoTenantBrand.displayName}</p>
+          <h1 className="mt-4 max-w-2xl font-display text-5xl leading-[0.98] text-ink sm:text-6xl xl:text-7xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             La carte du Comptoir.
           </h1>
-          <p className="mt-5 max-w-xl text-sm leading-6 text-ink-soft sm:text-base">
+          <p className="mt-5 max-w-xl text-sm leading-6 text-ink-soft sm:text-base page-reveal__item" style={{ animationDelay: "200ms" }}>
             Les plats, leurs prix et leur disponibilité, réunis dans une carte claire et facile à
             faire évoluer.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "250ms" }}>
             <DemoNote />
             <span className="text-xs text-ink-soft">Aucune opération n&apos;est envoyée.</span>
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 page-reveal__item" style={{ animationDelay: "300ms" }}>
             <Link
               href="/menu/nouveau"
               className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-strong"
@@ -101,7 +101,7 @@ export function MenuOverview() {
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 45vw"
-            className="object-cover object-center"
+            className="object-cover object-center page-reveal__image"
           />
           <figcaption className="absolute bottom-4 left-4 bg-canvas/90 px-3 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-soft">
             Photographie culinaire

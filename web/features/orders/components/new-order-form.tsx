@@ -57,7 +57,7 @@ export function NewOrderForm() {
       });
       saveDraft(draft);
       setSaved(true);
-      window.setTimeout(() => router.push(`/commandes/${draft.id}`), 420);
+      window.setTimeout(() => router.push(`/commandes/${draft.id}`), 320);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Impossible d'enregistrer le brouillon.");
     }

@@ -24,22 +24,23 @@ export function WorkspaceHero({
 }: WorkspaceHeroProps) {
   return (
     <section className="workspace-hero">
-      <Image
-        src={image}
-        alt=""
-        fill
-        sizes="(max-width: 1023px) 100vw, 80vw"
-        quality={75}
-        preload
-        className="workspace-hero__image"
-      />
-      <span className="workspace-hero__veil" aria-hidden="true" />
-      <span className="workspace-hero__orbit" aria-hidden="true" />
+      <div className="workspace-hero__visual" aria-hidden="true">
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="(max-width: 639px) 100vw, 80vw"
+          quality={75}
+          preload
+          className="workspace-hero__image page-reveal__image"
+        />
+        <span className="workspace-hero__veil" />
+      </div>
       <div className="workspace-hero__content">
-        <p className="workspace-hero__eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
-        <p className="workspace-hero__description">{description}</p>
-        <div className="workspace-hero__actions">
+        <p className="workspace-hero__eyebrow page-reveal__item" style={{ animationDelay: "60ms" }}>{eyebrow}</p>
+        <h1 className="page-reveal__item" style={{ animationDelay: "140ms" }}>{title}</h1>
+        <p className="workspace-hero__description page-reveal__item" style={{ animationDelay: "220ms" }}>{description}</p>
+        <div className="workspace-hero__actions page-reveal__item" style={{ animationDelay: "300ms" }}>
           <Link href={primaryHref} className="workspace-hero__primary">
             {primaryLabel}
           </Link>
@@ -50,7 +51,6 @@ export function WorkspaceHero({
           ) : null}
         </div>
       </div>
-      <span className="workspace-hero__caption">Un instant de cuisine</span>
     </section>
   );
 }

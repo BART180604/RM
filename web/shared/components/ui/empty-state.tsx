@@ -12,7 +12,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="relative flex flex-col items-center gap-3 rounded-[0.35rem] border-[1.5px] border-dashed border-ink/40 bg-surface/70 px-6 py-10 text-center">
+    <div className="relative flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-surface/70 px-6 py-10 text-center shadow-soft">
       <span className="stamp text-brand" aria-hidden="true">
         Vide
       </span>

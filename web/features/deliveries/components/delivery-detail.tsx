@@ -105,7 +105,7 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
           title={delivery.id}
           description={`${delivery.customerLabel} · ${delivery.slotLabel}`}
         />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "280ms" }}>
           <DemoNote />
           <StatusBadge tone={deliveryStatusTone(delivery.status)}>{deliveryStatusLabel(delivery.status)}</StatusBadge>
           <Link
@@ -116,6 +116,17 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
             <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-5">
+        <div className="page-reveal__item" style={{ animationDelay: "320ms" }}>
+          <p className="detail-focus-kicker"><span className="dashboard-focus-pulse" aria-hidden="true" />{deliveryStatusLabel(delivery.status)}</p>
+          <p className="detail-focus-number mt-2">{formatAmount(delivery.paymentOnDeliveryCents, delivery.currency)}</p>
+          <p className="mt-2 text-sm text-ink-soft">À percevoir à la livraison · {delivery.address}</p>
+        </div>
+        <p className="page-reveal__item text-sm font-semibold text-forest" style={{ animationDelay: "360ms" }}>
+          Créneau {delivery.slotLabel}
+        </p>
       </div>
 
       <Card>

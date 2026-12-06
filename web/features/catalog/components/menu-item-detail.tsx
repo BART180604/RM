@@ -53,12 +53,13 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4">
         <Link
           href="/menu"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink transition-colors hover:text-brand"
+          className="page-reveal__item inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink transition-colors hover:text-brand"
+          style={{ animationDelay: "40ms" }}
         >
           <ArrowRightIcon className="h-4 w-4 rotate-180" />
           Retour à la carte
         </Link>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
           <Link
             href={`/menu/${item.id}/modifier`}
             className="inline-flex min-h-11 items-center justify-center gap-2 border-b border-ink/30 px-1 text-sm font-semibold text-ink transition-colors hover:text-brand"
@@ -77,7 +78,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
       </header>
 
       {item.origin === "demo" ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "280ms" }}>
           <DemoNote />
           <span className="text-xs text-ink-soft">
             Les modifications créent une copie de cet exemple sur cet appareil.
@@ -86,29 +87,31 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
       ) : null}
 
       <section className="grid items-center gap-8 xl:grid-cols-[minmax(0,1.12fr)_minmax(22rem,0.88fr)] xl:gap-12">
-        <DishGallery
-          key={`${item.id}:${JSON.stringify(photos)}`}
-          dishName={item.name}
-          imagePaths={photos}
-          isDemo={item.origin === "demo"}
-        />
+        <div className="page-reveal__item" style={{ animationDelay: "100ms" }}>
+          <DishGallery
+            key={`${item.id}:${JSON.stringify(photos)}`}
+            dishName={item.name}
+            imagePaths={photos}
+            isDemo={item.origin === "demo"}
+          />
+        </div>
 
         <div className="min-w-0 py-2">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "140ms" }}>
             <p className="eyebrow text-brand">{category?.name ?? "Catégorie inconnue"}</p>
             <StatusBadge tone={availabilityTone(item.availability)}>
               {availabilityLabel(item.availability)}
             </StatusBadge>
             {item.origin === "demo" ? <StatusBadge tone="lavender">Exemple</StatusBadge> : null}
           </div>
-          <h1 className="mt-4 max-w-2xl break-words font-display text-5xl leading-[0.98] text-ink sm:text-6xl xl:text-7xl">
+          <h1 className="mt-4 max-w-2xl break-words font-display text-5xl leading-[0.98] text-ink sm:text-6xl xl:text-7xl page-reveal__item" style={{ animationDelay: "180ms" }}>
             {item.name}
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft">
+          <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft page-reveal__item" style={{ animationDelay: "230ms" }}>
             {item.description || "Aucune description renseignée pour ce plat."}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-y border-border/80 py-5">
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-y border-border/80 py-5 page-reveal__item" style={{ animationDelay: "290ms" }}>
             <div>
               <p className="eyebrow text-ink-soft">Prix à la carte</p>
               <p className="mt-1 font-display text-4xl leading-none text-forest tabular-nums sm:text-5xl">
@@ -118,7 +121,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
             <p className="text-sm text-ink-soft">{formatPrepMinutes(item.prepMinutes)}</p>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
+          <div className="mt-5 grid grid-cols-2 gap-4 text-sm page-reveal__item" style={{ animationDelay: "340ms" }}>
             <div>
               <p className="eyebrow text-ink-soft">Personnalisations</p>
               <p className="mt-1 font-semibold text-ink">

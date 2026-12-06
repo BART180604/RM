@@ -49,15 +49,15 @@ export function MenuAvailability() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand">Service · MENU-06</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Service · MENU-06</p>
+          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Ce qui manque doit se voir avant le service.
           </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft">
+          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
             Un plat indisponible demande un motif, reste dans la carte et n&apos;est plus proposé à
             la commande. La remise en service reste une décision de l&apos;exploitant.
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
             <DemoNote />
             <span className="text-xs text-ink-soft">
               {unavailable.length} plat{unavailable.length > 1 ? "s" : ""} indisponible
@@ -65,7 +65,7 @@ export function MenuAvailability() {
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>
           <Link
             href="/menu/categories"
             className="inline-flex min-h-12 items-center justify-center border-b border-ink px-1 text-sm font-semibold text-ink transition-colors hover:text-brand"

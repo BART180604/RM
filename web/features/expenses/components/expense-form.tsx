@@ -83,17 +83,18 @@ export function ExpenseForm() {
       <header className="border-b-2 border-ink pb-6">
         <Link
           href="/finances/depenses"
-          className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-forest"
+          className="page-reveal__item inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-forest"
+          style={{ animationDelay: "40ms" }}
         >
           <ChevronLeftIcon className="h-4 w-4" />
           Retour aux dépenses
         </Link>
-        <p className="eyebrow mt-4 text-brand">Finances · FIN-06</p>
-        <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl">
+        <p className="eyebrow mt-4 text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Finances · FIN-06</p>
+        <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "140ms" }}>
           Enregistrer une sortie, pas effacer une erreur.
         </h1>
-        <p className="mt-4 max-w-2xl text-sm text-ink-soft">
-          Une dépense saisie ici reste dans cet appareil. Son annulation se fera par un motif
+        <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
+          Une dépense saisie ici reste sur cet appareil. Son annulation se fera par un motif
           tracé, jamais par suppression de la ligne.
         </p>
       </header>

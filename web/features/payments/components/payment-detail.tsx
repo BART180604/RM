@@ -123,9 +123,16 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
         description="Détail du paiement et corrections tracées, sans suppression de la transaction d’origine."
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <DemoNote />
-        <StatusBadge tone={paymentStatusTone(payment.status)}>{paymentStatusLabel(payment.status)}</StatusBadge>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-5">
+        <div className="page-reveal__item" style={{ animationDelay: "280ms" }}>
+          <p className="detail-focus-kicker"><span className="dashboard-focus-pulse" aria-hidden="true" />Montant enregistré</p>
+          <p className="detail-focus-number mt-2">{formatPaymentAmount(payment.amountCents, payment.currency)}</p>
+          <p className="mt-2 text-sm text-ink-soft">{payment.orderLabel} · {paymentMethodLabel(payment.method)}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "340ms" }}>
+          <DemoNote />
+          <StatusBadge tone={paymentStatusTone(payment.status)}>{paymentStatusLabel(payment.status)}</StatusBadge>
+        </div>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
