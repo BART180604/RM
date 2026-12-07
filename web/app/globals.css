@@ -2414,21 +2414,6 @@
     padding: clamp(1.4rem, 4vw, 3.4rem);
   }
 
-  .menu-masthead__meta {
-    display: flex;
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.35rem 1.5rem;
-    border-bottom: 1px solid var(--menu-line);
-    padding-bottom: 0.65rem;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
   .menu-masthead__kicker {
     display: inline-flex;
     align-items: center;
@@ -2523,14 +2508,6 @@
     font-weight: 600;
   }
 
-  .menu-masthead__support {
-    max-width: 30rem;
-    margin-top: 1rem;
-    color: var(--ink-soft);
-    font-size: 0.94rem;
-    line-height: 1.65;
-  }
-
   .menu-masthead__actions {
     display: flex;
     flex-wrap: wrap;
@@ -2606,43 +2583,6 @@
     margin-top: 1.15rem;
     font-size: 0.72rem;
     color: var(--ink-soft);
-  }
-
-  .menu-masthead__aside {
-    position: absolute;
-    right: clamp(1rem, 3vw, 2rem);
-    bottom: clamp(1rem, 3vw, 2rem);
-    z-index: 2;
-    min-width: 9rem;
-    border: 1px solid rgba(247, 240, 228, 0.24);
-    border-radius: 1.2rem;
-    background: color-mix(in srgb, var(--forest-strong) 78%, transparent);
-    padding: 0.9rem 1.1rem;
-    color: var(--color-text-light);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .menu-masthead__aside-label {
-    font-size: 0.58rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(247, 240, 228, 0.72);
-  }
-
-  .menu-masthead__aside-value {
-    margin-top: 0.2rem;
-    font-family: var(--menu-display);
-    font-size: 2.2rem;
-    line-height: 1;
-    color: var(--color-gold-soft);
-  }
-
-  .menu-masthead__aside-note {
-    margin-top: 0.25rem;
-    font-size: 0.72rem;
-    color: rgba(247, 240, 228, 0.84);
   }
 
   .menu-index-bar {
@@ -2865,23 +2805,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-
-  .menu-dish__photo-count {
-    position: absolute;
-    right: 0.8rem;
-    bottom: 0.8rem;
-    z-index: 2;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(20, 39, 29, 0.55);
-    padding: 0.25rem 0.55rem;
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-text-light);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
   }
 
   .menu-dish__frame {
@@ -3211,60 +3134,6 @@
     background: rgba(231, 201, 149, 0.14);
   }
 
-  .menu-manifesto {
-    display: grid;
-    gap: 1.5rem;
-    border-block: 1px solid var(--menu-line);
-    padding-block: clamp(2rem, 5vw, 3.5rem);
-  }
-
-  .menu-manifesto__line {
-    margin-top: 0.5rem;
-    font-family: var(--menu-display);
-    font-size: clamp(2.4rem, 5.5vw, 4.6rem);
-    font-weight: 400;
-    line-height: 0.98;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-
-  .menu-manifesto__line em {
-    font-style: italic;
-    color: var(--brand-accent, var(--terracotta));
-  }
-
-  .menu-manifesto__text {
-    max-width: 34rem;
-    font-size: 0.9rem;
-    line-height: 1.7;
-    color: var(--ink-soft);
-  }
-
-  .menu-manifesto__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.3rem;
-    margin-top: 1rem;
-  }
-
-  .menu-manifesto__actions a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.4rem;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--ink);
-    transition: color 160ms ease-out, border-color 160ms ease-out;
-  }
-
-  .menu-manifesto__actions a:hover {
-    border-color: var(--brand-accent, var(--terracotta));
-    color: var(--brand-accent, var(--terracotta));
-  }
-
   .menu-manage {
     display: grid;
     gap: 1.5rem;
@@ -3361,17 +3230,8 @@
     padding: 1.15rem;
   }
 
-  .menu-masthead__aside {
-    display: none;
-  }
-
   .menu-masthead__focus {
     width: 100%;
-  }
-
-  .menu-masthead__support {
-    margin-top: 0.8rem;
-    font-size: 0.88rem;
   }
 
   .menu-masthead__actions {
@@ -3420,12 +3280,6 @@
   .menu-dish--feature .menu-dish__body {
     border-top: 2px solid var(--ink);
     padding-top: 1rem;
-  }
-
-  .menu-manifesto {
-    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
-    align-items: end;
-    gap: 3rem;
   }
 
   .menu-manage {

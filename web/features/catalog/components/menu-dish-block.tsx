@@ -15,10 +15,6 @@ export function MenuDishBlock({
   item: CatalogItem;
   variant: MenuDishVariant;
 }) {
-  const hasImage = Boolean(item.imagePath || item.galleryImagePaths?.[0]);
-  const photoCount = [item.imagePath, ...(item.galleryImagePaths ?? [])].filter(
-    (path) => path.trim().length > 0,
-  ).length;
   const isCompact = variant === "compact";
   const isFeature = variant === "feature";
   const badges = (
@@ -45,11 +41,6 @@ export function MenuDishBlock({
             className="absolute inset-0 h-full w-full border-0 transition-transform duration-700 ease-editorial group-hover:scale-[1.035]"
           />
           {!isCompact ? <span className="menu-dish__badges">{badges}</span> : null}
-          {!isCompact && photoCount > 1 ? (
-            <span className="menu-dish__photo-count">
-              {photoCount} vues
-            </span>
-          ) : null}
           <span className="menu-dish__frame" aria-hidden="true" />
         </Link>
       </figure>
@@ -78,21 +69,13 @@ export function MenuDishBlock({
               </dd>
             </div>
           ) : null}
-          {!isCompact ? (
-            <div>
-              <dt className="sr-only">Photos disponibles</dt>
-              <dd>
-                {photoCount} vue{photoCount === 1 ? "" : "s"}
-              </dd>
-            </div>
-          ) : null}
         </dl>
 
         {item.availability === "INDISPONIBLE" && item.availabilityReason ? (
           <p className="menu-dish__reason">{item.availabilityReason}</p>
         ) : null}
         <Link href={`/menu/${item.id}`} className="menu-dish__link">
-          {isFeature ? "Découvrir ce plat" : hasImage ? "Voir la fiche" : "Ouvrir la fiche"}
+          {isFeature ? "Découvrir ce plat" : "Voir la fiche"}
           <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
       </div>

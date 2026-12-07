@@ -160,14 +160,6 @@ export function MenuOverview() {
         <span className="menu-masthead__orbit" aria-hidden="true" />
 
         <div className="menu-masthead__content">
-          <div
-            className="menu-masthead__meta page-reveal__item"
-            style={{ animationDelay: "40ms" }}
-          >
-            <span>Menu · {demoTenantBrand.displayName}</span>
-            <span>{activeMenu?.name ?? "Carte principale"} · Prix en F CFA</span>
-          </div>
-
           <p
             className="menu-masthead__kicker page-reveal__item"
             style={{ animationDelay: "90ms" }}
@@ -196,17 +188,10 @@ export function MenuOverview() {
               <p className="menu-masthead__focus-detail">
                 {countLabel(stats.unavailable, "indisponible")} ·{" "}
                 {countLabel(menu.categories.length, "catégorie")} ·{" "}
-                {countLabel(stats.total, "référence")}
+                {countLabel(stats.total, "plat")}
               </p>
             </div>
           </div>
-
-          <p
-            className="menu-masthead__support page-reveal__item"
-            style={{ animationDelay: "260ms" }}
-          >
-            Prix entiers en F CFA, disponibilité affichée et photographies des plats de la carte.
-          </p>
 
           <div
             className="menu-masthead__actions page-reveal__item"
@@ -230,18 +215,7 @@ export function MenuOverview() {
             style={{ animationDelay: "380ms" }}
           >
             <DemoNote />
-            <span>Aucune opération n&apos;est envoyée.</span>
           </div>
-        </div>
-
-        <div
-          className="menu-masthead__aside page-reveal__item"
-          style={{ animationDelay: "420ms" }}
-          aria-hidden="true"
-        >
-          <p className="menu-masthead__aside-label">En carte</p>
-          <p className="menu-masthead__aside-value">{stats.total}</p>
-          <p className="menu-masthead__aside-note">références au menu</p>
         </div>
       </header>
 
@@ -306,11 +280,9 @@ export function MenuOverview() {
 
       {visible.length === 0 ? (
         <div className="menu-empty">
-          <p className="eyebrow text-brand">Aucun résultat</p>
           <p className="menu-empty__title">Aucun plat dans cette sélection.</p>
           <p className="menu-empty__text">
-            Modifiez la recherche ou choisissez une autre catégorie. La carte complète reste
-            disponible en un geste.
+            Modifiez la recherche ou choisissez une autre catégorie.
           </p>
           <button
             type="button"
@@ -336,7 +308,7 @@ export function MenuOverview() {
               <header className="menu-chapter">
                 <span className="menu-chapter__rule" aria-hidden="true" />
                 <span className="menu-chapter__count">
-                  {countLabel(items.length, "référence")}
+                  {countLabel(items.length, "plat")}
                 </span>
                 <h2 id={`category-${category.id}`} className="menu-chapter__title">
                   {category.name}
@@ -407,40 +379,15 @@ export function MenuOverview() {
         </section>
       ) : null}
 
-      <section className="menu-manifesto" aria-labelledby="menu-manifesto-title">
-        <div className="menu-manifesto__copy">
-          <p className="eyebrow text-brand">La carte, sans détour</p>
-          <h2 id="menu-manifesto-title" className="menu-manifesto__line">
-            La carte ne promet pas. <em>Elle informe.</em>
-          </h2>
-        </div>
-        <div className="menu-manifesto__aside">
-          <p className="menu-manifesto__text">
-            Prix entiers en F CFA, disponibilité affichée, allergènes jamais déduits d&apos;un nom.
-            {unavailableCount > 0
-              ? ` ${countLabel(unavailableCount, "plat")} indisponible${unavailableCount > 1 ? "s" : ""} en ce moment.`
-              : " Tous les plats sont en service en ce moment."}
-          </p>
-          <div className="menu-manifesto__actions">
-            <Link href="/commandes/nouvelle">
-              Composer une commande
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-            <Link href="/menu/disponibilite">Voir la disponibilité</Link>
-          </div>
-        </div>
-      </section>
-
       <section id="gerer-la-carte" aria-labelledby="manage-title" className="menu-manage scroll-mt-24">
         <div className="menu-manage__intro">
-          <p className="eyebrow text-brand">Gérer la carte</p>
           <h2 id="manage-title" className="menu-manage__title">
-            Une décision, une trace.
+            Gérer la carte
           </h2>
           <p className="menu-manage__text">
-            {unavailableCount === 0
-              ? "Tous les plats sont en service. Une fermeture garde son motif et son historique."
-              : `${countLabel(unavailableCount, "plat")} indisponible${unavailableCount > 1 ? "s" : ""} : le motif reste attaché à chaque ligne, jamais effacé.`}
+            {unavailableCount > 0
+              ? `${countLabel(unavailableCount, "plat")} indisponible${unavailableCount > 1 ? "s" : ""} en ce moment.`
+              : "Ajouter un plat, organiser les catégories et gérer la disponibilité."}
           </p>
         </div>
         <nav aria-label="Actions sur la carte" className="menu-manage__links">
