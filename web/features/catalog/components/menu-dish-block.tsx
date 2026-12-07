@@ -81,6 +81,12 @@ export function MenuDishBlock({
               </dd>
             </div>
           ) : null}
+          <div>
+            <dt className="sr-only">Photos disponibles</dt>
+            <dd>
+              {photoCount} vue{photoCount === 1 ? "" : "s"}
+            </dd>
+          </div>
         </dl>
 
         {item.availability === "INDISPONIBLE" && item.availabilityReason ? (

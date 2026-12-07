@@ -24,6 +24,7 @@ import {
 } from "@/shared/components/icons";
 import { DemoNote } from "@/shared/components/ui";
 import { MenuDishBlock } from "./menu-dish-block";
+import { MenuStorageWarning } from "./menu-storage-warning";
 import { MenuThumb } from "./menu-thumb";
 
 type AvailabilityFilter = "TOUT" | CatalogAvailability;
@@ -115,76 +116,80 @@ export function MenuOverview() {
 
   return (
     <div className="menu-editorial space-y-12 sm:space-y-16">
+      <MenuStorageWarning issues={menu.storageIssues} />
+
       <header className="menu-masthead">
-        <div className="menu-masthead__copy">
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
-            La carte · {demoTenantBrand.displayName}
-          </p>
-          <h1 className="menu-masthead__title page-reveal__item" style={{ animationDelay: "130ms" }}>
-            La carte<span className="text-brand">.</span>
-          </h1>
-          <p className="menu-masthead__lede page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Des plats nommés simplement, des prix en francs entiers, et la disponibilité dite
-            franchement. Ce qui n&apos;est pas vérifié n&apos;est pas affirmé.
-          </p>
-          <div className="menu-masthead__meta page-reveal__item" style={{ animationDelay: "250ms" }}>
-            <span>{stats.total} plat{stats.total > 1 ? "s" : ""} référencé{stats.total > 1 ? "s" : ""}</span>
-            <span aria-hidden="true">·</span>
-            <span>{stats.available} en service</span>
-            <span aria-hidden="true">·</span>
-            <span>{stats.unavailable} indisponible{stats.unavailable > 1 ? "s" : ""}</span>
-            <span aria-hidden="true">·</span>
-            <span>{menu.categories.length} catégories · F CFA</span>
-          </div>
-          <div className="menu-masthead__actions page-reveal__item" style={{ animationDelay: "300ms" }}>
-            <Link
-              href="/commandes/nouvelle"
-              className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-strong"
-            >
-              Composer une commande
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-            <a
-              href="#gerer-la-carte"
-              className="inline-flex min-h-11 items-center gap-2 border-b border-ink/35 text-sm font-semibold text-ink transition-colors hover:text-brand"
-            >
-              Gérer la carte
-            </a>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "340ms" }}>
-            <DemoNote />
-            <span className="text-xs text-ink-soft">Aucune opération n&apos;est envoyée.</span>
-          </div>
+        <div className="menu-masthead__meta page-reveal__item" style={{ animationDelay: "40ms" }}>
+          <span>La carte · {demoTenantBrand.displayName}</span>
+          <span>
+            {stats.total} plat{stats.total > 1 ? "s" : ""} · {stats.available} en service ·{" "}
+            {stats.unavailable} indisponible{stats.unavailable > 1 ? "s" : ""} · F CFA
+          </span>
         </div>
 
-        <div className="menu-masthead__composition" aria-hidden="true">
-          {mastheadItems.map((item, index) => (
-            <div key={item.id} className={`menu-masthead__photo menu-masthead__photo--${index + 1}`}>
-              <MenuThumb item={item} className="h-full w-full border-0" />
+        <div className="menu-masthead__stage">
+          <div className="menu-masthead__copy">
+            <h1 className="menu-masthead__title page-reveal__item" style={{ animationDelay: "110ms" }}>
+              La <em>carte</em>.
+            </h1>
+            <p className="menu-masthead__lede page-reveal__item" style={{ animationDelay: "180ms" }}>
+              Des plats nommés simplement, des prix en francs entiers, et la disponibilité dite
+              franchement. Ce qui n&apos;est pas vérifié n&apos;est pas affirmé.
+            </p>
+            <div className="menu-masthead__actions page-reveal__item" style={{ animationDelay: "240ms" }}>
+              <Link
+                href="/commandes/nouvelle"
+                className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-strong"
+              >
+                Composer une commande
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+              <a
+                href="#gerer-la-carte"
+                className="inline-flex min-h-11 items-center gap-2 border-b border-ink/35 text-sm font-semibold text-ink transition-colors hover:text-brand"
+              >
+                Gérer la carte
+              </a>
             </div>
-          ))}
-          {mastheadItems.length === 0 ? (
-            <div className="menu-masthead__photo menu-masthead__photo--1 flex items-center justify-center bg-inset">
-              <span className="font-display text-6xl text-forest">
-                {demoTenantBrand.monogram}
-              </span>
+            <div className="mt-5 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>
+              <DemoNote />
+              <span className="text-xs text-ink-soft">Aucune opération n&apos;est envoyée.</span>
             </div>
-          ) : null}
+          </div>
+
+          <div className="menu-masthead__composition" aria-hidden="true">
+            {mastheadItems.map((item, index) => (
+              <div key={item.id} className={`menu-masthead__photo menu-masthead__photo--${index + 1}`}>
+                <MenuThumb item={item} className="h-full w-full border-0" />
+              </div>
+            ))}
+            {mastheadItems.length === 0 ? (
+              <div className="menu-masthead__photo menu-masthead__photo--1 flex items-center justify-center bg-inset">
+                <span className="font-display text-6xl text-forest">{demoTenantBrand.monogram}</span>
+              </div>
+            ) : null}
+            <span className="menu-masthead__stamp">
+              {demoTenantBrand.monogram} · {activeMenu ? activeMenu.name : "Carte principale"}
+            </span>
+          </div>
         </div>
       </header>
 
-      <div className="menu-rail">
-        <nav aria-label="Catégories de la carte" className="menu-rail__categories">
+      <div className="menu-index-bar">
+        <nav aria-label="Sommaire de la carte" className="menu-index">
           <button
             type="button"
             onClick={() => setCategoryId("TOUTES")}
             aria-pressed={categoryId === "TOUTES"}
-            className="menu-rail__chip"
+            className="menu-index__entry"
           >
+            <span className="menu-index__num" aria-hidden="true">
+              00
+            </span>
             Toute la carte
-            <span className="menu-rail__count">{menu.items.length}</span>
+            <span className="menu-index__count">{menu.items.length}</span>
           </button>
-          {menu.categories.map((category) => {
+          {menu.categories.map((category, index) => {
             const count = menu.items.filter((item) => item.categoryId === category.id).length;
             return (
               <button
@@ -192,46 +197,44 @@ export function MenuOverview() {
                 type="button"
                 onClick={() => setCategoryId(category.id)}
                 aria-pressed={categoryId === category.id}
-                className="menu-rail__chip"
+                className="menu-index__entry"
               >
+                <span className="menu-index__num" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 {category.name}
                 {!category.active ? <span className="text-danger-ink"> · fermée</span> : null}
-                <span className="menu-rail__count">{count}</span>
+                <span className="menu-index__count">{count}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="menu-rail__tools">
-          <label className="relative block min-w-0 flex-1 sm:max-w-xs">
+        <div className="menu-index__tools">
+          <label className="menu-search">
             <span className="sr-only">Rechercher un plat</span>
-            <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
+            <SearchIcon className="h-4 w-4 shrink-0 text-ink-soft" />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un plat…"
-              className="min-h-11 w-full rounded-pill border border-border bg-surface/80 py-2 pl-11 pr-4 text-sm text-ink placeholder:text-ink-soft focus:border-brand focus:outline-none"
             />
           </label>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div className="menu-index__availability" role="group" aria-label="Filtrer par disponibilité">
             {availabilityFilters.map((filter) => (
               <button
                 key={filter.id}
                 type="button"
                 onClick={() => setAvailability(filter.id)}
                 aria-pressed={availability === filter.id}
-                className={`min-h-9 border-b text-xs font-semibold transition-colors ${
-                  availability === filter.id
-                    ? "border-brand text-brand"
-                    : "border-transparent text-ink-soft hover:text-forest"
-                }`}
+                className="menu-index__availability-entry"
               >
                 {filter.label}
               </button>
             ))}
           </div>
-          <span className="text-xs text-ink-soft">
+          <span className="menu-index__total">
             {visible.length} plat{visible.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -256,25 +259,26 @@ export function MenuOverview() {
           </button>
         </div>
       ) : (
-        <div className="space-y-14 sm:space-y-20">
+        <div className="space-y-16 sm:space-y-24">
           {groups.map(({ category, categoryIndex, items }) => (
             <section
               key={category.id}
               aria-labelledby={`category-${category.id}`}
               className="menu-category"
             >
-              <header className="menu-category__head">
-                <span className="menu-category__index" aria-hidden="true">
+              <header className="menu-chapter">
+                <span className="menu-chapter__index" aria-hidden="true">
                   {String(categoryIndex + 1).padStart(2, "0")}
                 </span>
-                <h2 id={`category-${category.id}`} className="menu-category__title">
-                  {category.name}
-                </h2>
-                <p className="menu-category__note">{category.note}</p>
-                <span className="menu-category__count">
+                <span className="menu-chapter__rule" aria-hidden="true" />
+                <span className="menu-chapter__count">
                   {items.length} référence{items.length === 1 ? "" : "s"}
-                  {!category.active ? " · catégorie fermée" : ""}
                 </span>
+                <h2 id={`category-${category.id}`} className="menu-chapter__title">
+                  {category.name}
+                  {!category.active ? <em className="text-danger-ink"> · fermée</em> : null}
+                </h2>
+                <p className="menu-chapter__note">{category.note}</p>
               </header>
 
               <div className="menu-dish-grid">
@@ -283,9 +287,7 @@ export function MenuOverview() {
                     key={item.id}
                     item={item}
                     index={index + 1}
-                    variant={
-                      index === 0 ? "feature" : index % 2 === 0 ? "right" : "left"
-                    }
+                    variant={index === 0 ? "feature" : index % 2 === 0 ? "right" : "left"}
                   />
                 ))}
               </div>
@@ -293,6 +295,31 @@ export function MenuOverview() {
           ))}
         </div>
       )}
+
+      <section aria-labelledby="menu-signature-title" className="menu-signature">
+        <span aria-hidden="true" className="menu-signature__seal">
+          {demoTenantBrand.monogram}
+        </span>
+        <div className="menu-signature__copy">
+          <p className="eyebrow text-sun-soft">Signature</p>
+          <h2 id="menu-signature-title" className="menu-signature__line">
+            La carte ne promet pas. <em>Elle informe.</em>
+          </h2>
+          <p className="menu-signature__text">
+            Prix entiers en F CFA, disponibilité affichée, allergènes jamais déduits d&apos;un nom.
+            {unavailableCount > 0
+              ? ` ${unavailableCount} plat${unavailableCount > 1 ? "s" : ""} indisponible${unavailableCount > 1 ? "s" : ""} en ce moment.`
+              : " Tous les plats sont en service en ce moment."}
+          </p>
+        </div>
+        <div className="menu-signature__actions">
+          <Link href="/commandes/nouvelle">
+            Composer une commande
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+          <Link href="/menu/disponibilite">Voir la disponibilité</Link>
+        </div>
+      </section>
 
       <section id="gerer-la-carte" aria-labelledby="manage-title" className="menu-manage scroll-mt-24">
         <div className="menu-manage__intro">
