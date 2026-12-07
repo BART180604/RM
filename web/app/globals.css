@@ -2502,13 +2502,6 @@
     color: var(--ink);
   }
 
-  .menu-index__num {
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
-    color: var(--ink-soft);
-  }
-
   .menu-index__count {
     border-radius: 999px;
     background: var(--surface-muted);
@@ -2600,18 +2593,10 @@
 
   .menu-chapter {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.5rem 1rem;
     margin-bottom: clamp(1.75rem, 4vw, 3rem);
-  }
-
-  .menu-chapter__index {
-    font-family: var(--menu-display);
-    font-size: clamp(1.4rem, 2.5vw, 2rem);
-    font-style: italic;
-    line-height: 1;
-    color: var(--brand-accent, var(--terracotta));
   }
 
   .menu-chapter__rule {
@@ -2721,22 +2706,6 @@
   .menu-dish__body {
     position: relative;
     min-width: 0;
-  }
-
-  .menu-dish__index {
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
-  .menu-dish__title,
-  .menu-dish__description,
-  .menu-dish__meta,
-  .menu-dish__reason,
-  .menu-dish__link {
-    position: relative;
   }
 
   .menu-dish__title {
@@ -2996,25 +2965,6 @@
 
   .menu-dish--feature .menu-dish__title {
     font-size: clamp(2.4rem, 4vw, 3.5rem);
-  }
-
-  .menu-dish__index {
-    position: absolute;
-    top: -1.2rem;
-    right: 0;
-    pointer-events: none;
-    font-family: var(--menu-display);
-    font-size: clamp(2.6rem, 5vw, 4.2rem);
-    font-style: italic;
-    letter-spacing: 0;
-    line-height: 0.8;
-    text-transform: none;
-    color: color-mix(in srgb, var(--forest) 14%, transparent);
-  }
-
-  .menu-dish--right .menu-dish__index {
-    right: auto;
-    left: 0;
   }
 
   .menu-signature {

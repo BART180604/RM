@@ -11,11 +11,9 @@ export type MenuDishVariant = "feature" | "left" | "right";
 export function MenuDishBlock({
   item,
   variant,
-  index,
 }: {
   item: CatalogItem;
   variant: MenuDishVariant;
-  index: number;
 }) {
   const hasImage = Boolean(item.imagePath || item.galleryImagePaths?.[0]);
   const photoCount = [item.imagePath, ...(item.galleryImagePaths ?? [])].filter(
@@ -56,9 +54,6 @@ export function MenuDishBlock({
       </figure>
 
       <div className="menu-dish__body">
-        <p className="menu-dish__index" aria-hidden="true">
-          N° {String(index).padStart(2, "0")}
-        </p>
         <h3 className="menu-dish__title">
           <Link href={`/menu/${item.id}`}>{item.name}</Link>
         </h3>

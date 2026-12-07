@@ -58,9 +58,8 @@ export function MenuOverview() {
   const stats = menuItemStats(menu.items);
   const activeMenu = menu.menus.find((entry) => entry.id === menu.activeMenuId);
   const groups = menu.categories
-    .map((category, categoryIndex) => ({
+    .map((category) => ({
       category,
-      categoryIndex,
       items: visible.filter((item) => item.categoryId === category.id),
     }))
     .filter((group) => group.items.length > 0);
@@ -183,13 +182,10 @@ export function MenuOverview() {
             aria-pressed={categoryId === "TOUTES"}
             className="menu-index__entry"
           >
-            <span className="menu-index__num" aria-hidden="true">
-              00
-            </span>
             Toute la carte
             <span className="menu-index__count">{menu.items.length}</span>
           </button>
-          {menu.categories.map((category, index) => {
+          {menu.categories.map((category) => {
             const count = menu.items.filter((item) => item.categoryId === category.id).length;
             return (
               <button
@@ -199,9 +195,6 @@ export function MenuOverview() {
                 aria-pressed={categoryId === category.id}
                 className="menu-index__entry"
               >
-                <span className="menu-index__num" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 {category.name}
                 {!category.active ? <span className="text-danger-ink"> · fermée</span> : null}
                 <span className="menu-index__count">{count}</span>
@@ -260,16 +253,13 @@ export function MenuOverview() {
         </div>
       ) : (
         <div className="space-y-16 sm:space-y-24">
-          {groups.map(({ category, categoryIndex, items }) => (
+          {groups.map(({ category, items }) => (
             <section
               key={category.id}
               aria-labelledby={`category-${category.id}`}
               className="menu-category"
             >
               <header className="menu-chapter">
-                <span className="menu-chapter__index" aria-hidden="true">
-                  {String(categoryIndex + 1).padStart(2, "0")}
-                </span>
                 <span className="menu-chapter__rule" aria-hidden="true" />
                 <span className="menu-chapter__count">
                   {items.length} référence{items.length === 1 ? "" : "s"}
@@ -286,7 +276,6 @@ export function MenuOverview() {
                   <MenuDishBlock
                     key={item.id}
                     item={item}
-                    index={index + 1}
                     variant={index === 0 ? "feature" : index % 2 === 0 ? "right" : "left"}
                   />
                 ))}
