@@ -25,48 +25,45 @@ export function MenuDishBlock({
 
   return (
     <article className={`menu-dish menu-dish--${variant}`}>
-      <Link
-        href={`/menu/${item.id}`}
-        aria-label={`Voir la fiche de ${item.name}`}
-        className="menu-dish__media group"
-      >
-        {hasImage ? (
+      <figure className="menu-dish__figure">
+        <Link
+          href={`/menu/${item.id}`}
+          aria-label={`Voir la fiche de ${item.name}`}
+          className="menu-dish__media group"
+        >
           <MenuThumb
             item={item}
-            className="absolute inset-0 h-full w-full border-0 transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
+            className="absolute inset-0 h-full w-full border-0 transition-transform duration-700 ease-editorial group-hover:scale-[1.035]"
           />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-inset text-ink-soft"
-          >
-            <span className="flex aspect-square h-[46%] items-center justify-center rounded-full border border-ink/10 bg-surface font-display text-4xl text-forest">
-              {item.name.slice(0, 1).toLocaleUpperCase("fr-FR")}
-            </span>
-            <span className="text-[0.62rem] uppercase tracking-[0.14em]">Photo à renseigner</span>
-          </span>
-        )}
 
-        <span className="absolute left-3 top-3 flex flex-wrap gap-2">
-          <StatusBadge tone={availabilityTone(item.availability)}>
-            {availabilityLabel(item.availability)}
-          </StatusBadge>
-        </span>
-        {photoCount > 1 ? (
-          <span className="absolute bottom-3 right-3 rounded-full bg-forest/90 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-white">
-            {photoCount} vues
+          <span className="menu-dish__badges">
+            <StatusBadge tone={availabilityTone(item.availability)}>
+              {availabilityLabel(item.availability)}
+            </StatusBadge>
+            <StatusBadge tone="lavender">
+              {item.origin === "demo" ? "Exemple" : "Local · cet appareil"}
+            </StatusBadge>
           </span>
-        ) : null}
-      </Link>
+          <span className="menu-dish__frame" aria-hidden="true" />
+        </Link>
+        <figcaption className="menu-dish__caption">
+          <span>{hasImage ? "Photographie" : "Visuel de remplacement"}</span>
+          <span aria-hidden="true" className="menu-dish__caption-rule" />
+          <span>
+            {photoCount === 0 ? "aucune photo" : `${photoCount} vue${photoCount === 1 ? "" : "s"}`}
+          </span>
+        </figcaption>
+      </figure>
 
       <div className="menu-dish__body">
         <p className="menu-dish__index" aria-hidden="true">
-          {String(index).padStart(2, "0")}
+          N° {String(index).padStart(2, "0")}
         </p>
         <h3 className="menu-dish__title">
           <Link href={`/menu/${item.id}`}>{item.name}</Link>
         </h3>
         <p className="menu-dish__description">{item.description}</p>
+
         <dl className="menu-dish__meta">
           <div>
             <dt className="sr-only">Prix</dt>
@@ -85,6 +82,7 @@ export function MenuDishBlock({
             </div>
           ) : null}
         </dl>
+
         {item.availability === "INDISPONIBLE" && item.availabilityReason ? (
           <p className="menu-dish__reason">{item.availabilityReason}</p>
         ) : null}

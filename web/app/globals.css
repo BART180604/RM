@@ -2508,7 +2508,12 @@
     display: grid;
     min-width: 0;
     align-items: center;
-    gap: 1.25rem;
+    gap: 1.1rem;
+  }
+
+  .menu-dish__figure {
+    min-width: 0;
+    margin: 0;
   }
 
   .menu-dish__media {
@@ -2519,14 +2524,56 @@
     background: var(--surface-muted);
   }
 
+  .menu-dish__badges {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .menu-dish__frame {
+    position: absolute;
+    inset: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease-editorial-token);
+  }
+
+  .menu-dish__media:hover .menu-dish__frame,
+  .menu-dish__media:focus-visible .menu-dish__frame {
+    opacity: 1;
+  }
+
+  .menu-dish__caption {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.55rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .menu-dish__caption-rule {
+    height: 1px;
+    flex: 1 1 auto;
+    background: var(--menu-line);
+  }
+
   .menu-dish__body {
     min-width: 0;
   }
 
   .menu-dish__index {
     font-family: var(--font-geist-mono), ui-monospace, monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.16em;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--ink-soft);
   }
 
@@ -2559,11 +2606,13 @@
   }
 
   .menu-dish__meta {
-    margin-top: 1rem;
+    margin-top: 1.1rem;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem 1.4rem;
+    border-top: 1px solid var(--menu-line);
+    padding-top: 0.8rem;
     font-size: 0.75rem;
     color: var(--ink-soft);
   }
@@ -2599,9 +2648,17 @@
     transition: color 160ms ease-out, border-color 160ms ease-out;
   }
 
+  .menu-dish__link svg {
+    transition: transform 160ms var(--ease-editorial-token);
+  }
+
   .menu-dish__link:hover {
     color: var(--brand-accent, var(--terracotta));
     border-color: var(--brand-accent, var(--terracotta));
+  }
+
+  .menu-dish__link:hover svg {
+    transform: translateX(3px);
   }
 
   .menu-manage {
@@ -2669,48 +2726,86 @@
 
   .menu-dish--feature {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2.5rem;
+    column-gap: 3rem;
+    align-items: end;
+  }
+
+  .menu-dish--feature .menu-dish__figure {
+    grid-column: 1 / span 8;
   }
 
   .menu-dish--feature .menu-dish__media {
-    grid-column: 1 / span 7;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 11;
   }
 
   .menu-dish--feature .menu-dish__body {
-    grid-column: 8 / span 5;
+    grid-column: 9 / span 4;
+    padding-bottom: 0.9rem;
+  }
+
+  .menu-dish--feature .menu-dish__title {
+    font-size: clamp(2.4rem, 4vw, 3.5rem);
   }
 
   .menu-dish--left {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2.5rem;
+    column-gap: 3rem;
+    margin-block-start: 0.75rem;
+  }
+
+  .menu-dish--left .menu-dish__figure {
+    grid-column: 1 / span 6;
+    grid-row: 1;
   }
 
   .menu-dish--left .menu-dish__media {
-    grid-column: 1 / span 5;
-    grid-row: 1;
     aspect-ratio: 4 / 5;
   }
 
   .menu-dish--left .menu-dish__body {
-    grid-column: 6 / span 7;
+    grid-column: 8 / span 5;
     grid-row: 1;
   }
 
   .menu-dish--right {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2.5rem;
+    column-gap: 3rem;
+    margin-block-start: 2.75rem;
   }
 
   .menu-dish--right .menu-dish__body {
     grid-column: 1 / span 5;
     grid-row: 1;
+    text-align: right;
+  }
+
+  .menu-dish--right .menu-dish__figure {
+    grid-column: 7 / span 6;
+    grid-row: 1;
   }
 
   .menu-dish--right .menu-dish__media {
-    grid-column: 6 / span 7;
-    grid-row: 1;
     aspect-ratio: 5 / 4;
+  }
+
+  .menu-dish--right .menu-dish__description {
+    margin-left: auto;
+  }
+
+  .menu-dish--right .menu-dish__meta,
+  .menu-dish--right .menu-dish__caption {
+    justify-content: flex-end;
+  }
+
+  .menu-dish--right .menu-dish__link {
+    margin-left: auto;
+  }
+
+  .menu-dish--right .menu-dish__reason {
+    border-left: 0;
+    border-right: 2px solid var(--danger);
+    padding-left: 0;
+    padding-right: 0.75rem;
   }
 
   .menu-manage {
