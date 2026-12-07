@@ -90,7 +90,7 @@ export function StockMovementForm() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Journal de stock · INV-07</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Journal de stock</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Un mouvement sans trace n&apos;est pas un stock fiable.
           </h1>
@@ -124,7 +124,6 @@ export function StockMovementForm() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <form onSubmit={handleSubmit} className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Saisie"
             title="Décrire le mouvement"
             description="Les sorties se saisissent en quantité positive ; le registre les enregistre en négatif."
@@ -192,7 +191,7 @@ export function StockMovementForm() {
         </form>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Projection" title="Après ce mouvement">
+          <LedgerSection eyebrow="Projection" title="Après ce mouvement">
             {ingredient ? (
               <>
                 <dl className="sm:hidden">

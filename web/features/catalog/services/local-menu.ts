@@ -14,8 +14,13 @@ export const menuCardsStorageKey = "restaumanager.menu-cards.v1";
 export const menuCardsUpdatedEvent = "restaumanager:menu-cards-updated";
 export const activeMenuStorageKey = "restaumanager.active-menu.v1";
 export const activeMenuUpdatedEvent = "restaumanager:active-menu-updated";
+export const maxLocalMenuItems = 80;
 
 type StoredCatalogCategory = Omit<CatalogCategory, "menuId"> & { menuId?: string };
+export type ParsedMenuStorage<T> = {
+  items: T[];
+  hasInvalidData: boolean;
+};
 
 function isCatalogItem(value: unknown): value is CatalogItem {
   if (typeof value !== "object" || value === null) {
@@ -73,44 +78,67 @@ function isCatalogMenu(value: unknown): value is CatalogMenu {
   );
 }
 
-export function parseMenuItems(raw: string | null): CatalogItem[] {
-  if (!raw) {
-    return [];
+function parseStoredArray<T>(
+  raw: string | null,
+  isValid: (value: unknown) => value is T,
+): ParsedMenuStorage<T> {
+  if (raw === null) {
+    return { items: [], hasInvalidData: false };
   }
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isCatalogItem) : [];
+    if (!Array.isArray(parsed)) {
+      return { items: [], hasInvalidData: true };
+    }
+    const items = parsed.filter(isValid);
+    return { items, hasInvalidData: items.length !== parsed.length };
   } catch {
-    return [];
+    return { items: [], hasInvalidData: true };
   }
+}
+
+export function parseMenuItemsWithStatus(raw: string | null): ParsedMenuStorage<CatalogItem> {
+  return parseStoredArray(raw, isCatalogItem);
+}
+
+export function parseMenuCategoriesWithStatus(
+  raw: string | null,
+): ParsedMenuStorage<CatalogCategory> {
+  const parsed = parseStoredArray(raw, isCatalogCategory);
+  return {
+    ...parsed,
+    items: parsed.items.map((category) => ({
+      ...category,
+      menuId: category.menuId ?? primaryCatalogMenuId,
+    })),
+  };
+}
+
+export function parseMenuCardsWithStatus(raw: string | null): ParsedMenuStorage<CatalogMenu> {
+  return parseStoredArray(raw, isCatalogMenu);
+}
+
+export function parseMenuItems(raw: string | null): CatalogItem[] {
+  return parseMenuItemsWithStatus(raw).items;
 }
 
 export function parseMenuCategories(raw: string | null): CatalogCategory[] {
-  if (!raw) {
-    return [];
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.filter(isCatalogCategory).map((category) => ({
-          ...category,
-          menuId: category.menuId ?? primaryCatalogMenuId,
-        }))
-      : [];
-  } catch {
-    return [];
-  }
+  return parseMenuCategoriesWithStatus(raw).items;
 }
 
 export function parseMenuCards(raw: string | null): CatalogMenu[] {
-  if (!raw) {
-    return [];
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isCatalogMenu) : [];
-  } catch {
-    return [];
+  return parseMenuCardsWithStatus(raw).items;
+}
+
+function assertMenuStorageIsValid<T>(
+  key: string,
+  label: string,
+  parse: (raw: string | null) => ParsedMenuStorage<T>,
+): void {
+  if (parse(window.localStorage.getItem(key)).hasInvalidData) {
+    throw new Error(
+      `Les données locales des ${label} sont illisibles. Aucune donnée n'a été remplacée; téléchargez une sauvegarde depuis la page Menu avant de réessayer.`,
+    );
   }
 }
 
@@ -131,6 +159,7 @@ export function readActiveMenuId(): string {
 }
 
 export function saveMenuCard(menu: CatalogMenu): CatalogMenu[] {
+  assertMenuStorageIsValid(menuCardsStorageKey, "cartes", parseMenuCardsWithStatus);
   const menus = [menu, ...readMenuCards().filter((entry) => entry.id !== menu.id)];
   window.localStorage.setItem(menuCardsStorageKey, JSON.stringify(menus));
   window.dispatchEvent(new Event(menuCardsUpdatedEvent));
@@ -142,6 +171,8 @@ export function saveMenuCardAndCategory(menu: CatalogMenu, category: CatalogCate
     throw new Error("La catégorie initiale doit appartenir à la nouvelle carte.");
   }
 
+  assertMenuStorageIsValid(menuCardsStorageKey, "cartes", parseMenuCardsWithStatus);
+  assertMenuStorageIsValid(menuCategoriesStorageKey, "catégories", parseMenuCategoriesWithStatus);
   const previousCards = window.localStorage.getItem(menuCardsStorageKey);
   const previousCategories = window.localStorage.getItem(menuCategoriesStorageKey);
   const previousActiveMenu = window.localStorage.getItem(activeMenuStorageKey);
@@ -183,10 +214,24 @@ function restoreStorageValue(key: string, value: string | null): void {
 }
 
 export function saveMenuItem(item: CatalogItem): CatalogItem[] {
-  const items = [item, ...readMenuItems().filter((entry) => entry.id !== item.id)].slice(0, 80);
+  assertMenuStorageIsValid(menuItemsStorageKey, "plats", parseMenuItemsWithStatus);
+  const existingItems = readMenuItems();
+  assertMenuItemCapacity(item.id, existingItems);
+  const items = [item, ...existingItems.filter((entry) => entry.id !== item.id)];
   window.localStorage.setItem(menuItemsStorageKey, JSON.stringify(items));
   window.dispatchEvent(new Event(menuItemsUpdatedEvent));
   return items;
+}
+
+export function assertMenuItemCapacity(itemId: string, existingItems = readMenuItems()): void {
+  if (
+    !existingItems.some((entry) => entry.id === itemId) &&
+    existingItems.length >= maxLocalMenuItems
+  ) {
+    throw new Error(
+      `La limite de ${maxLocalMenuItems} fiches locales est atteinte. Aucun plat existant n'a été remplacé.`,
+    );
+  }
 }
 
 export function saveMenuCategory(category: CatalogCategory): CatalogCategory[] {
@@ -194,6 +239,7 @@ export function saveMenuCategory(category: CatalogCategory): CatalogCategory[] {
 }
 
 export function saveMenuCategories(categories: CatalogCategory[]): CatalogCategory[] {
+  assertMenuStorageIsValid(menuCategoriesStorageKey, "catégories", parseMenuCategoriesWithStatus);
   const byId = new Map(readMenuCategories().map((category) => [category.id, category]));
   for (const category of categories) {
     byId.set(category.id, category);

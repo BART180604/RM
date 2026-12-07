@@ -151,7 +151,6 @@ export function EstablishmentsSettings() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-06"
         title="Plusieurs points de vente, un seul restaurant."
         description="Chaque établissement conserve son historique. Une fermeture est un statut, jamais une suppression, et le dernier établissement actif ne peut pas être fermé."
       />
@@ -161,7 +160,6 @@ export function EstablishmentsSettings() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Liste"
             title={`${active.length} établissement${active.length > 1 ? "s" : ""} actif${active.length > 1 ? "s" : ""}`}
             description="L'établissement principal reçoit les créations par défaut. Le changement reste manuel."
@@ -228,7 +226,6 @@ export function EstablishmentsSettings() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Ajout"
             title="Créer un point de vente"
             description="Le nom, la ville et un téléphone suffisent. Aucun identifiant technique n'est saisi à la main."
@@ -282,7 +279,7 @@ export function EstablishmentsSettings() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Règles" title="Ce qui est garanti">
+          <LedgerSection eyebrow="Règles" title="Ce qui est garanti">
             <dl>
               <LedgerField label="Suppression" value="Jamais" detail="Fermeture avec date conservée." />
               <LedgerField label="Dernier actif" value="Non fermable" detail="Créer un autre point d'abord." />

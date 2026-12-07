@@ -12,7 +12,6 @@ import {
 import { ArrowRightIcon } from "@/shared/components/icons";
 import {
   DemoNote,
-  LedgerFigure,
   LedgerSection,
   SignalStrip,
   StatusBadge,
@@ -29,10 +28,16 @@ export function InventoryOverview() {
   const recentMovements = [...movements]
     .sort((left, right) => right.at.localeCompare(left.at))
     .slice(0, 5);
+  const stockSummary = [
+    { value: ingredients.length, label: "Ingrédients suivis" },
+    { value: alerts.length, label: "À surveiller", attention: alerts.length > 0 },
+    { value: movements.length, label: "Mouvements" },
+  ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 lg:space-y-8">
       <WorkspaceHero
+        compact
         eyebrow="Stocks · la mise en place"
         title="Les ingrédients du prochain service."
         description="Repères calculés depuis les mouvements saisis. Le comptage physique reste la mesure certaine ; chaque écart se note et s’explique."
@@ -50,6 +55,26 @@ export function InventoryOverview() {
         </span>
       </div>
 
+      <section
+        aria-label="Résumé des stocks"
+        className="grid grid-cols-3 divide-x divide-border/70 border-y border-border/70 bg-surface/40"
+      >
+        {stockSummary.map((metric) => (
+          <div key={metric.label} className="min-w-0 px-3 py-3 sm:px-5 sm:py-4">
+            <p
+              className={`font-display text-3xl leading-none tabular-nums sm:text-4xl ${
+                metric.attention ? "text-brand" : "text-ink"
+              }`}
+            >
+              {metric.value}
+            </p>
+            <p className="mt-2 text-[0.62rem] font-semibold uppercase leading-4 tracking-[0.12em] text-ink-soft sm:text-xs">
+              {metric.label}
+            </p>
+          </div>
+        ))}
+      </section>
+
       {alerts.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {alerts.slice(0, 2).map((reading) => (
@@ -65,9 +90,8 @@ export function InventoryOverview() {
         </div>
       ) : null}
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Feuille de stock"
           title="État théorique par ingrédient"
           description="Le seuil est un repère de déclenchement, pas une quantité à commander automatiquement."
@@ -107,22 +131,9 @@ export function InventoryOverview() {
           ))}
         </LedgerSection>
 
-        <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Derniers gestes" title="Mouvements enregistrés">
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-              <LedgerFigure
-                value={String(alerts.length)}
-                label="Points d'attention"
-                note="Seuils bas, ruptures ou quantité incohérente."
-                tone={alerts.length > 0 ? "warning" : "success"}
-              />
-              <LedgerFigure
-                value={String(movements.length)}
-                label="Mouvements conservés"
-                note="Aucun mouvement n'est supprimé."
-              />
-            </div>
-            <div className="mt-6 space-y-4">
+        <aside className="space-y-6">
+          <LedgerSection eyebrow="Derniers gestes" title="Mouvements enregistrés">
+            <div className="space-y-4">
               {recentMovements.map((movement) => {
                 const ingredient = ingredients.find((item) => item.id === movement.ingredientId);
                 return (
@@ -147,6 +158,7 @@ export function InventoryOverview() {
               Ouvrir le journal complet
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
+            <p className="mt-2 text-xs text-ink-soft">L&apos;historique des mouvements est conservé.</p>
           </LedgerSection>
 
           <SignalStrip label="Règle de lecture" tone="warning">

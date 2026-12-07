@@ -71,7 +71,6 @@ export function OperationalPreferences() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-03"
         title="Activer seulement ce qui se passe vraiment."
         description="Une activité de livraison n'a pas besoin d'un plan de salle. Un service de salle n'a pas besoin d'imposer des livraisons. Ces choix décrivent votre organisation."
       />
@@ -81,7 +80,6 @@ export function OperationalPreferences() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Organisation"
             title="Mode indépendant ou équipe"
             description="Le mode ne crée pas de compte : il décrit l'organisation réelle et prépare les règles de rôle."
@@ -113,7 +111,6 @@ export function OperationalPreferences() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Modules"
             title="Les écrans utiles au service"
             description="Décocher un module ne le supprime pas et ne masque pas les liens de navigation."
@@ -151,7 +148,6 @@ export function OperationalPreferences() {
           </LedgerSection>
 
           <LedgerSection
-            index="03"
             eyebrow="Confort"
             title="Deux choix qui changent l'accueil"
           >
@@ -203,7 +199,7 @@ export function OperationalPreferences() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="04" eyebrow="Résumé" title="Configuration décrite">
+          <LedgerSection eyebrow="Résumé" title="Configuration décrite">
             <dl>
               <LedgerField label="Mode" value={modeLabels[draft.mode]} />
               <LedgerField

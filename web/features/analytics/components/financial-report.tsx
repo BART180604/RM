@@ -242,7 +242,6 @@ export function FinancialReport() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Encaissements"
             title="Par moyen de paiement"
             description="Un paiement électronique non confirmé par le prestataire reste en attente."
@@ -275,7 +274,6 @@ export function FinancialReport() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Dépenses"
             title={`Répartition du ${formatFinanceDay(from)} au ${formatFinanceDay(to)}`}
             description="Seules les lignes encore actives comptent dans les totaux. Les annulations restent lisibles dans l'historique."
@@ -319,7 +317,6 @@ export function FinancialReport() {
           </LedgerSection>
 
           <LedgerSection
-            index="03"
             eyebrow="Lecture"
             title="Ce que le rapport ne dit pas"
             description="Un solde positif ne prouve ni la rentabilité ni l'exactitude du stock."
@@ -334,7 +331,7 @@ export function FinancialReport() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="04" eyebrow="Contrôles" title="Points à vérifier">
+          <LedgerSection eyebrow="Contrôles" title="Points à vérifier">
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">En attente</dt>

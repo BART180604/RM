@@ -23,6 +23,7 @@ import {
 import { AvailabilityControl } from "./availability-control";
 import { DishGallery } from "./dish-gallery";
 import { DishOrderPanel } from "./dish-order-panel";
+import { MenuStorageWarning } from "./menu-storage-warning";
 
 export function MenuItemDetail({ itemId }: { itemId: string }) {
   const menu = useLocalMenu();
@@ -53,6 +54,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
 
   return (
     <div className="menu-detail space-y-10 sm:space-y-14">
+      <MenuStorageWarning issues={menu.storageIssues} />
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4">
         <Link
           href="/menu"
@@ -101,7 +103,9 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
             <StatusBadge tone={availabilityTone(item.availability)}>
               {availabilityLabel(item.availability)}
             </StatusBadge>
-            {item.origin === "demo" ? <StatusBadge tone="lavender">Exemple</StatusBadge> : null}
+            <StatusBadge tone="lavender">
+              {item.origin === "demo" ? "Exemple" : "Local · cet appareil"}
+            </StatusBadge>
           </div>
           <h1
             id="dish-title"
@@ -173,7 +177,6 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Service"
             title="Historique de disponibilité"
             description="Chaque changement est conservé avec son auteur et son motif."
@@ -203,7 +206,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
             )}
           </LedgerSection>
 
-          <LedgerSection index="02" eyebrow="Gestion" title="Disponibilité du service">
+          <LedgerSection eyebrow="Gestion" title="Disponibilité du service">
             <div className="flex flex-wrap items-center gap-4">
               <AvailabilityControl item={item} />
               {item.availabilityReason ? (
@@ -214,7 +217,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Repères" title="Informations pratiques">
+          <LedgerSection eyebrow="Repères" title="Informations pratiques">
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
               <LedgerFigure value={formatPrepMinutes(item.prepMinutes)} label="Préparation" />
               <LedgerFigure value={String(optionChoiceCount(item))} label="Choix proposés" />
@@ -227,7 +230,7 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
             </dl>
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Composition" title="Repères alimentaires">
+          <LedgerSection eyebrow="Composition" title="Repères alimentaires">
             <div className="space-y-5">
               <FoodFact label="Ingrédients" values={item.ingredients ?? []} />
               <FoodFact label="Allergènes identifiés" values={item.allergens ?? []} />

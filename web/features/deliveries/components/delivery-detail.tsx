@@ -101,7 +101,7 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <PageHeader
-          eyebrow="Livraisons · DEL-02"
+          eyebrow="Livraisons"
           title={delivery.id}
           description={`${delivery.customerLabel} · ${delivery.slotLabel}`}
         />

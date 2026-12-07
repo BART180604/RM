@@ -134,7 +134,7 @@ export function FloorPlan() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Plan de salle · RES-04 et RES-05</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Plan de salle</p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Une salle se décrit, elle ne s&apos;impose pas.
           </h1>
@@ -202,7 +202,6 @@ export function FloorPlan() {
               return (
                 <LedgerSection
                   key={zone.id}
-                  index="01"
                   eyebrow="Zone"
                   title={zone.name}
                   description={zone.note || "Aucune note pour cette zone."}
@@ -267,7 +266,7 @@ export function FloorPlan() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Zone" title="Ajouter une zone">
+          <LedgerSection eyebrow="Zone" title="Ajouter une zone">
             <form onSubmit={addZone} className="space-y-4">
               <TextField
                 id="zone-name"
@@ -283,7 +282,7 @@ export function FloorPlan() {
             </form>
           </LedgerSection>
 
-          <LedgerSection index="03" eyebrow="Table" title="Ajouter une table">
+          <LedgerSection eyebrow="Table" title="Ajouter une table">
             <form onSubmit={addTable} className="space-y-4">
               <TextField
                 id="table-name"
@@ -320,7 +319,7 @@ export function FloorPlan() {
             </form>
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Lecture" title="Capacité de la salle">
+          <LedgerSection eyebrow="Lecture" title="Capacité de la salle">
             <dl>
               <LedgerField label="Zones décrites" value={String(zones.length)} />
               <LedgerField label="Tables actives" value={String(tables.filter((table) => table.active).length)} />

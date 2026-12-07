@@ -52,7 +52,6 @@ export function SecuritySettings() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-07"
         title="Voir les sessions ne suffit pas à les fermer."
         description="Consultez les appareils connus et les repères de sécurité. Aucune déconnexion, aucun renouvellement ni double vérification n'est effectué depuis cet écran."
       />
@@ -62,7 +61,6 @@ export function SecuritySettings() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Sessions"
             title="Appareils connus"
             description="La session courante reste identifiée. Les autres lignes sont des exemples."
@@ -103,7 +101,6 @@ export function SecuritySettings() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Mot de passe"
             title="Gestion du mot de passe"
             description="Le mot de passe, son renouvellement et la déconnexion à distance se gèrent depuis le service d'authentification."
@@ -123,7 +120,6 @@ export function SecuritySettings() {
           </LedgerSection>
 
           <LedgerSection
-            index="03"
             eyebrow="Double vérification"
             title="Recommandé pour le propriétaire et l'administrateur"
             description="Le second facteur réduit le risque de reprise de compte, sans remplacer les contrôles d'accès."
@@ -157,7 +153,7 @@ export function SecuritySettings() {
             </span>
           </SignalStrip>
 
-          <LedgerSection index="04" eyebrow="Hygiène" title="Règles déjà connues">
+          <LedgerSection eyebrow="Hygiène" title="Règles déjà connues">
             <ul className="space-y-3 text-sm text-ink-soft">
               {[
                 "Connexion chiffrée obligatoire.",

@@ -169,8 +169,7 @@ export function JournalOverview() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
-            eyebrow="DASH-04 · journal"
+            eyebrow="Journal"
             title="Ce qui a été écrit, dans l’ordre"
             description="Les lignes en attente, les corrections et les écarts restent visibles à côté des montants confirmés."
           >
@@ -209,8 +208,7 @@ export function JournalOverview() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
-            eyebrow="DASH-02 · activité"
+            eyebrow="Activité"
             title="Repères du service"
             description="Les deux premiers chiffres ne sont pas comparables : l’un mesure des commandes, l’autre des paiements confirmés."
           >
@@ -245,8 +243,7 @@ export function JournalOverview() {
 
         <aside className="space-y-8">
           <LedgerSection
-            index="03"
-            eyebrow="DASH-03 · alertes"
+            eyebrow="Alertes"
             title="Points à regarder"
             description="Une alerte nomme le problème ; la couleur ne porte jamais seule l’information."
           >
@@ -257,7 +254,7 @@ export function JournalOverview() {
             </ul>
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Sources" title="Ce qui est présent">
+          <LedgerSection eyebrow="Sources" title="Ce qui est présent">
             <dl>
               <LedgerField
                 label="Commandes"
@@ -285,7 +282,7 @@ export function JournalOverview() {
       </div>
 
       <div className="grid gap-10 lg:grid-cols-2">
-        <LedgerSection index="05" eyebrow="Moyens de paiement" title="Lecture par canal">
+        <LedgerSection eyebrow="Moyens de paiement" title="Lecture par canal">
           {journal.completeness.payments ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[30rem] border-collapse">
@@ -319,7 +316,7 @@ export function JournalOverview() {
           )}
         </LedgerSection>
 
-        <LedgerSection index="06" eyebrow="Production et stock" title="Quantités, pas suppositions">
+        <LedgerSection eyebrow="Production et stock" title="Quantités, pas suppositions">
           <div className="grid gap-6 sm:grid-cols-2">
             <LedgerFigure
               value={countLabel(journal.production.preparedQuantity, "portion", "portions")}

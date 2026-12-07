@@ -33,7 +33,7 @@ export function ProductionHero({
     >
       <div className="grid lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:p-10">
-          <p className="eyebrow text-sage-pale page-reveal__item" style={{ animationDelay: "60ms" }}>Atelier du jour · PROD-01</p>
+          <p className="eyebrow text-sage-pale page-reveal__item" style={{ animationDelay: "60ms" }}>Atelier du jour</p>
           <div>
             <h1
               id="production-hero-title"

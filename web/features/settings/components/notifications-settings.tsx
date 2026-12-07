@@ -102,7 +102,6 @@ export function NotificationsSettings() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-05"
         title="Alerter seulement quand quelqu'un peut agir."
         description="Les canaux et les événements restent séparés. Aucun SMS, e-mail ou message WhatsApp n'est envoyé depuis cet écran."
       />
@@ -112,7 +111,6 @@ export function NotificationsSettings() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Canaux"
             title="Où prévenir, si le canal existe"
             description="Désactiver un canal retire automatiquement ses sélections dans la matrice."
@@ -140,7 +138,6 @@ export function NotificationsSettings() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Matrice"
             title="Quel événement mérite quelle alerte"
             description="Une case vide est un choix explicite : l'événement reste consultable dans le journal."
@@ -182,7 +179,6 @@ export function NotificationsSettings() {
           </LedgerSection>
 
           <LedgerSection
-            index="03"
             eyebrow="Silence"
             title="Heures sans notification"
             description="Le silence ne bloque jamais l'enregistrement d'une commande ou d'un paiement."
@@ -231,7 +227,7 @@ export function NotificationsSettings() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="04" eyebrow="Résumé" title="Canaux et événements">
+          <LedgerSection eyebrow="Résumé" title="Canaux et événements">
             <dl>
               <LedgerField
                 label="Canaux actifs"

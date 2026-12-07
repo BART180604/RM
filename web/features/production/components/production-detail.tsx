@@ -72,7 +72,7 @@ export function ProductionDetail({ id }: { id: string }) {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <PageHeader
-          eyebrow="Production · PROD-02"
+          eyebrow="Production"
           title={plan.productName}
           description={`${plan.serviceLabel} · ${formatServiceDay(plan.serviceDate)} · plan ${plan.id}`}
         />

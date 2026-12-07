@@ -22,6 +22,7 @@ import {
   StatusBadge,
 } from "@/shared/components/ui";
 import { AvailabilityControl } from "./availability-control";
+import { MenuStorageWarning } from "./menu-storage-warning";
 import { MenuThumb } from "./menu-thumb";
 
 export function MenuAvailability() {
@@ -51,7 +52,7 @@ export function MenuAvailability() {
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
           <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
-            {activeMenuName} · Service · MENU-06
+            {activeMenuName} · Service
           </p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Ce qui manque doit se voir avant le service.
@@ -85,9 +86,10 @@ export function MenuAvailability() {
         </div>
       </header>
 
+      <MenuStorageWarning issues={menu.storageIssues} />
+
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Tableau de service"
           title="Disponibilité par catégorie"
           description="Le motif est attaché au plat, pas seulement à la couleur du badge."
@@ -187,7 +189,7 @@ export function MenuAvailability() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Repères" title="Le service en un regard">
+          <LedgerSection eyebrow="Repères" title="Le service en un regard">
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
               <LedgerFigure value={String(stats.available)} label="Plats disponibles" tone="success" />
               <LedgerFigure value={String(stats.unavailable)} label="Plats indisponibles" tone="danger" />

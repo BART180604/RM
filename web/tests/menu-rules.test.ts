@@ -8,6 +8,7 @@ import {
   availabilityLabel,
   formatPrepMinutes,
   hasErrors,
+  itemsForMenu,
   menuItemStats,
   menuItemToDraft,
   mergeMenuItems,
@@ -378,6 +379,25 @@ describe("fiche plat et options", () => {
 });
 
 describe("recherche, fusion et repères", () => {
+  it("limite la sélection de commande aux catégories de la carte choisie", () => {
+    const eveningCategory = {
+      ...demoMenuCategories[0],
+      id: "cat-soir",
+      menuId: "carte-soir",
+    };
+    const eveningItem = {
+      ...riz,
+      id: "plat-soir",
+      categoryId: eveningCategory.id,
+    };
+    const items = [...demoMenuItems, eveningItem];
+    const categories = [...demoMenuCategories, eveningCategory];
+
+    assert.deepEqual(itemsForMenu(items, categories, "carte-soir"), [eveningItem]);
+    assert.deepEqual(itemsForMenu(items, categories, riz.categoryId), []);
+    assert.deepEqual(itemsForMenu(items, categories, "menu-principal"), demoMenuItems);
+  });
+
   it("fusionne les données locales au-dessus des exemples", () => {
     const override: CatalogItem = { ...riz, name: "Riz au poulet corrigé" };
     const merged = mergeMenuItems([override], demoMenuItems);

@@ -23,3 +23,12 @@ Additional menu-card demo photos, also marked CC0 on Wikimedia Commons:
 - menu-salade-demo.jpg
   "Salad combined together and made on the plate.jpg"
   https://commons.wikimedia.org/wiki/File:Salad_combined_together_and_made_on_the_plate.jpg
+
+Demo drink photos, also marked CC0 on Wikimedia Commons:
+
+- menu-bissap-demo.jpg
+  "Zobo(hibiscus) drink.jpg" — Judethedeus
+  https://commons.wikimedia.org/wiki/File:Zobo(hibiscus)_drink.jpg
+- menu-water-demo.png
+  "Cold drinking water bottle transparent.png" — Ranch9613
+  https://commons.wikimedia.org/wiki/File:Cold_drinking_water_bottle_transparent.png

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLocalMenu } from "../hooks/use-local-menu";
 import { useResolvedMenuImage } from "../hooks/use-resolved-menu-image";
-import { saveMenuItem } from "../services/local-menu";
+import { assertMenuItemCapacity, saveMenuItem } from "../services/local-menu";
 import {
   isLocalMenuImagePath,
   saveLocalMenuImages,
@@ -39,6 +39,7 @@ import {
   TextAreaField,
   TextField,
 } from "@/shared/components/ui";
+import { MenuStorageWarning } from "./menu-storage-warning";
 
 let fallbackCounter = 0;
 
@@ -283,6 +284,8 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
 
     setIsSaving(true);
     try {
+      const savedId = item?.id ?? localId("PLAT-LOCAL");
+      assertMenuItemCapacity(savedId);
       const uploadedPaths = await saveLocalMenuImages(selectedImages.map(({ file }) => file));
       const currentPhotoPaths = [draft.imagePath, ...(draft.galleryImagePaths ?? [])]
         .map((path) => path.trim())
@@ -304,7 +307,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
             updatedAt: new Date().toISOString(),
           })
         : createMenuItem(savedDraft, {
-            id: localId("PLAT-LOCAL"),
+            id: savedId,
             createdAt: new Date().toISOString(),
             categories: categoriesForForm,
             existing: itemsForForm,
@@ -345,7 +348,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
           <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
-            {formMenuName} · Fiche plat · MENU-02 · MENU-04
+            {formMenuName} · Fiche plat
           </p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             {item ? "Corriger la fiche du plat" : "Inscrire un plat à la carte"}
@@ -364,6 +367,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
         </Link>
       </header>
 
+      <MenuStorageWarning issues={menu.storageIssues} />
       {error ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">
           <AlertIcon className="mt-0.5 h-5 w-5 shrink-0 text-danger-ink" />
@@ -378,7 +382,6 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
           <div className="space-y-10">
             <LedgerSection
-              index="01"
               eyebrow="Identité"
               title="Ce que le client lit"
               description="Le prix est un entier en F CFA, sans décimale. Le temps de préparation guide le service."
@@ -468,7 +471,6 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
             </LedgerSection>
 
             <LedgerSection
-              index="02"
               eyebrow="Photos"
               title="Plusieurs vues du plat"
               description="Les fichiers sont conservés dans le stockage local de ce navigateur, sans être envoyés à un serveur."
@@ -596,7 +598,6 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
             </LedgerSection>
 
             <LedgerSection
-              index="03"
               eyebrow="Options"
               title="Les choix qui changent la ligne"
               description="Un groupe obligatoire impose son minimum. Le maximum ne peut pas dépasser le nombre de choix proposés."
@@ -623,7 +624,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                     <fieldset key={group.id} className="border-t border-border pt-4">
                       <div className="flex flex-wrap items-end justify-between gap-3">
                         <legend className="font-display text-xl text-ink">
-                          Groupe {String(groupIndex + 1).padStart(2, "0")}
+                          Groupe d&apos;options
                         </legend>
                         <Button
                           type="button"
@@ -739,7 +740,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
           </div>
 
           <aside className="space-y-8">
-            <LedgerSection index="04" eyebrow="Vue client" title="Ce qui sera proposé">
+            <LedgerSection eyebrow="Vue client" title="Ce qui sera proposé">
               <div className="border border-border bg-surface p-4">
                 <div
                   className="mb-3 aspect-[4/3] border border-ink/10 bg-inset bg-cover bg-center"

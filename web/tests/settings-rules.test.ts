@@ -209,7 +209,7 @@ describe("sections de paramètres", () => {
   it("expose dix sections avec des liens internes", () => {
     const sections = settingsSections(demoSettings());
     assert.equal(sections.length, 10);
-    assert.equal(new Set(sections.map((section) => section.code)).size, 10);
+    assert.equal(new Set(sections.map((section) => section.key)).size, 10);
     sections.forEach((section) => {
       assert.match(section.href, /^\/parametres\//);
       assert.ok(section.state.length > 0);

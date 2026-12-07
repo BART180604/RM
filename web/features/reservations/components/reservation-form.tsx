@@ -188,7 +188,7 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Réservation · RES-02</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Réservation</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             {reservation ? "Corriger une demande sans effacer son histoire." : "Prendre une réservation sans imposer de table."}
           </h1>
@@ -220,7 +220,6 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
       <form onSubmit={submit} className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Client"
             title="Qui vient, et comment le joindre"
             description="Le téléphone reste le moyen le plus fiable pour confirmer ou prévenir d'un retard."
@@ -271,7 +270,6 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Créneau"
             title="Quand la table est attendue"
             description="La durée sert uniquement à repérer les chevauchements ; elle reste modifiable."
@@ -313,7 +311,6 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
           </LedgerSection>
 
           <LedgerSection
-            index="03"
             eyebrow="Table et attention"
             title="Attribuer seulement si la table convient"
             description={
@@ -392,7 +389,7 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="04" eyebrow="Repère" title="Ce que cette demande ne fait pas">
+          <LedgerSection eyebrow="Repère" title="Ce que cette demande ne fait pas">
             <dl>
               <LedgerField label="Confirmation client" value="Non envoyée" detail="Aucun SMS ni WhatsApp simulé." />
               <LedgerField label="Table" value={draft.tableId ? "Attribuée" : "Non attribuée"} detail="Modifiable depuis la fiche." />

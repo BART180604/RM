@@ -95,7 +95,7 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche collaborateur · TEAM-02</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche collaborateur</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             {member ? "Corriger une fiche, pas réécrire son histoire." : "Ajouter une personne quand le besoin existe."}
           </h1>
@@ -127,7 +127,6 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <form onSubmit={handleSubmit} className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Identité"
             title="Coordonnées de la personne"
             description="Un téléphone ou une adresse e-mail suffit. Le numéro sert surtout à retrouver la fiche."
@@ -169,7 +168,6 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Rôle"
             title="Choisir un périmètre lisible"
             description="Le rôle affiché ici doit rester compréhensible par la personne concernée."
@@ -227,7 +225,7 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
         </form>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Rappel" title="Ce que cette fiche ne fait pas">
+          <LedgerSection eyebrow="Rappel" title="Ce que cette fiche ne fait pas">
             <dl>
               <LedgerField label="Compte d'accès" value="Non créé" detail="L'identité reste à créer dans la version en ligne." />
               <LedgerField label="Invitation" value="Non envoyée" detail="Aucun message n'est simulé." />

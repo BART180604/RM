@@ -10,7 +10,7 @@ export function PreparationTicket({ order }: { order: OrderDraft }) {
       <CardHeader
         title="Ticket de préparation"
         description="Les personnalisations validées sont restituées telles quelles."
-        action={<StatusBadge tone="sage">ORD-05</StatusBadge>}
+        action={<StatusBadge tone="sage">Ticket cuisine</StatusBadge>}
       />
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-canvas px-4 py-3">

@@ -111,7 +111,7 @@ export function FinancialHistory() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Finances · FIN-07</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Finances</p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Tous les mouvements, dans l&apos;ordre où ils comptent.
           </h1>
@@ -226,7 +226,6 @@ export function FinancialHistory() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Registre"
           title={`${visible.length} mouvement${visible.length > 1 ? "s" : ""}`}
           description={`Du ${formatFinanceDay(from)} au ${formatFinanceDay(toDate)}.`}
@@ -286,7 +285,7 @@ export function FinancialHistory() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Moyens" title="Encaissements confirmés">
+          <LedgerSection eyebrow="Moyens" title="Encaissements confirmés">
             <dl className="space-y-2">
               {summary.byMethod.length === 0 ? (
                 <p className="text-sm text-ink-soft">Aucun paiement enregistré.</p>
@@ -313,7 +312,7 @@ export function FinancialHistory() {
             </dl>
           </LedgerSection>
 
-          <LedgerSection index="03" eyebrow="Contrôles" title="Écarts et annulations">
+          <LedgerSection eyebrow="Contrôles" title="Écarts et annulations">
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">Écart de caisse cumulé</dt>

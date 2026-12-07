@@ -54,7 +54,7 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche ingrédient · INV-04</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche ingrédient</p>
           <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "120ms" }}>
             <p className="detail-focus-number">{formatQuantity(reading.theoreticalBaseUnits, ingredient.unit)}</p>
             <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">{ingredient.name}</h1>
@@ -78,7 +78,6 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Stock"
             title="Lecture du jour"
             description="Le chiffre affiché résulte de la somme des mouvements conservés, sans écrasement."
@@ -99,7 +98,6 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Journal"
             title="Mouvements conservés"
             description="Chaque ligne garde son motif, son auteur et sa date. Aucune ligne n'est supprimée."
@@ -138,7 +136,7 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Fiche technique" title="Repères d'achat">
+          <LedgerSection eyebrow="Fiche technique" title="Repères d'achat">
             <dl>
               <LedgerField label="Unité de base" value={ingredient.unit} />
               <LedgerField

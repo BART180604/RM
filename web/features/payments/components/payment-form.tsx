@@ -136,7 +136,7 @@ export function PaymentForm({ orderId }: { orderId: string }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Caisse · FIN-02"
+        eyebrow="Caisse"
         title="Répartir le paiement"
         description={`${order.id} · ${order.customerLabel} · ${formatAmount(totalCents, order.currency)}`}
       />

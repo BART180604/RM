@@ -51,7 +51,7 @@ export function CashSessionOpenForm() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Caisse · FIN-04"
+        eyebrow="Caisse"
         title="Ouvrir la caisse"
         description="Fond initial en unités entières, opérateur identifié, enregistrement ici, sans envoi."
       />

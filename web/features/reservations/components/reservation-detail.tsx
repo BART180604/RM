@@ -146,7 +146,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Réservation · RES-03</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Réservation</p>
           <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "120ms" }}>
             <p className="detail-focus-number">{reservation.partySize}</p>
             <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
@@ -188,7 +188,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
-          <LedgerSection index="01" eyebrow="Demande" title="Ce qui a été convenu">
+          <LedgerSection eyebrow="Demande" title="Ce qui a été convenu">
             <dl>
               <LedgerField label="Client" value={reservation.customerName} detail={formatPhone(reservation.customerPhone)} />
               <LedgerField label="Canal" value={channelLabel(reservation.channel)} />
@@ -211,7 +211,6 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Historique"
             title="Chaque geste reste lisible"
             description="Aucune ligne n'est supprimée : une correction s'ajoute à l'histoire."
@@ -232,7 +231,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
 
         <aside className="space-y-8">
           {!readOnly && !terminal ? (
-            <LedgerSection index="03" eyebrow="Décision" title="Faire avancer la demande">
+            <LedgerSection eyebrow="Décision" title="Faire avancer la demande">
               <div className="space-y-4">
                 <TextField
                   id="reservation-author"
@@ -282,7 +281,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
           ) : null}
 
           {!readOnly && !terminal ? (
-            <LedgerSection index="04" eyebrow="Table" title="Attribution manuelle">
+            <LedgerSection eyebrow="Table" title="Attribution manuelle">
               <div className="space-y-4">
                 <SelectField
                   id="reservation-assign-table"

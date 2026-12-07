@@ -92,7 +92,7 @@ export function NewOrderForm() {
     <form onSubmit={submit} className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <PageHeader
-          eyebrow="Commandes · ORD-03"
+          eyebrow="Commandes"
           title="Nouvelle commande"
           description="Préparez la commande et ses personnalisations, puis vérifiez le ticket."
         />

@@ -14,7 +14,6 @@ export type LegalSection = {
 
 export type LegalDocument = {
   slug: string;
-  code: string;
   eyebrow: string;
   title: string;
   lede: string;
@@ -48,7 +47,6 @@ const dataTable: LegalBlock = {
 export const legalDocuments: Record<string, LegalDocument> = {
   mentions: {
     slug: "mentions-legales",
-    code: "LÉG-01",
     eyebrow: "Le cadre · mentions légales",
     title: "Qui parle, où, et sous quel nom.",
     lede: "Les informations d'identification de l'éditeur et de l'hébergement du site.",
@@ -138,7 +136,6 @@ export const legalDocuments: Record<string, LegalDocument> = {
 
   confidentialite: {
     slug: "confidentialite",
-    code: "LÉG-02",
     eyebrow: "Le cadre · confidentialité",
     title: "Vos données, sur votre appareil.",
     lede: "Politique de confidentialité : ce qui est conservé, pourquoi, pendant combien de temps, et comment le faire effacer.",
@@ -282,7 +279,6 @@ export const legalDocuments: Record<string, LegalDocument> = {
 
   conditions: {
     slug: "conditions-generales",
-    code: "LÉG-03",
     eyebrow: "Le cadre · conditions générales",
     title: "Un aperçu, pas une promesse de logiciel fini.",
     lede: "Conditions générales d'utilisation et de vente : le cadre de l'usage de l'aperçu RestauManager.",
@@ -412,7 +408,6 @@ export const legalDocuments: Record<string, LegalDocument> = {
 
   retractation: {
     slug: "retractation",
-    code: "LÉG-04",
     eyebrow: "Le cadre · rétractation",
     title: "Changer d'avis reste un droit.",
     lede: "Le rappel du droit de rétractation, son état actuel dans l'aperçu et le formulaire type pour l'exercer.",
@@ -504,7 +499,6 @@ export const legalDocuments: Record<string, LegalDocument> = {
 
   cookies: {
     slug: "cookies",
-    code: "LÉG-05",
     eyebrow: "Le cadre · cookies et stockage",
     title: "Zéro cookie de suivi. Un stockage local utile.",
     lede: "Ce que le site dépose réellement dans votre navigateur, et comment tout effacer.",

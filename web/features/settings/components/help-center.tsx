@@ -85,7 +85,6 @@ export function HelpCenter() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-09"
         title="Des réponses claires pour votre service."
         description="Retrouvez les repères utiles sur les données, les accès, les paiements et les opérations."
       />
@@ -93,7 +92,6 @@ export function HelpCenter() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Questions fréquentes"
             title="Les règles de fonctionnement"
             description="Chaque réponse peut être lue sans jargon et sans supposer une connexion."
@@ -125,7 +123,6 @@ export function HelpCenter() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Support"
             title="Préparer un signalement utile"
             description="Le contact exact sera fixé avec le restaurant. En attendant, rassembler ces éléments évite les allers-retours."
@@ -148,7 +145,7 @@ export function HelpCenter() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Diagnostic" title="État de cet appareil">
+          <LedgerSection eyebrow="Diagnostic" title="État de cet appareil">
             <dl>
               <LedgerField
                 label="Connexion"
@@ -171,7 +168,7 @@ export function HelpCenter() {
             </dl>
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Sur cet appareil" title="Données présentes">
+          <LedgerSection eyebrow="Sur cet appareil" title="Données présentes">
             <p className="text-sm text-ink-soft">
               {presentKeys.length === 0
                 ? "Aucune donnée métier n'est encore enregistrée sur cet appareil."

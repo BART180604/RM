@@ -2,17 +2,28 @@
 
 import { useMemo, useState } from "react";
 import { useLocalMenu } from "@/features/catalog/hooks/use-local-menu";
+import { itemsForMenu } from "@/features/catalog/services/menu-rules";
 import type { CatalogOptionGroup } from "@/features/catalog/types/catalog.types";
 import type { OptionSelection, OrderLine } from "@/features/orders/types/order-draft";
 import { CheckIcon, PlusIcon } from "@/shared/components/icons";
 import { Button, Card, CardContent, CardHeader, StatusBadge, TextAreaField, TextField } from "@/shared/components/ui";
 import { buildOrderLine, calculateLineTotalCents, formatAmount } from "../../orders/services/order-draft";
+import { MenuStorageWarning } from "./menu-storage-warning";
 
 export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
-  const { allItems: items } = useLocalMenu();
+  const menu = useLocalMenu();
+  const [selectedMenuId, setSelectedMenuId] = useState<string | null>(null);
+  const orderMenuId =
+    selectedMenuId && menu.menus.some((entry) => entry.id === selectedMenuId)
+      ? selectedMenuId
+      : menu.activeMenuId;
+  const itemsInSelectedMenu = useMemo(
+    () => itemsForMenu(menu.allItems, menu.allCategories, orderMenuId),
+    [menu.allCategories, menu.allItems, orderMenuId],
+  );
   const availableCatalog = useMemo(
-    () => items.filter((entry) => entry.availability === "DISPONIBLE"),
-    [items],
+    () => itemsInSelectedMenu.filter((entry) => entry.availability === "DISPONIBLE"),
+    [itemsInSelectedMenu],
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selections, setSelections] = useState<Record<string, string[]>>({});
@@ -105,13 +116,36 @@ export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
       <CardHeader
         title="Choisir un plat"
         description="Carte : seuls les plats disponibles sont proposés, avec leurs prix et options."
-        action={<StatusBadge tone="lavender">MENU-01 · MENU-04</StatusBadge>}
+        action={<StatusBadge tone="lavender">Carte</StatusBadge>}
       />
       <CardContent className="space-y-4">
+        <MenuStorageWarning issues={menu.storageIssues} />
+        {menu.menus.length > 1 ? (
+          <label className="block max-w-sm text-sm font-semibold text-ink">
+            Carte du service
+            <select
+              value={orderMenuId}
+              onChange={(event) => {
+                setSelectedMenuId(event.target.value);
+                selectItem("");
+              }}
+              className="mt-2 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-normal text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+            >
+              {menu.menus.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.name}
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs font-normal text-ink-soft">
+              Seuls les plats de cette carte sont proposés.
+            </span>
+          </label>
+        ) : null}
         {availableCatalog.length === 0 ? (
           <p className="border-l-2 border-warning bg-warning-surface/50 px-4 py-3 text-sm text-ink">
-            Aucun plat n&apos;est disponible. Rendez un plat disponible depuis la carte avant de
-            composer une commande.
+            Aucun plat disponible dans cette carte. Choisissez une autre carte ou rendez un plat
+            disponible avant de composer une commande.
           </p>
         ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -131,7 +165,12 @@ export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-bold text-ink">{entry.name}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-bold text-ink">{entry.name}</p>
+                      <StatusBadge tone="lavender">
+                        {entry.origin === "demo" ? "Exemple" : "Local · cet appareil"}
+                      </StatusBadge>
+                    </div>
                     <p className="mt-1 text-xs leading-5 text-ink-soft">{entry.description}</p>
                   </div>
                   <span className="whitespace-nowrap text-sm font-bold text-forest tabular-nums">

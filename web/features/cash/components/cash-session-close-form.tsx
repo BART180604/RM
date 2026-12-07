@@ -163,7 +163,7 @@ export function CashSessionCloseForm() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Caisse · FIN-05"
+        eyebrow="Caisse"
         title="Clôturer la caisse"
         description="Comparez le montant compté au solde théorique et justifiez tout écart par écrit."
       />

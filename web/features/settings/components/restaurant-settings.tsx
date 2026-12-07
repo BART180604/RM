@@ -86,7 +86,6 @@ export function RestaurantProfile() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-02"
         title="L'identité de la maison, sans faux logo."
         description="Ces informations alimentent les documents imprimés et la fiche publique. Le logo reste un monogramme tant qu'aucun envoi de fichier vérifié n'existe."
       />
@@ -95,7 +94,7 @@ export function RestaurantProfile() {
 
       <form onSubmit={submit} className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
-          <LedgerSection index="01" eyebrow="Identité" title="Nom et coordonnées">
+          <LedgerSection eyebrow="Identité" title="Nom et coordonnées">
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField
                 id="restaurant-name"
@@ -161,7 +160,6 @@ export function RestaurantProfile() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Horaires"
             title="Sept jours, même fermés"
             description="Un jour fermé reste visible : il ne disparaît pas de la semaine."
@@ -221,7 +219,7 @@ export function RestaurantProfile() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Vue" title="Ce que verra le client">
+          <LedgerSection eyebrow="Vue" title="Ce que verra le client">
             <p className="font-display text-2xl text-ink">
               {draft.displayName || "Nom du restaurant"}
             </p>
@@ -238,7 +236,7 @@ export function RestaurantProfile() {
             ) : null}
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Réglages fixes" title="Non modifiables ici">
+          <LedgerSection eyebrow="Réglages fixes" title="Non modifiables ici">
             <dl>
               <LedgerField label="Devise" value="F CFA · sans décimale" />
               <LedgerField label="Fuseau horaire" value="Africa/Porto-Novo" />

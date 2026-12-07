@@ -392,7 +392,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
   return [
     {
       key: "profil",
-      code: "SET-01",
       title: "Profil utilisateur",
       description: "Nom, contact et rôle affiché. Le mot de passe n'est pas géré dans cette rubrique.",
       href: "/parametres/profil",
@@ -402,7 +401,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "restaurant",
-      code: "SET-02",
       title: "Paramètres du restaurant",
       description: "Identité, coordonnées et horaires affichés sur les documents et l'espace public.",
       href: "/parametres/restaurant",
@@ -412,7 +410,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "preferences",
-      code: "SET-03",
       title: "Préférences opérationnelles",
       description: "Mode indépendant ou équipe, canaux de vente et modules réellement utilisés.",
       href: "/parametres/preferences",
@@ -422,7 +419,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "paiements",
-      code: "SET-04",
       title: "Moyens de paiement",
       description: "Moyens acceptés et niveau d'intégration. Aucune clé de prestataire n'est stockée ici.",
       href: "/parametres/paiements",
@@ -435,7 +431,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "notifications",
-      code: "SET-05",
       title: "Notifications",
       description: "Choisir ce qui mérite une alerte et sur quel canal, selon les capacités réelles.",
       href: "/parametres/notifications",
@@ -445,7 +440,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "etablissements",
-      code: "SET-06",
       title: "Établissements",
       description: "Points de vente du même restaurant. Une fermeture conserve l'historique.",
       href: "/parametres/etablissements",
@@ -455,7 +449,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "securite",
-      code: "SET-07",
       title: "Sécurité et sessions",
       description: "Sessions connues, déconnexion et double vérification des accès.",
       href: "/parametres/securite",
@@ -465,7 +458,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "journal",
-      code: "SET-08",
       title: "Journal d'activité",
       description: "Actions sensibles déjà enregistrées sur cet appareil, avec auteur et motif.",
       href: "/parametres/journal",
@@ -475,7 +467,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "aide",
-      code: "SET-09",
       title: "Aide et support",
       description: "Questions fréquentes, contact et diagnostic de cet appareil.",
       href: "/parametres/aide",
@@ -485,7 +476,6 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "donnees",
-      code: "SET-10",
       title: "Données personnelles",
       description: "Ce qui est conservé sur cet appareil, export lisible et effacement complet.",
       href: "/parametres/donnees",

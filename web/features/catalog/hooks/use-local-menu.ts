@@ -11,9 +11,9 @@ import {
   menuCategoriesUpdatedEvent,
   menuItemsStorageKey,
   menuItemsUpdatedEvent,
-  parseMenuCards,
-  parseMenuCategories,
-  parseMenuItems,
+  parseMenuCardsWithStatus,
+  parseMenuCategoriesWithStatus,
+  parseMenuItemsWithStatus,
 } from "../services/local-menu";
 import { mergeCategories, mergeMenuItems, mergeMenuCards, sortCategories } from "../services/menu-rules";
 
@@ -45,16 +45,19 @@ export function useLocalMenu() {
   const raw = useSyncExternalStore(subscribe, snapshot, () => "\u0000");
   return useMemo(() => {
     const [menusRaw, activeMenuIdRaw, itemsRaw, categoriesRaw] = raw.split("\u0000");
-    const menus = mergeMenuCards(parseMenuCards(menusRaw || null), [demoMenu]);
+    const storedMenus = parseMenuCardsWithStatus(menusRaw || null);
+    const storedItems = parseMenuItemsWithStatus(itemsRaw || null);
+    const storedCategories = parseMenuCategoriesWithStatus(categoriesRaw || null);
+    const menus = mergeMenuCards(storedMenus.items, [demoMenu]);
     const requestedMenuId = activeMenuIdRaw || demoMenu.id;
     const activeMenuId = menus.some((menu) => menu.id === requestedMenuId) ? requestedMenuId : demoMenu.id;
-    const localItems = parseMenuItems(itemsRaw || null);
-    const localCategories = parseMenuCategories(categoriesRaw || null);
-    const allCategories = sortCategories(mergeCategories(localCategories, demoMenuCategories));
+    const allCategories = sortCategories(
+      mergeCategories(storedCategories.items, demoMenuCategories),
+    );
     const categoryIds = new Set(
       allCategories.filter((category) => category.menuId === activeMenuId).map((category) => category.id),
     );
-    const allItems = mergeMenuItems(localItems, demoMenuItems);
+    const allItems = mergeMenuItems(storedItems.items, demoMenuItems);
     return {
       menus,
       activeMenuId,
@@ -62,6 +65,11 @@ export function useLocalMenu() {
       allCategories,
       items: allItems.filter((item) => categoryIds.has(item.categoryId)),
       categories: allCategories.filter((category) => category.menuId === activeMenuId),
+      storageIssues: [
+        ...(storedMenus.hasInvalidData ? ["cartes"] : []),
+        ...(storedItems.hasInvalidData ? ["plats"] : []),
+        ...(storedCategories.hasInvalidData ? ["catégories"] : []),
+      ],
     };
   }, [raw]);
 }

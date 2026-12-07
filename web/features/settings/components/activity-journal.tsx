@@ -69,7 +69,6 @@ export function ActivityJournal() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-08"
         title="Une trace lisible vaut mieux qu'un écran rassurant."
         description="Les actions sensibles enregistrées sur cet appareil restent lisibles avec auteur, cible et détail. Une entrée ne se supprime pas : elle peut seulement être corrigée par une nouvelle action tracée."
       />
@@ -111,7 +110,6 @@ export function ActivityJournal() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Registre"
           title={`${entries.length} entrée${entries.length > 1 ? "s" : ""}`}
           description="Ordre chronologique inverse, du plus récent au plus ancien."
@@ -144,7 +142,7 @@ export function ActivityJournal() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Conservation" title="Ce qui est conservé">
+          <LedgerSection eyebrow="Conservation" title="Ce qui est conservé">
             <ul className="space-y-3 text-sm text-ink-soft">
               <li>Auteur de l&apos;action, date et heure, cible et détail.</li>
               <li>Motif obligatoire pour une annulation ou une absence.</li>

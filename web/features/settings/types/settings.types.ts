@@ -140,7 +140,6 @@ export type SettingsErrors = Partial<Record<string, string>>;
 
 export type SettingsSection = {
   key: SettingsSectionKey;
-  code: string;
   title: string;
   description: string;
   href: string;

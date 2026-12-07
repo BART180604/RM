@@ -48,7 +48,6 @@ export function PublicCapabilities() {
         {publicCapabilityGroups.map((group) => (
           <div key={group.id} id={group.id} className="scroll-mt-28">
             <LedgerSection
-              index={group.index}
               eyebrow="Module"
               title={group.title}
               description={group.description}

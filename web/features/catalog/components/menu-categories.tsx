@@ -35,6 +35,7 @@ import {
   StatusBadge,
   TextField,
 } from "@/shared/components/ui";
+import { MenuStorageWarning } from "./menu-storage-warning";
 
 let fallbackCounter = 0;
 
@@ -202,7 +203,7 @@ export function MenuCategories() {
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
           <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
-            {activeMenuName} · Catégories · MENU-03
+            {activeMenuName} · Catégories
           </p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             L&apos;ordre de la carte se décide, il ne s&apos;efface pas.
@@ -229,6 +230,7 @@ export function MenuCategories() {
         </Link>
       </header>
 
+      <MenuStorageWarning issues={menu.storageIssues} />
       {error ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">
           <AlertIcon className="mt-0.5 h-5 w-5 shrink-0 text-danger-ink" />
@@ -247,7 +249,6 @@ export function MenuCategories() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Nouvelle catégorie"
             title="Ajouter une famille de plats"
             description="Le nom doit être unique. La catégorie s'ouvre immédiatement et apparaît en fin de carte."
@@ -284,7 +285,6 @@ export function MenuCategories() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Ordre et état"
             title="Les catégories de la carte"
             description="Les flèches changent l'ordre d'affichage. Une catégorie fermée reste listée pour mémoire."
@@ -300,11 +300,8 @@ export function MenuCategories() {
                 return (
                   <article
                     key={category.id}
-                    className="grid gap-4 border-b border-border/70 py-5 last:border-b-0 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]"
+                    className="grid gap-4 border-b border-border/70 py-5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto]"
                   >
-                    <p className="font-display text-3xl leading-none text-brand tabular-nums">
-                      {String(category.position).padStart(2, "0")}
-                    </p>
                     <div className="min-w-0">
                       {editing ? (
                         <form
@@ -474,7 +471,7 @@ export function MenuCategories() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Repères" title="Structure de la carte">
+          <LedgerSection eyebrow="Repères" title="Structure de la carte">
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
               <LedgerFigure value={String(menu.categories.length)} label="Catégories" />
               <LedgerFigure value={String(openCount)} label="Ouvertes" tone="success" />

@@ -90,7 +90,7 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche client · CUST-03</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche client</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             {customer ? "Corriger la fiche" : "Ouvrir une fiche client"}
           </h1>
@@ -121,7 +121,6 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
       <form onSubmit={handleSubmit} className="space-y-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
           <LedgerSection
-            index="01"
             eyebrow="Identité"
             title="Ce qui identifie le client"
             description="Le numéro de téléphone sert de clé de recherche ; un doublon est refusé."
@@ -165,7 +164,6 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Livraison"
             title="Où et comment le joindre"
             description="Ces repères font gagner du temps au livreur, notamment au Port de Cotonou ou à la CNSS."
@@ -198,7 +196,6 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
         </div>
 
         <LedgerSection
-          index="03"
           eyebrow="Notes"
           title="Ce qu'il faut retenir"
           description="Une note courte, compréhensible par une seule personne comme par une équipe."

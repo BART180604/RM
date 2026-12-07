@@ -70,7 +70,6 @@ export function CustomersOverview() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Recherche"
           title="Feuille du répertoire"
           description="Une ligne par client. Le téléphone est le repère le plus fiable en service."
@@ -186,7 +185,6 @@ export function CustomersOverview() {
 
         <aside className="space-y-8">
           <LedgerSection
-            index="02"
             eyebrow="Repères"
             title="Le répertoire en deux chiffres"
           >

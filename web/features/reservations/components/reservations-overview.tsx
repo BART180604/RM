@@ -160,7 +160,6 @@ export function ReservationsOverview() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow={view === "jour" ? "Registre du jour" : "Registre de la semaine"}
           title={view === "jour" ? formatReservationDay(day) : `Semaine du ${formatShortDay(days[0])}`}
           description={
@@ -233,7 +232,7 @@ export function ReservationsOverview() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Lecture rapide" title="Journée sélectionnée">
+          <LedgerSection eyebrow="Lecture rapide" title="Journée sélectionnée">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
               <LedgerFigure
                 value={String(totals.covers)}

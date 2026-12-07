@@ -130,7 +130,7 @@ export function ProductionRecordingForm({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Production · PROD-03"
+        eyebrow="Production"
         title="Enregistrer les quantités produites"
         description={`${plan.productName} · ${plan.serviceLabel} · ${formatServiceDay(plan.serviceDate)}`}
       />

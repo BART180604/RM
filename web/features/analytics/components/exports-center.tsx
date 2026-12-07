@@ -119,7 +119,7 @@ export function ExportsCenter() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Analyses · ANA-06</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Analyses</p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Sortir les chiffres sans les trahir.
           </h1>
@@ -155,7 +155,6 @@ export function ExportsCenter() {
 
       <div className="grid gap-8 lg:grid-cols-3">
         <LedgerSection
-          index="01"
           eyebrow="Registre"
           title="Mouvements financiers"
           description="Encaissements confirmés, corrections, dépenses et écarts de caisse."
@@ -178,7 +177,6 @@ export function ExportsCenter() {
         </LedgerSection>
 
         <LedgerSection
-          index="02"
           eyebrow="Dépenses"
           title="Sorties enregistrées"
           description="Les lignes annulées restent présentes avec leur motif et leur statut."
@@ -202,7 +200,6 @@ export function ExportsCenter() {
         </LedgerSection>
 
         <LedgerSection
-          index="03"
           eyebrow="Paiements"
           title="Encaissements bruts"
           description="Chaque paiement garde son statut : en attente, confirmé ou remboursé."
@@ -236,7 +233,6 @@ export function ExportsCenter() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="04"
           eyebrow="Limites"
           title="Ce qu'un export indicatif ne prouve pas"
           description="Un fichier téléchargé peut être modifié. Il ne vaut pas archive comptable."
@@ -262,7 +258,7 @@ export function ExportsCenter() {
             </span>
           </SignalStrip>
 
-          <LedgerSection index="05" eyebrow="Hygiène" title="Avant de partager">
+          <LedgerSection eyebrow="Hygiène" title="Avant de partager">
             <ol className="space-y-2 text-sm text-ink-soft">
               <li>1. Vérifier la période et l&apos;origine des lignes.</li>
               <li>2. Retirer les noms de clients inutiles.</li>

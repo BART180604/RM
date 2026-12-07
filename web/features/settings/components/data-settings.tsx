@@ -94,7 +94,6 @@ export function DataSettings() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-10"
         title="Vos données restent les vôtres."
         description="Tout ce que vous saisissez est conservé dans le stockage local de ce navigateur, jamais sur un serveur. Vous pouvez en garder une copie ou tout effacer, sans demander la permission."
       />
@@ -110,7 +109,6 @@ export function DataSettings() {
       </div>
 
       <LedgerSection
-        index="01"
         eyebrow="Inventaire"
         title="Ce qui est conservé sur cet appareil"
         description="Chaque espace correspond à un domaine de l'application. Les clefs techniques changent de version en version ; le contenu reste lisible dans l'export."
@@ -135,7 +133,6 @@ export function DataSettings() {
       </LedgerSection>
 
       <LedgerSection
-        index="02"
         eyebrow="Portabilité"
         title="En garder une copie"
         description="L'export produit un fichier JSON avec la date, les données et les photos locales des plats. Aucune donnée n'est modifiée."
@@ -154,7 +151,6 @@ export function DataSettings() {
       </LedgerSection>
 
       <LedgerSection
-        index="03"
         eyebrow="Effacement"
         title="Tout supprimer"
         description="Cette action efface les données locales et les photos de l'application sur cet appareil. Elle est définitive : exportez d'abord une copie si vous en avez besoin."
@@ -196,7 +192,6 @@ export function DataSettings() {
       </LedgerSection>
 
       <LedgerSection
-        index="04"
         eyebrow="En savoir plus"
         title="Les textes de référence"
         description="Ces documents expliquent ce qui est conservé, pourquoi, et comment exercer vos droits."

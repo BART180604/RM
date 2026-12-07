@@ -26,7 +26,7 @@ export function RoleMatrix() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Rôles et droits · TEAM-04</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Rôles et droits</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Les droits se lisent. La sécurité s&apos;applique dans la version en ligne.
           </h1>
@@ -47,7 +47,6 @@ export function RoleMatrix() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Matrice"
           title="Ce que chaque rôle peut faire"
           description="Oui et Non sont écrits en toutes lettres : la couleur n'est jamais la seule information."
@@ -94,12 +93,9 @@ export function RoleMatrix() {
           </div>
 
           <div className="space-y-8 lg:hidden">
-            {staffRoles.map((role, index) => (
+            {staffRoles.map((role) => (
               <article key={role} className="border-t-2 border-ink pt-4">
                 <div className="flex items-baseline gap-4">
-                  <p className="font-display text-4xl leading-none text-brand tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
                   <h3 className="font-display text-2xl text-ink">{roleLabel(role)}</h3>
                 </div>
                 <div className="mt-4 grid gap-2">
@@ -128,7 +124,7 @@ export function RoleMatrix() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Gardes-fous" title="Trois actions sensibles">
+          <LedgerSection eyebrow="Gardes-fous" title="Trois actions sensibles">
             <dl>
               {critical.map((permission) => (
                 <LedgerField
@@ -141,7 +137,7 @@ export function RoleMatrix() {
             </dl>
           </LedgerSection>
 
-          <LedgerSection index="03" eyebrow="Méthode" title="Lire cette matrice">
+          <LedgerSection eyebrow="Méthode" title="Lire cette matrice">
             <div className="space-y-3 text-sm text-ink-soft">
               <p className="flex gap-3">
                 <KeyIcon className="mt-0.5 h-5 w-5 text-brand" />

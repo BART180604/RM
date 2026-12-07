@@ -94,7 +94,6 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
       </div>
 
       <LedgerSection
-        index="01"
         eyebrow="Réglages"
         title="Dix sections, une seule autorité"
         description="Chaque section reste indépendante. Les préférences ne remplacent pas le contrôle d'accès par restaurant et par rôle."
@@ -114,9 +113,6 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-2">
                     <span className="font-display text-xl text-ink">{section.title}</span>
-                    <span className="text-xs font-semibold uppercase tracking-micro text-ink-soft">
-                      {section.code}
-                    </span>
                   </span>
                   <span className="mt-1 block text-sm text-ink-soft">{section.description}</span>
                 </span>
@@ -132,7 +128,6 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="02"
           eyebrow="Lecture rapide"
           title="Ce qui est déjà réglé"
           description="Un résumé lisible, sans masquer les manques."
@@ -181,7 +176,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
             Masquer un bouton ne protège rien. Toute lecture et toute écriture devront être
             refusées par la version en ligne hors restaurant, hors établissement ou hors rôle.
           </SignalStrip>
-          <LedgerSection index="03" eyebrow="Raccourci" title="Journal d'activité">
+          <LedgerSection eyebrow="Raccourci" title="Journal d'activité">
             <p className="text-sm text-ink-soft">
               Les gestes déjà enregistrés sur cet appareil sont visibles avec auteur, cible et
               détail.

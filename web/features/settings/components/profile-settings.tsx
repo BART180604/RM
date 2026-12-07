@@ -82,7 +82,6 @@ export function ProfileSettings() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-01"
         title="Un profil lisible, pas une identité inventée."
         description="Le nom et les coordonnées servent aux documents et aux échanges du service. Le rôle affiché ici ne donne aucun droit tant que la version en ligne ne l'a pas confirmé."
       />
@@ -91,7 +90,7 @@ export function ProfileSettings() {
 
       <form onSubmit={submit} className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
-          <LedgerSection index="01" eyebrow="Identité" title="Qui utilise ce compte">
+          <LedgerSection eyebrow="Identité" title="Qui utilise ce compte">
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField
                 id="profile-name"
@@ -141,7 +140,6 @@ export function ProfileSettings() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Mot de passe"
             title="Aucun mot de passe stocké sur cet appareil"
             description="La modification, la réinitialisation et la vérification d'adresse appartiendront à la version en ligne."
@@ -158,7 +156,7 @@ export function ProfileSettings() {
                 </div>
               </div>
               <span className="text-xs font-semibold uppercase tracking-micro text-ink-soft">
-                Différé · AUTH-02/03
+                Différé
               </span>
             </div>
           </LedgerSection>
@@ -173,7 +171,7 @@ export function ProfileSettings() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="État actuel" title="Ce qui est retenu">
+          <LedgerSection eyebrow="État actuel" title="Ce qui est retenu">
             <dl>
               <LedgerField label="Nom" value={settings.profile.fullName || "Non renseigné"} />
               <LedgerField label="Téléphone" value={settings.profile.phone || "Non renseigné"} />

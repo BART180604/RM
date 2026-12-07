@@ -50,7 +50,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
             {customerInitials(customer.name)}
           </span>
           <div className="min-w-0">
-            <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Fiche client · CUST-02</p>
+            <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Fiche client</p>
             <h1 className="mt-2 break-words font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "140ms" }}>
               {customer.name}
             </h1>
@@ -92,7 +92,6 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Coordonnées"
             title="Repères de contact"
             description="Les champs vides restent vides : aucune valeur n'est inventée pour compléter la fiche."
@@ -106,7 +105,6 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Adresses"
             title="Lieux de livraison"
             description="Le repère est affiché avec l'adresse pour éviter les appels inutiles."
@@ -132,7 +130,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
           </LedgerSection>
 
           {customer.notes || customer.preferences.length > 0 ? (
-            <LedgerSection index="03" eyebrow="Service" title="À retenir pendant la commande">
+            <LedgerSection eyebrow="Service" title="À retenir pendant la commande">
               {customer.notes ? (
                 <blockquote className="border-l-4 border-terracotta bg-brand-tint/60 px-4 py-3 font-display text-lg text-ink">
                   {customer.notes}
@@ -152,7 +150,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="04" eyebrow="Historique" title="Lecture rapide">
+          <LedgerSection eyebrow="Historique" title="Lecture rapide">
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
               <LedgerFigure
                 value={String(customer.orderCount)}

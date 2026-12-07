@@ -93,7 +93,7 @@ export function InventoryCountForm() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Comptage physique · INV-06</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Comptage physique</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Comptez ce qui est là, pas ce que vous aimeriez voir.
           </h1>
@@ -127,7 +127,6 @@ export function InventoryCountForm() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <form onSubmit={handleSubmit} className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Comptage"
             title="Relever la quantité constatée"
             description="Laissez vide un ingrédient non compté. Ajoutez un motif dès qu'un écart apparaît."
@@ -224,7 +223,7 @@ export function InventoryCountForm() {
         </form>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Écarts" title="Lecture du comptage">
+          <LedgerSection eyebrow="Écarts" title="Lecture du comptage">
             {previewError ? (
               <SignalStrip label="Saisie à corriger" tone="warning">{previewError}</SignalStrip>
             ) : preview.length === 0 ? (
@@ -253,7 +252,7 @@ export function InventoryCountForm() {
           </LedgerSection>
 
           {lastCount ? (
-            <LedgerSection index="03" eyebrow="Historique" title="Dernier comptage conservé">
+            <LedgerSection eyebrow="Historique" title="Dernier comptage conservé">
               <dl>
                 <LedgerField label="Date" value={formatDate(lastCount.countedAt)} />
                 <LedgerField label="Auteur" value={lastCount.actor} />

@@ -76,7 +76,6 @@ export function TeamOverview() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Feuille d'équipe"
           title="Qui peut faire quoi"
           description="Le rôle se lit ici. L'autorisation réelle reste vérifiée par la version en ligne, jamais par cet écran."
@@ -153,7 +152,7 @@ export function TeamOverview() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Lecture rapide" title="État de la feuille">
+          <LedgerSection eyebrow="Lecture rapide" title="État de la feuille">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
               <LedgerFigure
                 value={String(activeCount)}

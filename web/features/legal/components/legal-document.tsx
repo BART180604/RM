@@ -91,7 +91,7 @@ export function LegalDocument({ document }: { document: LegalDocumentData }) {
             className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft page-reveal__item"
             style={{ animationDelay: "250ms" }}
           >
-            {document.code} · Mise à jour : {document.updatedAt}
+            Mise à jour : {document.updatedAt}
           </p>
         </header>
 

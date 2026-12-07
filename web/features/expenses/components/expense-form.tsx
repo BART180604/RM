@@ -89,7 +89,7 @@ export function ExpenseForm() {
           <ChevronLeftIcon className="h-4 w-4" />
           Retour aux dépenses
         </Link>
-        <p className="eyebrow mt-4 text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Finances · FIN-06</p>
+        <p className="eyebrow mt-4 text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Finances</p>
         <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "140ms" }}>
           Enregistrer une sortie, pas effacer une erreur.
         </h1>
@@ -110,7 +110,7 @@ export function ExpenseForm() {
 
       <form onSubmit={submit} className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
-          <LedgerSection index="01" eyebrow="Nature" title="Ce qui a été payé">
+          <LedgerSection eyebrow="Nature" title="Ce qui a été payé">
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField
                 id="expense-label"
@@ -188,7 +188,6 @@ export function ExpenseForm() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Auteur"
             title="Qui engage la dépense"
             description="Le nom saisi est indicatif. Pour une dépense partagée, l'auteur doit être lié à une session sécurisée."
@@ -211,7 +210,7 @@ export function ExpenseForm() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Vue" title="Ligne qui sera ajoutée">
+          <LedgerSection eyebrow="Vue" title="Ligne qui sera ajoutée">
             <p className="font-display text-xl text-ink">{draft.label || "Libellé à compléter"}</p>
             <p className="mt-1 text-sm text-ink-soft">
               {draft.category ? expenseCategoryLabels[draft.category] : "Catégorie à choisir"} ·{" "}

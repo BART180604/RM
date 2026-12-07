@@ -83,7 +83,6 @@ export function PaymentSettingsForm() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        code="SET-04"
         title="Décrire les moyens acceptés, sans simuler un paiement."
         description="Cet écran note quels moyens existent et qui doit confirmer. Il ne contient aucune clé, aucun identifiant de prestataire et n'appelle aucun service de paiement."
       />
@@ -93,7 +92,6 @@ export function PaymentSettingsForm() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
           <LedgerSection
-            index="01"
             eyebrow="Moyens"
             title="Ce que la caisse peut accepter"
             description="Espèces et chèque se vérifient sur place ; mobile money et carte dépendent d'un prestataire."
@@ -158,7 +156,6 @@ export function PaymentSettingsForm() {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Intégration"
             title="Ce qui reste à brancher"
             description="Un libellé n'est pas une intégration. L'état ci-dessous sera piloté par la version en ligne et le prestataire."
@@ -218,7 +215,7 @@ export function PaymentSettingsForm() {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Garde-fou" title="Jamais payé sans preuve">
+          <LedgerSection eyebrow="Garde-fou" title="Jamais payé sans preuve">
             <div className="flex gap-3">
               <SyncIcon className="mt-0.5 h-5 w-5 text-warning-ink" />
               <p className="text-sm text-ink">
@@ -228,7 +225,7 @@ export function PaymentSettingsForm() {
             </div>
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Sécurité" title="Aucun secret ici">
+          <LedgerSection eyebrow="Sécurité" title="Aucun secret ici">
             <div className="flex gap-3">
               <KeyIcon className="mt-0.5 h-5 w-5 text-forest" />
               <p className="text-sm text-ink-soft">

@@ -106,7 +106,6 @@ export function PublicHome() {
 
       <div className="mx-auto w-full max-w-7xl space-y-14 px-4 py-14 sm:px-6 sm:space-y-20 lg:px-8 lg:py-20">
         <LedgerSection
-          index="01"
           eyebrow="Les règles"
           title="Quatre règles. Pas de mauvaise surprise."
           description="Pas une promesse de tout automatiser : quatre choix tenus sur chaque écran, du premier plat au dernier encaissement."
@@ -130,7 +129,6 @@ export function PublicHome() {
         </LedgerSection>
 
         <LedgerSection
-          index="02"
           eyebrow="Les écrans"
           title="Tout le service, d'un seul coup d'œil."
           description="Six familles d'écrans, reliées par les mêmes règles de montants, de conservation et de statuts."
@@ -173,7 +171,6 @@ export function PublicHome() {
         </LedgerSection>
 
         <LedgerSection
-          index="03"
           eyebrow="Le parcours"
           title="Trois temps. Pas dix écrans."
           description="Le parcours reste volontairement court : installer, servir, lire la journée."
@@ -192,7 +189,6 @@ export function PublicHome() {
         </LedgerSection>
 
         <LedgerSection
-          index="04"
           eyebrow="Les limites"
           title="Les limites, dites clairement."
           description="Voici les limites de fonctionnement à connaître avant d’utiliser chaque parcours."

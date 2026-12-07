@@ -182,7 +182,6 @@ export function ExpensesOverview() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Registre"
           title={`${expenses.length} dépense${expenses.length > 1 ? "s" : ""}`}
           description="Tri par date de dépense, la plus récente d'abord."
@@ -294,7 +293,7 @@ export function ExpensesOverview() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Répartition" title="Par catégorie">
+          <LedgerSection eyebrow="Répartition" title="Par catégorie">
             <dl className="space-y-2">
               {expenseCategories
                 .filter((category) => totals.byCategory[category] > 0)

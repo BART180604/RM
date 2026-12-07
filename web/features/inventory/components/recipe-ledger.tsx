@@ -26,7 +26,7 @@ export function RecipeLedger() {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Recettes · INV-05</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Recettes</p>
           <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
             Une recette est une décision, pas une moyenne.
           </h1>
@@ -54,13 +54,12 @@ export function RecipeLedger() {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
-          index="01"
           eyebrow="Feuilles de recette"
           title="Coût estimé par portion"
           description="Le coût est calculé en unités entières à partir des coûts unitaires saisis. Aucune conversion flottante."
         >
           <div className="space-y-6">
-            {recipes.map((recipe, index) => {
+            {recipes.map((recipe) => {
               let costCents = 0;
               try {
                 costCents = recipeCostCents(recipe, ingredients);
@@ -74,10 +73,7 @@ export function RecipeLedger() {
                   className="grid gap-5 border-b border-border/70 pb-6 last:border-b-0 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:items-start"
                 >
                   <div className="flex items-center gap-3 sm:block">
-                    <p className="font-display text-4xl leading-none text-brand tabular-nums">
-                      {String(index + 1).padStart(2, "0")}
-                    </p>
-                    <RecipeIcon className="h-5 w-5 text-forest sm:mt-3" />
+                    <RecipeIcon className="h-5 w-5 text-forest" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-display text-2xl leading-tight text-ink">{recipe.name}</h3>
@@ -114,7 +110,7 @@ export function RecipeLedger() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <LedgerSection index="02" eyebrow="Usage" title="Ce que la recette ne fait pas">
+          <LedgerSection eyebrow="Usage" title="Ce que la recette ne fait pas">
             <dl>
               <LedgerField
                 label="Commande automatique"

@@ -522,6 +522,17 @@ export function mergeMenuCards(local: CatalogMenu[], demo: CatalogMenu[]): Catal
   return [...local, ...demo.filter((menu) => !localIds.has(menu.id))];
 }
 
+export function itemsForMenu(
+  items: CatalogItem[],
+  categories: CatalogCategory[],
+  menuId: string,
+): CatalogItem[] {
+  const menuCategoryIds = new Set(
+    categories.filter((category) => category.menuId === menuId).map((category) => category.id),
+  );
+  return items.filter((item) => menuCategoryIds.has(item.categoryId));
+}
+
 export function searchMenuItems(
   items: CatalogItem[],
   query: string,

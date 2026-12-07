@@ -111,7 +111,7 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
     <form onSubmit={submit} className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <PageHeader
-          eyebrow="Livraisons · DEL-03"
+          eyebrow="Livraisons"
           title={existing ? "Modifier la livraison" : "Nouvelle livraison"}
           description="Renseignez la commande et le lieu de livraison, puis vérifiez le montant à encaisser."
         />

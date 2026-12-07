@@ -10,6 +10,7 @@ type WorkspaceHeroProps = {
   primaryLabel: string;
   secondaryHref?: string;
   secondaryLabel?: string;
+  compact?: boolean;
 };
 
 export function WorkspaceHero({
@@ -21,9 +22,10 @@ export function WorkspaceHero({
   primaryLabel,
   secondaryHref,
   secondaryLabel,
+  compact = false,
 }: WorkspaceHeroProps) {
   return (
-    <section className="workspace-hero">
+    <section className={`workspace-hero${compact ? " workspace-hero--compact" : ""}`}>
       <div className="workspace-hero__visual" aria-hidden="true">
         <Image
           src={image}

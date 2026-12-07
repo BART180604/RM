@@ -118,7 +118,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Caisse · FIN-03"
+        eyebrow="Caisse"
         title={`Paiement ${payment.id}`}
         description="Détail du paiement et corrections tracées, sans suppression de la transaction d’origine."
       />

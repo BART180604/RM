@@ -93,7 +93,7 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
     <div className="space-y-10">
       <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche collaborateur · TEAM-03</p>
+          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche collaborateur</p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <span className="page-reveal__item flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sage-pale font-display text-xl text-forest-strong" style={{ animationDelay: "100ms" }}>
               {staffInitials(member.name)}
@@ -140,7 +140,7 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">
-          <LedgerSection index="01" eyebrow="Coordonnées" title="Repères de contact">
+          <LedgerSection eyebrow="Coordonnées" title="Repères de contact">
             <dl>
               <LedgerField
                 label="Téléphone"
@@ -161,7 +161,6 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
           </LedgerSection>
 
           <LedgerSection
-            index="02"
             eyebrow="Historique"
             title="Ce qui s'est passé, dans l'ordre"
             description="Aucune ligne n'est supprimée. Une désactivation et une réactivation restent lisibles."
@@ -182,7 +181,7 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
         </div>
 
         <aside className="space-y-8">
-          <LedgerSection index="03" eyebrow="Accès" title="Lecture actuelle">
+          <LedgerSection eyebrow="Accès" title="Lecture actuelle">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
               <LedgerFigure
                 value={roleLabel(member.role)}
@@ -204,7 +203,7 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
             </Link>
           </LedgerSection>
 
-          <LedgerSection index="04" eyebrow="Action sensible" title="Changer l'accès">
+          <LedgerSection eyebrow="Action sensible" title="Changer l'accès">
             {member.role === "PROPRIETAIRE" ? (
               <SignalStrip label="Propriétaire" tone="warning">
                 Le propriétaire ne peut pas être désactivé. C&apos;est une règle
