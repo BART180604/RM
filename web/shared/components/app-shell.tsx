@@ -239,13 +239,16 @@ export function AppShell({
   primaryAction?: ReactNode;
 }) {
   const pathname = usePathname();
-  const startsInCompactRail = compactNavItems.some(
-    (item) =>
-      item.href !== "/tableau-de-bord" &&
-      (pathname === item.href || pathname.startsWith(`${item.href}/`)),
-  );
+  const startsInCompactRail =
+    pathname !== "/menu" &&
+    compactNavItems.some(
+      (item) =>
+        item.href !== "/tableau-de-bord" &&
+        (pathname === item.href || pathname.startsWith(`${item.href}/`)),
+    );
   // L'état de la barre reste celui choisi par la personne : la navigation ne le referme plus.
-  const [collapsed, setCollapsed] = useState(startsInCompactRail);
+  const [collapsedOverride, setCollapsedOverride] = useState<boolean | null>(null);
+  const collapsed = collapsedOverride ?? startsInCompactRail;
   const [moreOpen, setMoreOpen] = useState(false);
   const expandedSidebarWidth = pathname === "/tableau-de-bord" ? "w-52" : "w-64";
   const mainIndent = collapsed
@@ -315,7 +318,7 @@ export function AppShell({
           {collapsed ? (
             <button
               type="button"
-              onClick={() => setCollapsed(false)}
+              onClick={() => setCollapsedOverride(false)}
               className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-surface transition-colors hover:bg-white/15"
               aria-label="Afficher les autres espaces"
               aria-controls="desktop-navigation"
@@ -334,7 +337,7 @@ export function AppShell({
               </span>
               <button
                 type="button"
-                onClick={() => setCollapsed(true)}
+                onClick={() => setCollapsedOverride(true)}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-surface/75 transition-colors hover:bg-white/10"
                 aria-label="Réduire la navigation"
                 aria-controls="desktop-navigation"
