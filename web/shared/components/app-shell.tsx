@@ -7,16 +7,18 @@ import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import {
   BellIcon,
-  CalendarIcon,
+  CalendarCheckIcon,
   ChevronLeftIcon,
   CustomersIcon,
+  DashboardIcon,
   DeliveryIcon,
   FinanceIcon,
   HomeIcon,
-  MenuIcon,
+  MenuBookIcon,
   MoreIcon,
   OrdersIcon,
   ProductionIcon,
+  PushPinIcon,
   ReportIcon,
   SearchIcon,
   SettingsIcon,
@@ -35,17 +37,17 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  { label: "Vue d'ensemble", href: "/tableau-de-bord", icon: HomeIcon, available: true },
+  { label: "Vue d'ensemble", href: "/tableau-de-bord", icon: DashboardIcon, available: true },
   { label: "Commandes", href: "/commandes", icon: OrdersIcon, available: true },
   { label: "Production", href: "/production", icon: ProductionIcon, available: true },
   { label: "Stocks", href: "/stocks", icon: StockIcon, available: true },
   { label: "Équipe", href: "/equipe", icon: TeamIcon, available: true },
-  { label: "Menu", href: "/menu", icon: MenuIcon, available: true },
+  { label: "Menu", href: "/menu", icon: MenuBookIcon, available: true },
   { label: "Livraisons", href: "/livraisons", icon: DeliveryIcon, available: true },
   { label: "Finances", href: "/finances", icon: FinanceIcon, available: true },
   { label: "Rapports", href: "/rapports", icon: ReportIcon, available: true },
   { label: "Clients", href: "/clients", icon: CustomersIcon, available: true },
-  { label: "Réservations", href: "/reservations", icon: CalendarIcon, available: true },
+  { label: "Réservations", href: "/reservations", icon: CalendarCheckIcon, available: true },
   { label: "Paramètres", href: "/parametres", icon: SettingsIcon, available: true },
 ];
 
@@ -239,23 +241,13 @@ export function AppShell({
   primaryAction?: ReactNode;
 }) {
   const pathname = usePathname();
-  const startsInCompactRail =
-    pathname !== "/menu" &&
-    compactNavItems.some(
-      (item) =>
-        item.href !== "/tableau-de-bord" &&
-        (pathname === item.href || pathname.startsWith(`${item.href}/`)),
-    );
-  // L'état de la barre reste celui choisi par la personne : la navigation ne le referme plus.
-  const [collapsedOverride, setCollapsedOverride] = useState<boolean | null>(null);
-  const collapsed = collapsedOverride ?? startsInCompactRail;
+  // La barre garde le même état sur toutes les pages. Elle est ouverte par défaut,
+  // se replie sur demande et s'ouvre temporairement au survol sur ordinateur.
+  const [collapsed, setCollapsed] = useState(false);
+  const [peeking, setPeeking] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const expandedSidebarWidth = pathname === "/tableau-de-bord" ? "w-52" : "w-64";
-  const mainIndent = collapsed
-    ? "lg:pl-[72px]"
-    : pathname === "/tableau-de-bord"
-      ? "lg:pl-52"
-      : "lg:pl-64";
+  const expanded = !collapsed || peeking;
+  const mainIndent = collapsed ? "lg:pl-[72px]" : "lg:pl-64";
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -266,19 +258,23 @@ export function AppShell({
         Aller au contenu
       </a>
       <aside
-        className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden min-h-0 flex-col overflow-hidden border-r border-white/10 bg-forest-strong transition-[width] duration-ui lg:flex ${
-          collapsed ? "w-[72px] px-3 py-4" : `${expandedSidebarWidth} px-3 py-5`
-        }`}
+        onMouseEnter={() => {
+          if (collapsed) setPeeking(true);
+        }}
+        onMouseLeave={() => setPeeking(false)}
+        className={`app-shell-sidebar fixed inset-y-0 left-0 z-40 hidden min-h-0 flex-col overflow-hidden border-r border-white/10 bg-forest-strong transition-[width,box-shadow] duration-ui lg:flex ${
+          expanded ? "w-64 px-3 py-5" : "w-[72px] px-3 py-4"
+        } ${peeking ? "shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]" : ""}`}
       >
-        <div className={`flex shrink-0 items-center ${collapsed ? "justify-center" : "justify-start"}`}>
+        <div className={`flex shrink-0 items-center ${expanded ? "justify-start" : "justify-center"}`}>
           <Link href="/tableau-de-bord" aria-label={`${brand.displayName}, retour à l'accueil`}>
-            <BrandMark brand={brand} compact={collapsed} />
+            <BrandMark brand={brand} compact={!expanded} />
           </Link>
         </div>
 
         <div
           className={`mt-4 flex min-h-10 shrink-0 items-center gap-2 border-b border-white/15 pb-4 ${
-            collapsed ? "hidden" : ""
+            expanded ? "" : "hidden"
           }`}
         >
           <span
@@ -287,42 +283,38 @@ export function AppShell({
           >
             <HomeIcon className="h-4 w-4" />
           </span>
-          {collapsed ? (
-            <span className="sr-only">Établissement actif : {brand.displayName}</span>
-          ) : (
-            <span className="min-w-0">
-              <span className="eyebrow block text-sun-soft/75">Établissement actif</span>
-              <span className="mt-0.5 block truncate text-sm font-semibold text-surface">
-                {brand.displayName}
-              </span>
+          <span className="min-w-0">
+            <span className="eyebrow block text-sun-soft/75">Établissement actif</span>
+            <span className="mt-0.5 block truncate text-sm font-semibold text-surface">
+              {brand.displayName}
             </span>
-          )}
+          </span>
         </div>
 
         <nav
           id="desktop-navigation"
-          className={`app-shell-sidebar__nav min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1 ${collapsed ? "mt-8" : "mt-4"}`}
+          className={`app-shell-sidebar__nav min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1 ${expanded ? "mt-4" : "mt-8"}`}
           aria-label="Navigation principale"
         >
-          {(collapsed ? compactNavItems : navItems).map((item) => (
+          {(expanded ? navItems : compactNavItems).map((item) => (
             <SidebarNavItem
               key={item.label}
               item={item}
               active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
-              compact={collapsed}
+              compact={!expanded}
             />
           ))}
         </nav>
 
-        <div className={`mt-3 flex shrink-0 items-center border-t border-white/15 pt-3 ${collapsed ? "justify-center" : "justify-between"}`}>
-          {collapsed ? (
+        <div className={`mt-3 flex shrink-0 items-center border-t border-white/15 pt-3 ${expanded ? "justify-between" : "justify-center"}`}>
+          {!expanded ? (
             <button
               type="button"
-              onClick={() => setCollapsedOverride(false)}
+              onClick={() => setCollapsed(false)}
               className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-surface transition-colors hover:bg-white/15"
-              aria-label="Afficher les autres espaces"
+              aria-label="Déployer la navigation"
               aria-controls="desktop-navigation"
-              title="Autres espaces"
+              title="Déployer la navigation"
               aria-expanded="false"
             >
               <MoreIcon className="h-5 w-5" />
@@ -335,17 +327,34 @@ export function AppShell({
                 </span>
                 <span className="truncate">Espace établissement</span>
               </span>
-              <button
-                type="button"
-                onClick={() => setCollapsedOverride(true)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-surface/75 transition-colors hover:bg-white/10"
-                aria-label="Réduire la navigation"
-                aria-controls="desktop-navigation"
-                title="Réduire la navigation"
-                aria-expanded="true"
-              >
-                <ChevronLeftIcon className="h-5 w-5" />
-              </button>
+              {collapsed ? (
+                <button
+                  type="button"
+                  onClick={() => setCollapsed(false)}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-surface/75 transition-colors hover:bg-white/10"
+                  aria-label="Garder la navigation ouverte"
+                  aria-controls="desktop-navigation"
+                  title="Garder la navigation ouverte"
+                  aria-expanded="true"
+                >
+                  <PushPinIcon className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCollapsed(true);
+                    setPeeking(false);
+                  }}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-surface/75 transition-colors hover:bg-white/10"
+                  aria-label="Réduire la navigation"
+                  aria-controls="desktop-navigation"
+                  title="Réduire la navigation"
+                  aria-expanded="true"
+                >
+                  <ChevronLeftIcon className="h-5 w-5" />
+                </button>
+              )}
             </>
           )}
         </div>

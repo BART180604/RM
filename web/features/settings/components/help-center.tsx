@@ -5,12 +5,11 @@ import { useSyncExternalStore } from "react";
 import { useLocalSettings } from "../hooks/use-local-settings";
 import { SettingsPageHeader } from "./settings-page-header";
 import { activeModuleCount, modeLabels } from "../services/settings-rules";
-import { AlertIcon, CheckIcon, DownloadIcon, SyncIcon } from "@/shared/components/icons";
+import { CheckIcon, DownloadIcon, SyncIcon } from "@/shared/components/icons";
 import { localDataStores, presentLocalDataKeys } from "@/shared/utils/local-data";
 import {
   LedgerField,
   LedgerSection,
-  SignalStrip,
   StatusBadge,
 } from "@/shared/components/ui";
 
@@ -18,7 +17,7 @@ const faq = [
   {
     question: "Où sont conservées les données ?",
     answer:
-      "Les commandes, paiements, réservations, dépenses et réglages saisis ici restent sur cet appareil. Aucun envoi automatique n'est effectué.",
+      "Les commandes, paiements, réservations, dépenses et réglages saisis ici restent sur cet appareil.",
   },
   {
     question: "Un paiement mobile money peut-il apparaître « payé » hors ligne ?",
@@ -164,7 +163,7 @@ export function HelpCenter() {
                 label="Modules actifs"
                 value={String(activeModuleCount(settings.preferences))}
               />
-              <LedgerField label="Données" value="Sur cet appareil" detail="Aucune synchronisation automatique." />
+              <LedgerField label="Données" value="Sur cet appareil" />
             </dl>
           </LedgerSection>
 
@@ -199,14 +198,6 @@ export function HelpCenter() {
               Exporter ou effacer mes données
             </Link>
           </LedgerSection>
-
-          <SignalStrip label="À confirmer avec le restaurant" tone="warning">
-            <span className="inline-flex items-start gap-2">
-              <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              Aucune de ces réponses ne remplace un essai terrain. Les observations doivent être
-              consignées avant de considérer le module terminé.
-            </span>
-          </SignalStrip>
 
           <div className="flex flex-wrap gap-3">
             <Link

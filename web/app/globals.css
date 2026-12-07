@@ -445,14 +445,6 @@
     font-weight: 600;
   }
 
-  .dashboard-masthead__support {
-    margin-top: 0.65rem;
-    max-width: 28rem;
-    color: var(--color-text-secondary);
-    font-size: 0.86rem;
-    line-height: 1.6;
-  }
-
   .dashboard-masthead__action {
     display: inline-flex;
     min-height: 3rem;
@@ -926,11 +918,6 @@
     line-height: 1;
   }
 
-  .dashboard-feature h2 span {
-    color: var(--color-gold-soft);
-    font-style: italic;
-  }
-
   .dashboard-feature__link {
     display: inline-flex;
     min-height: 2rem;
@@ -1287,14 +1274,6 @@
     background:
       linear-gradient(90deg, rgba(16, 35, 29, 0.94) 0%, rgba(23, 51, 43, 0.78) 44%, rgba(23, 51, 43, 0.22) 100%),
       linear-gradient(0deg, rgba(16, 35, 29, 0.25), transparent 55%);
-  }
-
-  .orders-cover__eyebrow {
-    color: rgba(255, 255, 255, 0.74);
-    font-size: 0.67rem;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
   }
 
   .orders-list-scroll {
@@ -2028,11 +2007,6 @@
   }
 
   .dashboard-masthead__focus-detail {
-    font-size: 0.74rem;
-  }
-
-  .dashboard-masthead__support {
-    max-width: 14rem;
     font-size: 0.74rem;
   }
 

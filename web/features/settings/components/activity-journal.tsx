@@ -69,15 +69,12 @@ export function ActivityJournal() {
   return (
     <div className="space-y-10">
       <SettingsPageHeader
-        title="Une trace lisible vaut mieux qu'un écran rassurant."
-        description="Les actions sensibles enregistrées sur cet appareil restent lisibles avec auteur, cible et détail. Une entrée ne se supprime pas : elle peut seulement être corrigée par une nouvelle action tracée."
+        title="Journal d’activité"
+        description="Chaque action conserve auteur, cible et détail. Une entrée se corrige, jamais ne s’efface."
       />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <span className="text-xs text-ink-soft">
-          Les lignes « Exemple » sont illustratives. Les lignes saisies ici proviennent de cet appareil.
-        </span>
       </div>
 
       <div className="grid gap-6 border-y border-border py-5 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,0.6fr)]">
@@ -151,9 +148,8 @@ export function ActivityJournal() {
             </ul>
           </LedgerSection>
 
-          <SignalStrip label="Journal conservé sur cet appareil" tone="warning">
-            Ce registre ne remplace pas le journal d&apos;audit officiel. La version en ligne devra écrire les
-            actions sensibles dans un registre durable, avec une séparation par restaurant.
+          <SignalStrip label="Registre local" tone="warning">
+            Ne remplace pas le journal d&apos;audit officiel.
           </SignalStrip>
 
           <div className="border-l-4 border-l-forest bg-surface px-4 py-3">

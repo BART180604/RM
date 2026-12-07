@@ -123,7 +123,6 @@ export function ProductionOverview() {
         <Card className="shadow-soft">
           <CardHeader
             title="Prévoir sans commande"
-            description="Une production anticipée reste modifiable et n’est présentée comme une décision que lorsqu’elle est validée."
             action={
               <div className="flex flex-wrap gap-2">
                 <DemoNote />

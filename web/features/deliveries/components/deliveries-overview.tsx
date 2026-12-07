@@ -26,7 +26,6 @@ export function DeliveriesOverview() {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <span className="text-xs text-ink-soft">Aucune livraison n’a été transmise au restaurant.</span>
       </div>
 
       {groups.length === 0 ? (

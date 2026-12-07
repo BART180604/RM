@@ -78,9 +78,6 @@ function DashboardMasthead({ today }: { today: string }) {
             <p className="dashboard-masthead__focus-detail">2 nouvelles · 2 à confirmer</p>
           </div>
         </div>
-        <p className="dashboard-masthead__support dashboard-reveal__item" style={{ animationDelay: "260ms" }}>
-          Le reste du service est sous contrôle.
-        </p>
         <Link
           href="/commandes"
           className="dashboard-masthead__action dashboard-reveal__item"
@@ -113,11 +110,7 @@ function RestaurantFeature() {
       />
       <div className="dashboard-feature__content">
         <p className="dashboard-feature__eyebrow">À la une · notre cuisine</p>
-        <h2 id="dashboard-feature-title">
-          Une cuisine d’exception,
-          <br />
-          <span>une expérience inoubliable.</span>
-        </h2>
+        <h2 id="dashboard-feature-title">Notre carte</h2>
         <Link href="/menu" className="dashboard-feature__link">
           Voir notre menu
           <ArrowRightIcon className="h-4 w-4" />
@@ -202,9 +195,6 @@ export function DashboardOverview() {
 
       <div className="dashboard-demo-note dashboard-reveal__item flex flex-wrap items-center gap-2" style={{ animationDelay: "420ms" }}>
         <DemoNote />
-        <span className="text-xs text-ink-soft">
-          Repères indicatifs · aucune opération n’est confirmée par le service.
-        </span>
       </div>
 
       <section aria-labelledby="kpi-title" className="dashboard-reveal__item" style={{ animationDelay: "480ms" }}>

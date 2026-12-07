@@ -192,7 +192,6 @@ export function CustomersOverview() {
               <LedgerFigure
                 value={String(customers.length)}
                 label="Fiches visibles"
-                note={`${local.length} fiche${local.length > 1 ? "s" : ""} locale${local.length > 1 ? "s" : ""} sur cet appareil`}
               />
               <LedgerFigure
                 value={String(addressCount)}

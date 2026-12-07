@@ -18,13 +18,12 @@ import {
   financeDay,
   financialMovementsToCsv,
 } from "../services/financial-rules";
-import { AlertIcon, DownloadIcon, ReportIcon } from "@/shared/components/icons";
+import { DownloadIcon, ReportIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
   LedgerField,
   LedgerSection,
-  SignalStrip,
   StatusBadge,
 } from "@/shared/components/ui";
 
@@ -121,12 +120,8 @@ export function ExportsCenter() {
         <div>
           <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Analyses</p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Sortir les chiffres sans les trahir.
+            Exports
           </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Chaque export est fabriqué sur cet appareil, à partir des données de cet appareil et des
-            exemples. Aucun fichier ne quitte cet appareil.
-          </p>
           <div className="mt-4 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
             <DemoNote />
             <span className="text-xs text-ink-soft">
@@ -250,14 +245,6 @@ export function ExportsCenter() {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <SignalStrip label="Aucun envoi" tone="warning">
-            <span className="inline-flex items-start gap-2">
-              <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              Le bouton crée un fichier local. Il ne transmet aucune
-              donnée à un tiers.
-            </span>
-          </SignalStrip>
-
           <LedgerSection eyebrow="Hygiène" title="Avant de partager">
             <ol className="space-y-2 text-sm text-ink-soft">
               <li>1. Vérifier la période et l&apos;origine des lignes.</li>

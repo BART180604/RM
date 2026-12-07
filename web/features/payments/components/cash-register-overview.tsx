@@ -78,13 +78,11 @@ export function CashRegisterOverview() {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <StatusBadge tone="warning">Aucun paiement électronique n’est déclaré réglé sans confirmation</StatusBadge>
       </div>
 
       <Card>
         <CardHeader
           title="Commandes du jour"
-          description="Montants entiers en F CFA, paiements séparés de la commande."
           action={<StatusBadge tone="neutral">{orders.length} commande{orders.length > 1 ? "s" : ""}</StatusBadge>}
         />
         <CardContent>

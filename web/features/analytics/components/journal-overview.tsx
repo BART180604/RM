@@ -156,14 +156,11 @@ export function JournalOverview() {
         </div>
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
           <DemoNote />
-          <span className="text-xs text-ink-soft">
-            Aperçu des écritures locales · aucun rapprochement définitif.
-          </span>
         </div>
       </div>
 
       <SignalStrip label={formatJournalDay(day)} tone="neutral">
-        Lecture des écritures enregistrées sur cet appareil pour ce jour de service.
+        Écritures du jour.
       </SignalStrip>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)]">

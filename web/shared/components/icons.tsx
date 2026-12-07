@@ -14,11 +14,24 @@ export function HomeIcon({ className }: IconProps) {
   );
 }
 
+export function DashboardIcon({ className }: IconProps) {
+  return (
+    <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="3.5" width="7" height="4.5" rx="1.5" />
+      <rect x="13.5" y="11" width="7" height="9.5" rx="1.5" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
 export function OrdersIcon({ className }: IconProps) {
   return (
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <rect x="4" y="3" width="16" height="18" rx="2.5" />
-      <path d="M8 8h8M8 12h8M8 16h5" />
+      <rect x="5" y="4.5" width="14" height="16.5" rx="2" />
+      <path d="M9 4.5V3h6v1.5" />
+      <path d="m9 11.5 1.7 1.7 3.3-3.4" />
+      <path d="M9 17h6" />
     </svg>
   );
 }
@@ -26,10 +39,10 @@ export function OrdersIcon({ className }: IconProps) {
 export function ProductionIcon({ className }: IconProps) {
   return (
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M4 21h16" />
-      <path d="M6 21V9l6-4 6 4v12" />
-      <path d="M10 21v-6h4v6" />
-      <path d="M9.5 10.5h5" />
+      <path d="M5 10h14v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5z" />
+      <path d="M3.5 10h17" />
+      <path d="M3 12.5h2M19 12.5h2" />
+      <path d="M9 3.5c0 1.4 1 1.6 1 3M14 3.5c0 1.4-1 1.6-1 3" />
     </svg>
   );
 }
@@ -38,6 +51,15 @@ export function MenuIcon({ className }: IconProps) {
   return (
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d="M5 4.5h14M5 9.5h14M5 14.5h10M5 19.5h7" />
+    </svg>
+  );
+}
+
+export function MenuBookIcon({ className }: IconProps) {
+  return (
+    <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 6.5C10.4 5.1 8.4 4.5 4.5 4.5v14c3.9 0 5.9.6 7.5 2 1.6-1.4 3.6-2 7.5-2v-14c-3.9 0-5.9.6-7.5 2z" />
+      <path d="M12 6.5v14" />
     </svg>
   );
 }
@@ -66,9 +88,9 @@ export function FinanceIcon({ className }: IconProps) {
 export function CustomersIcon({ className }: IconProps) {
   return (
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <circle cx="9" cy="8" r="3" />
-      <path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3A4.5 4.5 0 0 1 15 18.5V20" />
-      <path d="M16 5.5a3 3 0 0 1 0 5.5M18 14.5a4.5 4.5 0 0 1 3 4.3V20" />
+      <circle cx="10" cy="8.5" r="3.2" />
+      <path d="M4 20v-1.4A4.6 4.6 0 0 1 8.6 14h2.8a4.6 4.6 0 0 1 4.6 4.6V20" />
+      <path d="m18.2 3.6.7 1.4 1.5.2-1.1 1.1.3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1.1 1.5-.2z" />
     </svg>
   );
 }
@@ -78,7 +100,8 @@ export function TeamIcon({ className }: IconProps) {
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <circle cx="9" cy="8" r="3" />
       <path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3A4.5 4.5 0 0 1 15 18.5V20" />
-      <path d="M16 5.5a3 3 0 0 1 0 5.5M17.5 14a4.5 4.5 0 0 1 3.5 4.4V20" />
+      <circle cx="17" cy="9" r="2.2" />
+      <path d="M16.2 14h.4a4.4 4.4 0 0 1 4.4 4.4V20" />
     </svg>
   );
 }
@@ -86,9 +109,10 @@ export function TeamIcon({ className }: IconProps) {
 export function ReportIcon({ className }: IconProps) {
   return (
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M6 3h9l4 4v14H6z" />
-      <path d="M14 3v5h5" />
-      <path d="M9 12h7M9 16h5" />
+      <path d="M4 20h16" />
+      <path d="M6.5 20V13h3v7" />
+      <path d="M11 20V7.5h3V20" />
+      <path d="M15.5 20V10h3v10" />
     </svg>
   );
 }
@@ -273,6 +297,15 @@ export function PinIcon({ className }: IconProps) {
   );
 }
 
+export function PushPinIcon({ className }: IconProps) {
+  return (
+    <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M9.5 3.5h5l-.6 5.2 2.9 2.3H7.2l2.9-2.3z" />
+      <path d="M12 11v9.5" />
+    </svg>
+  );
+}
+
 export function KeyIcon({ className }: IconProps) {
   return (
     <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -289,6 +322,16 @@ export function CalendarIcon({ className }: IconProps) {
       <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
       <path d="M8 3v4M16 3v4M3.5 9.5h17" />
       <path d="M8 13h2M14 13h2M8 17h2" />
+    </svg>
+  );
+}
+
+export function CalendarCheckIcon({ className }: IconProps) {
+  return (
+    <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M8 3v4M16 3v4M3.5 9.5h17" />
+      <path d="m8.5 15 2 2 4-4.2" />
     </svg>
   );
 }

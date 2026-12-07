@@ -40,7 +40,7 @@ export function InventoryOverview() {
         compact
         eyebrow="Stocks · la mise en place"
         title="Les ingrédients du prochain service."
-        description="Repères calculés depuis les mouvements saisis. Le comptage physique reste la mesure certaine ; chaque écart se note et s’explique."
+        description="Repères calculés depuis les mouvements saisis."
         image="/images/menu-poisson-demo.jpg"
         primaryHref="/stocks/mouvements"
         primaryLabel="Enregistrer un mouvement"
@@ -50,9 +50,6 @@ export function InventoryOverview() {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <span className="text-xs text-ink-soft">
-          Ingrédients, mouvements et coûts affichés ici sont des exemples.
-        </span>
       </div>
 
       <section

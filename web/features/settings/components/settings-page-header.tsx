@@ -22,9 +22,6 @@ export function SettingsPageHeader({
         <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "190ms" }}>{description}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "250ms" }}>
           <DemoNote />
-          <span className="text-xs text-ink-soft">
-            Aucune modification n&apos;est envoyée.
-          </span>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { OrderChannel, OrderDraft } from "@/features/orders/types/order-draft";
 import { ArrowRightIcon, OrdersIcon, PlusIcon, SearchIcon } from "@/shared/components/icons";
-import { EmptyState } from "@/shared/components/ui";
+import { DemoNote, EmptyState } from "@/shared/components/ui";
 import { demoOrders } from "../services/demo-orders";
 import { useLocalDrafts } from "../hooks/use-local-drafts";
 import {
@@ -134,11 +134,7 @@ export function OrdersOverview() {
         <div className="orders-cover__veil" aria-hidden="true" />
         <div className="relative flex min-h-36 flex-col justify-between gap-6 sm:min-h-32 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="orders-cover__eyebrow page-reveal__item" style={{ animationDelay: "60ms" }}>Le service, en un regard</p>
             <h1 className="mt-1 font-display text-4xl leading-none sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>Commandes</h1>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-white/85 sm:text-base page-reveal__item" style={{ animationDelay: "200ms" }}>
-              Suivez, gérez et servez avec élégance.
-            </p>
             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-white/70 page-reveal__item" style={{ animationDelay: "240ms" }}>
               <span>{orders.length} commande{orders.length > 1 ? "s" : ""} suivie{orders.length > 1 ? "s" : ""}</span>
               <span aria-hidden="true">·</span>
@@ -160,9 +156,7 @@ export function OrdersOverview() {
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-xs text-ink-soft">
-          Les brouillons restent sur cet appareil. Les commandes d’exemple sont signalées.
-        </span>
+        <DemoNote />
       </div>
 
       <form

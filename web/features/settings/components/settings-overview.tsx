@@ -23,7 +23,6 @@ import {
   DemoNote,
   LedgerFigure,
   LedgerSection,
-  SignalStrip,
   StatusBadge,
   WorkspaceHero,
 } from "@/shared/components/ui";
@@ -53,7 +52,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
       <WorkspaceHero
         eyebrow="Paramètres · l’esprit de la maison"
         title="La maison, comme vous la faites tourner."
-        description="Modes, établissements, paiements et notifications : chaque préférence évolue à votre rythme. Les gestes sensibles restent historisés."
+        description="Modes, établissements, paiements et notifications."
         image="/images/chicken-braise-demo-leg.jpg"
         primaryHref="/parametres/restaurant"
         primaryLabel="Configurer le restaurant"
@@ -63,9 +62,6 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <span className="text-xs text-ink-soft">
-          Les valeurs d’exemple restent locales ; les accès et paiements attendent une validation serveur.
-        </span>
       </div>
 
       <div className="grid gap-8 border-y border-border py-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -78,25 +74,21 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
         <LedgerFigure
           value={String(enabledPayments.length)}
           label="Moyens de paiement"
-          note="La vérification prestataire reste obligatoire."
           tone={enabledPayments.length > 0 ? "success" : "warning"}
         />
         <LedgerFigure
           value={String(activeEstablishments.length)}
           label="Établissements actifs"
-          note="Fermeture tracée, jamais supprimée."
         />
         <LedgerFigure
           value={String(activity.length)}
-          label="Actions sur cet appareil"
-          note="Hors exemples."
+          label="Actions enregistrées"
         />
       </div>
 
       <LedgerSection
         eyebrow="Réglages"
-        title="Dix sections, une seule autorité"
-        description="Chaque section reste indépendante. Les préférences ne remplacent pas le contrôle d'accès par restaurant et par rôle."
+        title="Les réglages de la maison"
       >
         <div className="divide-y divide-border/70">
           {sections.map((section) => {
@@ -172,15 +164,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
         </LedgerSection>
 
         <aside className="space-y-8">
-          <SignalStrip label="Frontend non autoritaire" tone="warning">
-            Masquer un bouton ne protège rien. Toute lecture et toute écriture devront être
-            refusées par la version en ligne hors restaurant, hors établissement ou hors rôle.
-          </SignalStrip>
           <LedgerSection eyebrow="Raccourci" title="Journal d'activité">
-            <p className="text-sm text-ink-soft">
-              Les gestes déjà enregistrés sur cet appareil sont visibles avec auteur, cible et
-              détail.
-            </p>
             <Link
               href="/parametres/journal"
               className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"

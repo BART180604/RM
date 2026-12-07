@@ -17,7 +17,6 @@ import {
   DemoNote,
   LedgerFigure,
   LedgerSection,
-  SignalStrip,
   StatusBadge,
   WorkspaceHero,
 } from "@/shared/components/ui";
@@ -60,8 +59,8 @@ export function TeamOverview() {
     <div className="space-y-10">
       <WorkspaceHero
         eyebrow="Équipe · les visages du service"
-        title="Ensemble, le service roule."
-        description="Retrouvez les personnes de la maison, leurs rôles et leurs accès. Chaque membre garde sa place dans l’équipe."
+        title="L’équipe du restaurant."
+        description="Les personnes de la maison, leurs rôles et leurs accès."
         image="/images/chicken-braise-demo-plate.jpg"
         primaryHref="/equipe/nouveau"
         primaryLabel="Ajouter une personne"
@@ -71,14 +70,13 @@ export function TeamOverview() {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
-        <span className="text-xs text-ink-soft">Fiches d&apos;exemple, aucun accès réel créé.</span>
       </div>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.8fr)]">
         <LedgerSection
           eyebrow="Feuille d'équipe"
           title="Qui peut faire quoi"
-          description="Le rôle se lit ici. L'autorisation réelle reste vérifiée par la version en ligne, jamais par cet écran."
+          description="Rôle et périmètre attribués à chaque personne."
         >
           <form role="search" onSubmit={(event) => event.preventDefault()} className="flex flex-wrap items-end gap-4">
             <div className="min-w-[14rem] flex-1">
@@ -180,11 +178,6 @@ export function TeamOverview() {
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </LedgerSection>
-
-          <SignalStrip label="Frontière de sécurité" tone="warning">
-            Masquer un bouton n&apos;est pas une autorisation. Chaque action sensible doit être
-            refusée par la version en ligne si le rôle ne la permet pas.
-          </SignalStrip>
         </aside>
       </div>
     </div>
