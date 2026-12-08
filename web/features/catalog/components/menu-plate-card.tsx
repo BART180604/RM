@@ -61,6 +61,12 @@ export function MenuPlateCard({
           />
           {availabilityLabel(item.availability)}
         </span>
+        {featured ? (
+          <span className="menu-vitrine-card__featured">
+            <StarIcon className="h-3 w-3" />
+            À la une
+          </span>
+        ) : null}
       </Link>
 
       <div className="menu-vitrine-card__body">

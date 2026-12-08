@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useFeaturedMenu } from "../hooks/use-featured-menu";
 import { useLocalMenu } from "../hooks/use-local-menu";
 import {
   availabilityLabel,
@@ -10,7 +11,7 @@ import {
 } from "../services/menu-rules";
 import { formatDate } from "@/shared/utils/formatDate";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
-import { ArrowRightIcon, PencilIcon } from "@/shared/components/icons";
+import { ArrowRightIcon, PencilIcon, StarIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   EmptyState,
@@ -24,9 +25,11 @@ import { AvailabilityControl } from "./availability-control";
 import { DishGallery } from "./dish-gallery";
 import { DishOrderPanel } from "./dish-order-panel";
 import { MenuStorageWarning } from "./menu-storage-warning";
+import { toggleFeaturedId } from "../services/local-featured";
 
 export function MenuItemDetail({ itemId }: { itemId: string }) {
   const menu = useLocalMenu();
+  const featuredIds = useFeaturedMenu();
   const item = menu.allItems.find((entry) => entry.id === itemId);
   const category = item ? menu.allCategories.find((entry) => entry.id === item.categoryId) : undefined;
 
@@ -58,16 +61,25 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4">
         <Link
           href="/menu"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink transition-colors hover:text-brand"
+          className="menu-detail__back page-reveal__item"
           style={{ animationDelay: "40ms" }}
         >
           <ArrowRightIcon className="h-4 w-4 rotate-180" />
           Retour à la carte
         </Link>
-        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "120ms" }}>
+        <div className="menu-detail__bar-actions page-reveal__item" style={{ animationDelay: "120ms" }}>
+          <button
+            type="button"
+            onClick={() => toggleFeaturedId(item.id)}
+            aria-pressed={featuredIds.includes(item.id)}
+            className={`menu-detail__pin ${featuredIds.includes(item.id) ? "is-featured" : ""}`}
+          >
+            <StarIcon className="h-4 w-4" />
+            {featuredIds.includes(item.id) ? "À la une" : "Mettre à la une"}
+          </button>
           <Link
             href={`/menu/${item.id}/modifier`}
-            className="inline-flex min-h-11 items-center justify-center gap-2 border-b border-ink/30 px-1 text-sm font-semibold text-ink transition-colors hover:text-brand"
+            className="menu-detail__edit"
           >
             <PencilIcon className="h-4 w-4" />
             Corriger la fiche
@@ -86,9 +98,9 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
 
       <section
         aria-labelledby="dish-title"
-        className="grid items-start gap-10 xl:grid-cols-[minmax(0,1.08fr)_minmax(24rem,0.92fr)] xl:gap-14"
+        className="menu-detail__hero"
       >
-        <div className="page-reveal__item xl:sticky xl:top-24" style={{ animationDelay: "100ms" }}>
+        <div className="menu-detail__media page-reveal__item" style={{ animationDelay: "100ms" }}>
           <DishGallery
             key={`${item.id}:${JSON.stringify(photos)}`}
             dishName={item.name}
@@ -97,8 +109,8 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
           />
         </div>
 
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "140ms" }}>
+        <div className="menu-detail__panel">
+          <div className="menu-detail__chips page-reveal__item" style={{ animationDelay: "140ms" }}>
             <p className="eyebrow text-brand">{category?.name ?? "Catégorie inconnue"}</p>
             <StatusBadge tone={availabilityTone(item.availability)}>
               {availabilityLabel(item.availability)}
@@ -109,29 +121,29 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
           </div>
           <h1
             id="dish-title"
-            className="mt-4 max-w-2xl break-words font-display text-5xl leading-[0.95] text-ink sm:text-6xl xl:text-7xl page-reveal__item"
+            className="menu-detail__title page-reveal__item"
             style={{ animationDelay: "180ms" }}
           >
             {item.name}
           </h1>
           <p
-            className="mt-5 max-w-xl text-base leading-7 text-ink-soft page-reveal__item"
+            className="menu-detail__text page-reveal__item"
             style={{ animationDelay: "230ms" }}
           >
             {item.description || "Aucune description renseignée pour ce plat."}
           </p>
 
           <div
-            className="mt-7 flex flex-wrap items-end justify-between gap-4 border-y border-border/80 py-5 page-reveal__item"
+            className="menu-detail__price-row page-reveal__item"
             style={{ animationDelay: "280ms" }}
           >
             <div>
               <p className="eyebrow text-ink-soft">Prix à la carte</p>
-              <p className="mt-1 font-display text-5xl leading-none text-forest tabular-nums sm:text-6xl">
+              <p className="menu-detail__price">
                 {formatXofAmount(item.unitPriceCents, item.currency)}
               </p>
             </div>
-            <div className="text-right text-sm text-ink-soft">
+            <div className="menu-detail__meta">
               <p>{formatPrepMinutes(item.prepMinutes)}</p>
               <p className="mt-1">
                 {optionChoiceCount(item)} choix · {photos.length} photo{photos.length === 1 ? "" : "s"}

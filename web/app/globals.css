@@ -4420,3 +4420,199 @@
     box-shadow: 0 6px 14px -10px rgba(20, 39, 29, 0.6);
   }
 }
+
+@layer components {
+  .menu-vitrine-card__featured {
+    position: absolute;
+    left: 0.7rem;
+    bottom: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sun) 88%, white);
+    padding: 0.28rem 0.55rem;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--forest-strong);
+  }
+
+  .menu-detail__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    padding-bottom: 1rem;
+  }
+
+  .menu-detail__back {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: color var(--duration-quick-token) ease-out;
+  }
+
+  .menu-detail__back:hover {
+    color: var(--brand);
+  }
+
+  .menu-detail__bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .menu-detail__pin {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    padding: 0 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition:
+      background-color var(--duration-quick-token) ease-out,
+      color var(--duration-quick-token) ease-out;
+  }
+
+  .menu-detail__pin:hover {
+    background: var(--sun-soft);
+    color: var(--ink);
+  }
+
+  .menu-detail__pin.is-featured {
+    border-color: color-mix(in srgb, var(--sun) 70%, var(--ink));
+    background: var(--sun);
+    color: var(--forest-strong);
+  }
+
+  .menu-detail__edit {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    padding: 0 0.25rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: color var(--duration-quick-token) ease-out;
+  }
+
+  .menu-detail__edit:hover {
+    color: var(--brand);
+  }
+
+  .menu-detail__hero {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1280px) {
+    .menu-detail__hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(24rem, 0.95fr);
+      gap: 3rem;
+    }
+
+    .menu-detail__media {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .menu-detail__panel {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    border-radius: 1.5rem;
+    background: color-mix(in srgb, var(--surface) 45%, white);
+    padding: 1.25rem;
+    box-shadow: 0 22px 44px -38px rgba(20, 39, 29, 0.6);
+  }
+
+  @media (min-width: 640px) {
+    .menu-detail__panel {
+      padding: 1.75rem;
+    }
+  }
+
+  .menu-detail__panel::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    content: "";
+    background: linear-gradient(90deg, var(--brand), var(--sun), transparent);
+  }
+
+  .menu-detail__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .menu-detail__title {
+    margin-top: 0.75rem;
+    overflow-wrap: anywhere;
+    font-family: var(--display-family);
+    font-size: clamp(2.5rem, 5vw, 3.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .menu-detail__text {
+    margin-top: 0.9rem;
+    max-width: 34rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .menu-detail__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    padding: 0.9rem 0;
+  }
+
+  .menu-detail__price {
+    font-family: var(--display-family);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1;
+    color: var(--forest);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .menu-detail__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    text-align: right;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+}
