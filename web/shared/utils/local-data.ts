@@ -144,6 +144,12 @@ export const localDataStores: LocalDataStore[] = [
     purpose: "Actions sensibles enregistrées sur cet appareil, avec auteur.",
     personal: true,
   },
+  {
+    key: "restaumanager.shell-tour",
+    label: "Visite guidée",
+    purpose: "Étapes de découverte déjà vues sur cet appareil.",
+    personal: false,
+  },
 ];
 
 export const cookieNoticeStorageKey = "restaumanager.cookie-notice.v1";

@@ -5,7 +5,8 @@ import { useSyncExternalStore } from "react";
 import { useLocalSettings } from "../hooks/use-local-settings";
 import { SettingsPageHeader } from "./settings-page-header";
 import { activeModuleCount, modeLabels } from "../services/settings-rules";
-import { CheckIcon, DownloadIcon, SyncIcon } from "@/shared/components/icons";
+import { CheckIcon, DownloadIcon, SparkIcon, SyncIcon } from "@/shared/components/icons";
+import { restartShellTour } from "@/shared/components/shell-tour";
 import { localDataStores, presentLocalDataKeys } from "@/shared/utils/local-data";
 import {
   LedgerField,
@@ -200,6 +201,14 @@ export function HelpCenter() {
           </LedgerSection>
 
           <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => restartShellTour()}
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+            >
+              <SparkIcon className="h-4 w-4" />
+              Revoir la visite
+            </button>
             <Link
               href="/parametres/journal"
               className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"

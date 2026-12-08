@@ -8,6 +8,7 @@ import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import { navItems, navigationSections, type NavItem } from "@/shared/lib/navigation";
 import { ActivityBell } from "./activity-bell";
 import { CommandPalette } from "./command-palette";
+import { ShellTour } from "./shell-tour";
 import {
   ChevronLeftIcon,
   HomeIcon,
@@ -556,6 +557,7 @@ export function AppShell({
       </nav>
 
       {paletteOpen ? <CommandPalette onClose={() => setPaletteOpenedAt(null)} /> : null}
+      <ShellTour />
     </div>
   );
 }

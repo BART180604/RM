@@ -337,6 +337,19 @@
     animation: mobile-more-rise 240ms var(--ease-editorial-token) both;
   }
 
+  .shell-tour {
+    animation: mobile-more-rise 300ms var(--ease-editorial-token) both;
+  }
+
+  .shell-tour__step {
+    animation: tour-step 260ms var(--ease-editorial-token) both;
+  }
+
+  @keyframes tour-step {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
   @media (min-width: 640px) {
     .activity-popover {
       transform-origin: top right;
@@ -1931,7 +1944,9 @@
   .command-palette__backdrop,
   .command-palette__panel,
   .mobile-more__panel,
-  .activity-popover {
+  .activity-popover,
+  .shell-tour,
+  .shell-tour__step {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
