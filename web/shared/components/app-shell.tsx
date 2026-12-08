@@ -83,7 +83,7 @@ function SidebarNavItem({
     <>
       <Icon className="h-5 w-5" />
       <span className={compact ? "sr-only" : ""}>{item.label}</span>
-      {!item.available && !compact ? (
+      {item.available === false && !compact ? (
         <span className="ml-auto text-xs font-medium uppercase tracking-micro opacity-80">
           À venir
         </span>
@@ -91,7 +91,7 @@ function SidebarNavItem({
     </>
   );
 
-  if (!item.available) {
+  if (item.available === false) {
     return (
       <span
         className={`${className} cursor-not-allowed opacity-60`}
@@ -129,7 +129,7 @@ function MobileNavItem({
     active ? "text-brand" : "text-ink-soft hover:text-ink"
   }`;
 
-  if (!item.available) {
+  if (item.available === false) {
     return (
       <span className={`${className} opacity-55`} aria-disabled="true" title="Disponible dans un prochain lot">
         <Icon className="h-5 w-5" />
@@ -488,7 +488,7 @@ export function AppShell({
                       </>
                     );
 
-                    if (!item.available) {
+                    if (item.available === false) {
                       return (
                         <span
                           key={item.href}
