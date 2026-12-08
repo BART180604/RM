@@ -4616,3 +4616,100 @@
     color: var(--ink-soft);
   }
 }
+
+@layer components {
+  .menu-editorial-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    padding-bottom: 1.1rem;
+  }
+
+  .menu-editorial-header__kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow-token);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .menu-editorial-header__kicker span {
+    display: inline-block;
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .menu-editorial-header__title {
+    margin-top: 0.5rem;
+    max-width: 48rem;
+    font-family: var(--display-family);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.02;
+    color: var(--ink);
+  }
+
+  .menu-editorial-header__text {
+    margin-top: 0.6rem;
+    max-width: 42rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .menu-editorial-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.8rem;
+  }
+
+  .menu-editorial-header__action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .menu-editorial-header__back {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 0 1.1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color var(--duration-quick-token) ease-out;
+  }
+
+  .menu-editorial-header__back:hover {
+    background: var(--inset-surface);
+  }
+
+  .menu-editorial-header__link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.4rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    padding: 0 0.25rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: color var(--duration-quick-token) ease-out;
+  }
+
+  .menu-editorial-header__link:hover {
+    color: var(--brand);
+  }
+}

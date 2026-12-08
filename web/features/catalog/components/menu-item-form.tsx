@@ -40,6 +40,7 @@ import {
   TextField,
 } from "@/shared/components/ui";
 import { MenuStorageWarning } from "./menu-storage-warning";
+import { MenuEditorialHeader } from "./menu-editorial-header";
 
 let fallbackCounter = 0;
 
@@ -345,27 +346,19 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
-            {formMenuName} · Fiche plat
-          </p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            {item ? "Corriger la fiche du plat" : "Inscrire un plat à la carte"}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Un nom, un prix entier, une catégorie ouverte. Les options précisent les choix
-            obligatoires et les suppléments sans jamais réécrire une commande passée.
-          </p>
-        </div>
-        <Link
-          href={item ? `/menu/${item.id}` : "/menu"}
-          className="page-reveal__item inline-flex min-h-11 items-center justify-center border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          {item ? "Retour à la fiche" : "Retour à la carte"}
-        </Link>
-      </header>
+      <MenuEditorialHeader
+        kicker={`${formMenuName} · Fiche plat`}
+        title={item ? "Corriger la fiche du plat" : "Inscrire un plat à la carte"}
+        description="Un nom, un prix entier, une catégorie ouverte. Les options précisent les choix obligatoires et les suppléments sans jamais réécrire une commande passée."
+        action={
+          <Link
+            href={item ? `/menu/${item.id}` : "/menu"}
+            className="menu-editorial-header__back"
+          >
+            {item ? "Retour à la fiche" : "Retour à la carte"}
+          </Link>
+        }
+      />
 
       <MenuStorageWarning issues={menu.storageIssues} />
       {error ? (
@@ -809,7 +802,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
             Les changements restent sur cet appareil. Les photos ne sont pas envoyées et aucune
             mise à jour n&apos;est déclenchée.
           </p>
-          <Button type="submit" variant="terracotta" size="lg" disabled={isSaving}>
+          <Button type="submit" variant="primary" size="lg" disabled={isSaving}>
             {isSaving ? "Enregistrement…" : item ? "Enregistrer les corrections" : "Créer le plat"}
           </Button>
         </div>

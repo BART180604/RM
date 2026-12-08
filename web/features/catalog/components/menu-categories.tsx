@@ -36,6 +36,7 @@ import {
   TextField,
 } from "@/shared/components/ui";
 import { MenuStorageWarning } from "./menu-storage-warning";
+import { MenuEditorialHeader } from "./menu-editorial-header";
 
 let fallbackCounter = 0;
 
@@ -200,35 +201,26 @@ export function MenuCategories() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>
-            {activeMenuName} · Catégories
-          </p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            L&apos;ordre de la carte se décide, il ne s&apos;efface pas.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Créez, renommez, réordonnez et fermez des catégories. Une fermeture garde son motif et
-            son historique ; aucun plat n&apos;est supprimé.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
+      <MenuEditorialHeader
+        kicker={`${activeMenuName} · Catégories`}
+        title="L'ordre de la carte se décide, il ne s'efface pas."
+        description="Créez, renommez, réordonnez et fermez des catégories. Une fermeture garde son motif et son historique ; aucun plat n'est supprimé."
+        meta={
+          <>
             <DemoNote />
             <span className="text-xs text-ink-soft">
               {openCount} catégorie{openCount > 1 ? "s" : ""} ouverte{openCount > 1 ? "s" : ""} sur{" "}
               {menu.categories.length}.
             </span>
-          </div>
-        </div>
-        <Link
-          href="/menu"
-          className="page-reveal__item inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          style={{ animationDelay: "300ms" }}
-        >
-          Retour à la carte
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+          </>
+        }
+        action={
+          <Link href="/menu" className="menu-editorial-header__back">
+            Retour à la carte
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       <MenuStorageWarning issues={menu.storageIssues} />
       {error ? (
