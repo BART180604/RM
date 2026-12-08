@@ -40,7 +40,7 @@ import {
   TextField,
 } from "@/shared/components/ui";
 import { MenuStorageWarning } from "./menu-storage-warning";
-import { MenuEditorialHeader } from "./menu-editorial-header";
+import { EditorialHeader } from "@/shared/components/ui";
 
 let fallbackCounter = 0;
 
@@ -346,14 +346,14 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
 
   return (
     <div className="space-y-10">
-      <MenuEditorialHeader
+      <EditorialHeader
         kicker={`${formMenuName} · Fiche plat`}
         title={item ? "Corriger la fiche du plat" : "Inscrire un plat à la carte"}
         description="Un nom, un prix entier, une catégorie ouverte. Les options précisent les choix obligatoires et les suppléments sans jamais réécrire une commande passée."
         action={
           <Link
             href={item ? `/menu/${item.id}` : "/menu"}
-            className="menu-editorial-header__back"
+            className="editorial-header__back"
           >
             {item ? "Retour à la fiche" : "Retour à la carte"}
           </Link>

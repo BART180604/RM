@@ -214,3 +214,78 @@ export function calculateCorrectedCents(payment: Payment, corrections: PaymentCo
     .filter((correction) => correction.paymentId === payment.id)
     .reduce((total, correction) => total + correction.amountCents, 0);
 }
+
+export type RegisterTotals = {
+  orderCount: number;
+  totalCents: number;
+  coveredCents: number;
+  pendingCents: number;
+  remainingCents: number;
+  settledOrders: number;
+  partialOrders: number;
+  unpaidOrders: number;
+  anomalies: number;
+};
+
+/**
+ * Agrège les commandes affichées à la caisse : montants entiers, paiements
+ * reconnus seulement, en attente séparés, et commandes en anomalie comptées
+ * sans faire échouer toute la page.
+ */
+export function registerTotals(
+  entries: readonly { totalCents: number; payments: readonly Payment[] }[],
+): RegisterTotals {
+  let totalCents = 0;
+  let coveredCents = 0;
+  let pendingCents = 0;
+  let remainingCents = 0;
+  let settledOrders = 0;
+  let partialOrders = 0;
+  let unpaidOrders = 0;
+  let anomalies = 0;
+
+  for (const entry of entries) {
+    assertXofAmount(entry.totalCents, "XOF", "Total commande");
+    const covered = entry.payments.reduce(
+      (sum, payment) => {
+        assertXofAmount(payment.amountCents, payment.currency, "Montant du paiement");
+        return isRecognized(payment.status) ? sum + payment.amountCents : sum;
+      },
+      0,
+    );
+    const pending = entry.payments.reduce(
+      (sum, payment) => (payment.status === "EN_ATTENTE" ? sum + payment.amountCents : sum),
+      0,
+    );
+
+    totalCents += entry.totalCents;
+    coveredCents += covered;
+    pendingCents += pending;
+
+    if (covered > entry.totalCents) {
+      anomalies += 1;
+    } else {
+      remainingCents += entry.totalCents - covered;
+    }
+
+    if (covered >= entry.totalCents) {
+      settledOrders += 1;
+    } else if (covered > 0) {
+      partialOrders += 1;
+    } else {
+      unpaidOrders += 1;
+    }
+  }
+
+  return {
+    orderCount: entries.length,
+    totalCents,
+    coveredCents,
+    pendingCents,
+    remainingCents,
+    settledOrders,
+    partialOrders,
+    unpaidOrders,
+    anomalies,
+  };
+}

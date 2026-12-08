@@ -6,6 +6,7 @@ import {
   calculateRemainingCents,
   createPayment,
   createPaymentCorrection,
+  registerTotals,
   validateAllocations,
   visiblePaymentOutcome,
 } from "../features/payments/services/payment-rules";
@@ -89,5 +90,54 @@ describe("encaissement et répartition", () => {
     assert.equal(correction.paymentId, payment.id);
     assert.equal(correction.reason, "Erreur de montant saisie");
     assert.equal(calculateCorrectedCents(payment, [correction]), 500);
+  });
+});
+
+describe("totaux du registre de caisse", () => {
+  it("additionne des montants entiers en séparant confirmé et en attente", () => {
+    const totals = registerTotals([
+      { totalCents: 5000, payments: [cashPayment(5000)] },
+      { totalCents: 5000, payments: [cashPayment(2000), providerPayment(1000)] },
+    ]);
+    assert.equal(totals.orderCount, 2);
+    assert.equal(totals.totalCents, 10000);
+    assert.equal(totals.coveredCents, 7000);
+    assert.equal(totals.pendingCents, 1000);
+    assert.equal(totals.remainingCents, 3000);
+    assert.equal(totals.settledOrders, 1);
+    assert.equal(totals.partialOrders, 1);
+    assert.equal(totals.unpaidOrders, 0);
+    assert.equal(totals.anomalies, 0);
+  });
+
+  it("compte une commande sans paiement comme non réglée", () => {
+    const totals = registerTotals([{ totalCents: 2500, payments: [] }]);
+    assert.equal(totals.unpaidOrders, 1);
+    assert.equal(totals.remainingCents, 2500);
+  });
+
+  it("signale un dépassement sans additionner de reste négatif", () => {
+    const totals = registerTotals([{ totalCents: 1000, payments: [cashPayment(1500)] }]);
+    assert.equal(totals.anomalies, 1);
+    assert.equal(totals.remainingCents, 0);
+    assert.equal(totals.coveredCents, 1500);
+  });
+
+  it("retourne des zéros pour un registre vide", () => {
+    assert.deepEqual(registerTotals([]), {
+      orderCount: 0,
+      totalCents: 0,
+      coveredCents: 0,
+      pendingCents: 0,
+      remainingCents: 0,
+      settledOrders: 0,
+      partialOrders: 0,
+      unpaidOrders: 0,
+      anomalies: 0,
+    });
+  });
+
+  it("refuse un montant non entier", () => {
+    assert.throws(() => registerTotals([{ totalCents: 1000.5, payments: [] }]));
   });
 });

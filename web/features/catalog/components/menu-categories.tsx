@@ -36,7 +36,7 @@ import {
   TextField,
 } from "@/shared/components/ui";
 import { MenuStorageWarning } from "./menu-storage-warning";
-import { MenuEditorialHeader } from "./menu-editorial-header";
+import { EditorialHeader } from "@/shared/components/ui";
 
 let fallbackCounter = 0;
 
@@ -201,7 +201,7 @@ export function MenuCategories() {
 
   return (
     <div className="space-y-10">
-      <MenuEditorialHeader
+      <EditorialHeader
         kicker={`${activeMenuName} · Catégories`}
         title="L'ordre de la carte se décide, il ne s'efface pas."
         description="Créez, renommez, réordonnez et fermez des catégories. Une fermeture garde son motif et son historique ; aucun plat n'est supprimé."
@@ -215,7 +215,7 @@ export function MenuCategories() {
           </>
         }
         action={
-          <Link href="/menu" className="menu-editorial-header__back">
+          <Link href="/menu" className="editorial-header__back">
             Retour à la carte
             <ArrowRightIcon className="h-4 w-4" />
           </Link>

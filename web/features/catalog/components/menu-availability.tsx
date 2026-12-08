@@ -23,7 +23,7 @@ import {
 } from "@/shared/components/ui";
 import { AvailabilityControl } from "./availability-control";
 import { MenuStorageWarning } from "./menu-storage-warning";
-import { MenuEditorialHeader } from "./menu-editorial-header";
+import { EditorialHeader } from "@/shared/components/ui";
 import { MenuThumb } from "./menu-thumb";
 
 export function MenuAvailability() {
@@ -50,7 +50,7 @@ export function MenuAvailability() {
 
   return (
     <div className="space-y-10">
-      <MenuEditorialHeader
+      <EditorialHeader
         kicker={`${activeMenuName} · Service`}
         title="Ce qui manque doit se voir avant le service."
         description="Un plat indisponible demande un motif, reste dans la carte et n'est plus proposé à la commande. La remise en service reste une décision de l'exploitant."
@@ -65,10 +65,10 @@ export function MenuAvailability() {
         }
         action={
           <>
-            <Link href="/menu/categories" className="menu-editorial-header__link">
+            <Link href="/menu/categories" className="editorial-header__link">
               Catégories
             </Link>
-            <Link href="/menu" className="menu-editorial-header__back">
+            <Link href="/menu" className="editorial-header__back">
               Retour à la carte
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
