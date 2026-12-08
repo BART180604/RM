@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, ClockIcon, ProductionIcon } from "@/shared/components/icons";
-import { Card, CardContent, CardHeader, DemoNote, EmptyState, EditorialHeader, StatusBadge } from "@/shared/components/ui";
+import { DemoNote, EmptyState, EditorialHeader, StatusBadge } from "@/shared/components/ui";
 import { useLocalDrafts } from "@/features/orders/hooks/use-local-drafts";
 import { demoOrders } from "@/features/orders/services/demo-orders";
 import {
@@ -100,31 +100,35 @@ export function ProductionDetail({ id }: { id: string }) {
         </p>
       </div>
 
-      <Card>
-        <CardHeader
-          title="Quantités suivies séparément"
-          description="Prévu, préparé, vendu et restant ne sont pas fusionnés. Le restant n’est pas une perte."
-          action={<StatusBadge tone="warning">À statuer : {summary.toReviewQuantity}</StatusBadge>}
-        />
-        <CardContent className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="ledger-panel">
+        <div className="ledger-panel__head">
+          <div>
+            <h2 className="ledger-panel__title">Quantités suivies séparément</h2>
+            <p className="ledger-panel__desc">Prévu, préparé, vendu et restant ne sont pas fusionnés. Le restant n’est pas une perte.</p>
+          </div>
+          <StatusBadge tone="warning">À statuer : {summary.toReviewQuantity}</StatusBadge>
+        </div>
+        <div className="ledger-panel__body grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Metric label="Prévu" value={summary.targetQuantity} detail={`Suggestion : ${summary.suggestedQuantity} parts`} />
           <Metric label="Préparé" value={summary.preparedQuantity} detail={`${batches.length} lot${batches.length > 1 ? "s" : ""} enregistré${batches.length > 1 ? "s" : ""}`} />
           <Metric label="Vendu" value={summary.soldQuantity} detail="Portions remises explicitement" />
           <Metric label="Restant" value={summary.remainingQuantity} detail={`Dont ${summary.reservedPendingQuantity} réservées en attente`} />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
         <div className="space-y-5">
-          <Card>
-            <CardHeader
-              title="Commandes à préparer"
-              description="Les options et instructions proviennent des lignes figées au moment de la commande."
-              action={<StatusBadge tone="neutral">{rows.length} affectation{rows.length > 1 ? "s" : ""}</StatusBadge>}
-            />
-            <CardContent className="space-y-3">
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Commandes à préparer</h2>
+                <p className="ledger-panel__desc">Les options et instructions proviennent des lignes figées au moment de la commande.</p>
+              </div>
+              <StatusBadge tone="neutral">{rows.length} affectation{rows.length > 1 ? "s" : ""}</StatusBadge>
+            </div>
+            <div className="ledger-panel__body space-y-3">
               {rows.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border bg-inset p-4 text-sm text-ink-soft">
+                <p className="ledger-panel__empty">
                   Aucune commande affectée à ce plat. La préparation peut rester anticipée.
                 </p>
               ) : (
@@ -169,17 +173,19 @@ export function ProductionDetail({ id }: { id: string }) {
                   </article>
                 ))
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader
-              title="Lots préparés"
-              description="Chaque lot conserve son heure, sa référence et sa date limite si elle est connue."
-            />
-            <CardContent className="space-y-3">
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Lots préparés</h2>
+                <p className="ledger-panel__desc">Chaque lot conserve son heure, sa référence et sa date limite si elle est connue.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body space-y-3">
               {batches.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border bg-inset p-4 text-sm text-ink-soft">
+                <p className="ledger-panel__empty">
                   Aucun lot enregistré. Utilisez « Enregistrer une production » pour saisir une quantité produite.
                 </p>
               ) : (
@@ -227,18 +233,20 @@ export function ProductionDetail({ id }: { id: string }) {
                   );
                 })
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </div>
 
         <div className="space-y-5">
-          <Card>
-            <CardHeader
-              title="Origine de la suggestion"
-              description="Suggestion calculée, modifiable, jamais imposée."
-              action={<StatusBadge tone="neutral">{suggestion.quantity} parts</StatusBadge>}
-            />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Origine de la suggestion</h2>
+                <p className="ledger-panel__desc">Suggestion calculée, modifiable, jamais imposée.</p>
+              </div>
+              <StatusBadge tone="neutral">{suggestion.quantity} parts</StatusBadge>
+            </div>
+            <div className="ledger-panel__body">
               {suggestion.orderIds.length === 0 ? (
                 <p className="text-sm text-ink-soft">
                   Aucune commande confirmée pour ce produit et ce service : la quantité prévue est une anticipation.
@@ -256,22 +264,24 @@ export function ProductionDetail({ id }: { id: string }) {
               <p className="mt-4 text-xs leading-5 text-ink-soft">
                 Les brouillons et commandes annulées sont exclus. Les quatre états de la commande restent indépendants.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader
-              title="Restantes à statuer"
-              description="Suivre comme invendu ou déclarer une perte : le choix reste à l’exploitant."
-              action={<StatusBadge tone="warning">{summary.toReviewQuantity} à statuer</StatusBadge>}
-            />
-            <CardContent className="space-y-4">
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Restantes à statuer</h2>
+                <p className="ledger-panel__desc">Suivre comme invendu ou déclarer une perte : le choix reste à l’exploitant.</p>
+              </div>
+              <StatusBadge tone="warning">{summary.toReviewQuantity} à statuer</StatusBadge>
+            </div>
+            <div className="ledger-panel__body space-y-4">
               <dl className="grid grid-cols-2 gap-2">
-                <div className="rounded-2xl bg-inset px-3 py-2">
+                <div className="ledger-panel__inset">
                   <dt className="text-xs text-ink-soft">Invendus suivis</dt>
                   <dd className="font-display text-lg text-forest tabular-nums">{summary.unsoldQuantity}</dd>
                 </div>
-                <div className="rounded-2xl bg-inset px-3 py-2">
+                <div className="ledger-panel__inset">
                   <dt className="text-xs text-ink-soft">Pertes déclarées</dt>
                   <dd className="font-display text-lg text-forest tabular-nums">{summary.lostQuantity}</dd>
                 </div>
@@ -290,12 +300,17 @@ export function ProductionDetail({ id }: { id: string }) {
               <p className="text-xs leading-5 text-ink-soft">
                 Aucune revente automatique n’est proposée : la décision revient à l’exploitant.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader title="Historique" description="Confirmations et déclarations horodatées." />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Historique</h2>
+                <p className="ledger-panel__desc">Confirmations et déclarations horodatées.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body">
               <ul className="space-y-3">
                 {plan.confirmedAt ? (
                   <li className="flex gap-3 text-sm">
@@ -320,8 +335,8 @@ export function ProductionDetail({ id }: { id: string }) {
                   </li>
                 ))}
               </ul>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </div>
       </div>
     </div>

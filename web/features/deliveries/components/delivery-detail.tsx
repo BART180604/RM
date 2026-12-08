@@ -12,9 +12,6 @@ import { formatAmount } from "@/features/orders";
 import { ArrowRightIcon, DeliveryIcon } from "@/shared/components/icons";
 import {
   Button,
-  Card,
-  CardContent,
-  CardHeader,
   DemoNote,
   EmptyState,
   EditorialHeader,
@@ -129,13 +126,15 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
         </p>
       </div>
 
-      <Card>
-        <CardHeader
-          title="Détails de la livraison"
-          description="Les informations saisies restent lisibles, sans géolocalisation permanente ni carte."
-          action={<StatusBadge tone="neutral">{delivery.orderId}</StatusBadge>}
-        />
-        <CardContent>
+      <section className="ledger-panel">
+        <div className="ledger-panel__head">
+          <div>
+            <h2 className="ledger-panel__title">Détails de la livraison</h2>
+            <p className="ledger-panel__desc">Les informations saisies restent lisibles, sans géolocalisation permanente ni carte.</p>
+          </div>
+          <StatusBadge tone="neutral">{delivery.orderId}</StatusBadge>
+        </div>
+        <div className="ledger-panel__body">
           <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
             <div>
               <dt className="text-xs font-semibold text-ink-soft">Destination</dt>
@@ -181,15 +180,17 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
               </div>
             ) : null}
           </dl>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader
-          title="Changer le statut"
-          description="Indiquez l’auteur et une note : chaque changement est horodaté dans le suivi."
-        />
-        <CardContent className="space-y-4">
+      <section className="ledger-panel">
+        <div className="ledger-panel__head">
+          <div>
+            <h2 className="ledger-panel__title">Changer le statut</h2>
+            <p className="ledger-panel__desc">Indiquez l’auteur et une note : chaque changement est horodaté dans le suivi.</p>
+          </div>
+        </div>
+        <div className="ledger-panel__body space-y-4">
           <div className="grid gap-4 lg:grid-cols-2">
             <TextField
               id="delivery-actor"
@@ -237,23 +238,23 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
               {error}
             </p>
           ) : null}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader
-          title="Suivi de la livraison"
-          description="Les étapes sont affichées avec leur heure et leur détail, pas seulement par une couleur."
-          action={
-            <StatusBadge tone={deliveryStatusTone(delivery.status)}>
-              {deliveryStatusLabel(delivery.status)}
-            </StatusBadge>
-          }
-        />
-        <CardContent>
+      <section className="ledger-panel">
+        <div className="ledger-panel__head">
+          <div>
+            <h2 className="ledger-panel__title">Suivi de la livraison</h2>
+            <p className="ledger-panel__desc">Les étapes sont affichées avec leur heure et leur détail, pas seulement par une couleur.</p>
+          </div>
+          <StatusBadge tone={deliveryStatusTone(delivery.status)}>
+            {deliveryStatusLabel(delivery.status)}
+          </StatusBadge>
+        </div>
+        <div className="ledger-panel__body">
           <ol className="space-y-3">
             {delivery.timeline.map((event, index) => (
-              <li key={event.id} className="flex flex-wrap items-start gap-3 rounded-2xl bg-inset px-4 py-3">
+              <li key={event.id} className="ledger-panel__inset flex flex-wrap items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-ink">{event.label}</p>
                   <p className="mt-1 text-xs leading-5 text-ink-soft">{event.detail}</p>
@@ -269,8 +270,8 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
               </li>
             ))}
           </ol>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       <Link
         href="/livraisons"
