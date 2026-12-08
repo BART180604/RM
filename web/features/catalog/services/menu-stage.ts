@@ -25,6 +25,30 @@ export type StageSlots = {
   next: number | null;
 };
 
+export type CarouselSelection = {
+  items: CatalogItem[];
+  curated: boolean;
+};
+
+/**
+ * Vitrine : les plats épinglés par l'exploitant d'abord, dans son ordre.
+ * Sans épinglage, une sélection automatique reste affichée mais se déclare
+ * comme telle. Un identifiant inconnu ou sans photo est ignoré.
+ */
+export function carouselSelection(
+  items: readonly CatalogItem[],
+  featuredIds: readonly string[],
+): CarouselSelection {
+  const pool = carouselPool(items);
+  const curated = featuredIds
+    .map((id) => pool.find((item) => item.id === id))
+    .filter((item): item is CatalogItem => item !== undefined);
+  if (curated.length > 0) {
+    return { items: curated, curated: true };
+  }
+  return { items: pool, curated: false };
+}
+
 export function stageSlots(length: number, index: number): StageSlots {
   if (length <= 1) {
     return { previous: null, next: null };

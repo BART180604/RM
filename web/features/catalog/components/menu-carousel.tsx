@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ArrowRightIcon } from "@/shared/components/icons";
+import { ArrowRightIcon, StarIcon } from "@/shared/components/icons";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 import { availabilityLabel, formatPrepMinutes } from "../services/menu-rules";
 import { stageSlots } from "../services/menu-stage";
@@ -12,9 +12,11 @@ import { MenuThumb } from "./menu-thumb";
 export function MenuCarousel({
   items,
   categories,
+  curated,
 }: {
   items: readonly CatalogItem[];
   categories: readonly CatalogCategory[];
+  curated: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -65,6 +67,11 @@ export function MenuCarousel({
     >
       <p className="sr-only" aria-live="polite">
         {current.name}, {currentIndex + 1} sur {items.length}
+      </p>
+
+      <p className="menu-vitrine-carousel__kicker">
+        <StarIcon className="h-3 w-3" />
+        À la une
       </p>
 
       <div
@@ -191,6 +198,12 @@ export function MenuCarousel({
           {currentIndex + 1} / {items.length}
         </p>
       )}
+
+      <p className="menu-vitrine-carousel__hint">
+        {curated
+          ? "Vitrine composée par l'exploitant."
+          : "Sélection automatique : épinglez une spécialité depuis la carte pour composer la vitrine."}
+      </p>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import type { CatalogCategory, CatalogItem } from "../features/catalog/types/catalog.types";
 import {
   carouselPool,
+  carouselSelection,
   categoryCounts,
   hasMenuPhoto,
   pageWindow,
@@ -71,6 +72,22 @@ describe("menu-stage", () => {
     assert.deepEqual(stageSlots(5, 4), { previous: 3, next: 0 });
     assert.deepEqual(stageSlots(1, 0), { previous: null, next: null });
     assert.deepEqual(stageSlots(0, 0), { previous: null, next: null });
+  });
+
+  it("compose la vitrine avec les plats épinglés, sinon automatiquement", () => {
+    const entries = [
+      item({ id: "a", name: "Alpha" }),
+      item({ id: "b", name: "Beta" }),
+      item({ id: "c", name: "Gamma", imagePath: "" }),
+    ];
+
+    const curated = carouselSelection(entries, ["b", "c", "inconnu"]);
+    assert.equal(curated.curated, true);
+    assert.deepEqual(curated.items.map((entry) => entry.id), ["b"]);
+
+    const automatic = carouselSelection(entries, []);
+    assert.equal(automatic.curated, false);
+    assert.deepEqual(automatic.items.map((entry) => entry.id), ["a", "b"]);
   });
 
   it("compte les plats par catégorie en gardant l'ouverture", () => {

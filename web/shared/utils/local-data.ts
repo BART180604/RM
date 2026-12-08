@@ -145,6 +145,12 @@ export const localDataStores: LocalDataStore[] = [
     personal: true,
   },
   {
+    key: "restaumanager.menu-featured",
+    label: "Menu · vitrine",
+    purpose: "Plats épinglés pour le carrousel de la page Menu.",
+    personal: false,
+  },
+  {
     key: "restaumanager.shell-tour",
     label: "Visite guidée",
     purpose: "Étapes de découverte déjà vues sur cet appareil.",

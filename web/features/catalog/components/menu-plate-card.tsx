@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon, PencilIcon } from "@/shared/components/icons";
+import { ArrowRightIcon, PencilIcon, StarIcon } from "@/shared/components/icons";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 import { availabilityLabel } from "../services/menu-rules";
 import type { CatalogItem } from "../types/catalog.types";
@@ -9,16 +9,36 @@ export function MenuPlateCard({
   item,
   categoryName,
   index,
+  featured,
+  onToggleFeatured,
 }: {
   item: CatalogItem;
   categoryName?: string;
   index: number;
+  featured: boolean;
+  onToggleFeatured: (id: string) => void;
 }) {
+  const optionCount = item.optionGroups.length;
+
   return (
     <article
       className="menu-vitrine-card"
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
+      <button
+        type="button"
+        onClick={() => onToggleFeatured(item.id)}
+        aria-pressed={featured}
+        aria-label={
+          featured
+            ? `Retirer ${item.name} de la une`
+            : `Épingler ${item.name} à la une`
+        }
+        className={`menu-vitrine-card__star ${featured ? "is-featured" : ""}`}
+      >
+        <StarIcon className="h-4 w-4" />
+      </button>
+
       <Link
         href={`/menu/${item.id}`}
         className="menu-vitrine-card__media"
@@ -44,7 +64,10 @@ export function MenuPlateCard({
       </Link>
 
       <div className="menu-vitrine-card__body">
-        <p className="menu-vitrine-card__category">{categoryName ?? "La carte"}</p>
+        <p className="menu-vitrine-card__category">
+          {categoryName ?? "La carte"}
+          {optionCount > 0 ? ` · ${optionCount} option${optionCount > 1 ? "s" : ""}` : ""}
+        </p>
         <h3 className="menu-vitrine-card__title">
           <Link href={`/menu/${item.id}`}>{item.name}</Link>
         </h3>

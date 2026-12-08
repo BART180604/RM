@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
+import { useFeaturedMenu } from "../hooks/use-featured-menu";
 import { useLocalMenu } from "../hooks/use-local-menu";
+import { toggleFeaturedId } from "../services/local-featured";
 import { saveMenuCardAndCategory, setActiveMenuId } from "../services/local-menu";
 import {
   createCategory,
@@ -13,7 +15,7 @@ import {
   sortMenuItems,
   validateMenuCardDraft,
 } from "../services/menu-rules";
-import { carouselPool, paginate } from "../services/menu-stage";
+import { carouselSelection, paginate } from "../services/menu-stage";
 import { ArrowRightIcon, MenuIcon, PlusIcon } from "@/shared/components/icons";
 import { DemoNote } from "@/shared/components/ui";
 import { recordActivity } from "@/shared/utils/local-activity";
@@ -33,6 +35,7 @@ function countLabel(count: number, singular: string, plural = `${singular}s`): s
 
 export function MenuOverview() {
   const menu = useLocalMenu();
+  const featuredIds = useFeaturedMenu();
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("TOUTES");
   const [availability, setAvailability] = useState<AvailabilityFilter>("TOUT");
@@ -55,8 +58,11 @@ export function MenuOverview() {
   const paginated = useMemo(() => paginate(visible, page, pageSize), [visible, page]);
   const stats = menuItemStats(menu.items);
   const activeMenu = menu.menus.find((entry) => entry.id === menu.activeMenuId);
-  const pool = useMemo(() => carouselPool(menu.items), [menu.items]);
-  const heroItem = pool[0] ?? menu.items[0];
+  const selection = useMemo(
+    () => carouselSelection(menu.items, featuredIds),
+    [menu.items, featuredIds],
+  );
+  const heroItem = selection.items[0] ?? menu.items[0];
   const categoryNames = useMemo(
     () => new Map(menu.categories.map((category) => [category.id, category.name])),
     [menu.categories],
@@ -117,7 +123,7 @@ export function MenuOverview() {
         }}
       />
 
-      <MenuCarousel items={pool} categories={menu.categories} />
+      <MenuCarousel items={selection.items} curated={selection.curated} categories={menu.categories} />
 
       <section id="carte-complete" aria-labelledby="catalog-title" className="menu-vitrine-catalog scroll-mt-24">
         <div className="menu-vitrine-catalog__head">
@@ -177,6 +183,8 @@ export function MenuOverview() {
                   item={item}
                   categoryName={categoryNames.get(item.categoryId)}
                   index={index}
+                  featured={featuredIds.includes(item.id)}
+                  onToggleFeatured={toggleFeaturedId}
                 />
               ))}
             </div>
