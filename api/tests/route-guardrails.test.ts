@@ -9,6 +9,15 @@ import { reservationRoutes } from '../src/modules/reservations/reservations.rout
 import { userRoutes } from '../src/modules/users/users.routes'
 import { analyticsRoutes } from '../src/modules/analytics/analytics.routes'
 import { buildServiceJournal } from '../src/modules/analytics/analytics.service'
+import { cashRoutes } from '../src/modules/cash/cash.routes'
+import { catalogRoutes } from '../src/modules/catalog/catalog.routes'
+import { deliveryRoutes } from '../src/modules/deliveries/deliveries.routes'
+import { establishmentRoutes } from '../src/modules/establishments/establishments.routes'
+import { expenseRoutes } from '../src/modules/expenses/expenses.routes'
+import { inventoryRoutes } from '../src/modules/inventory/inventory.routes'
+import { paymentRoutes } from '../src/modules/payments/payments.routes'
+import { productionRoutes } from '../src/modules/production/production.routes'
+import { tenantRoutes } from '../src/modules/tenants/tenants.routes'
 import type { TenantContext } from '../src/shared/authorization/context'
 
 const SECRET = 'secret-de-test-suffisamment-long-pour-signer'
@@ -306,6 +315,338 @@ test('le carnet client exige la permission de lecture et un filtre de recherche'
   })
   assert.equal(searched.statusCode, 200)
   assert.deepEqual(JSON.parse(searched.body), { query: { q: 'awa', limit: 20 } })
+
+  await app.close()
+})
+
+test('les routes de paiement séparent enregistrement et confirmation', async () => {
+  const app = await buildTestApp()
+  const recorded: { orderId: string; context: TenantContext }[] = []
+  await app.register(paymentRoutes, {
+    recordPayment: async (input, context) => {
+      recorded.push({ orderId: input.orderId, context })
+      return { id: RESOURCE_ID }
+    },
+    confirmPayment: async () => undefined,
+    cancelPayment: async () => undefined,
+    refundPayment: async () => ({ id: RESOURCE_ID }),
+    confirmRefund: async () => undefined
+  })
+
+  const payload = { method: 'CASH', amountCents: 2000, idempotencyKey: 'paiement-2026-0001' }
+
+  const waiter = await app.inject({
+    method: 'POST',
+    url: `/orders/${RESOURCE_ID}/payments`,
+    headers: headers(app, { roles: ['WAITER'] }),
+    payload
+  })
+  assert.equal(waiter.statusCode, 403)
+
+  const injectedOrder = await app.inject({
+    method: 'POST',
+    url: `/orders/${RESOURCE_ID}/payments`,
+    headers: headers(app),
+    payload: { ...payload, orderId: RESOURCE_ID }
+  })
+  assert.equal(injectedOrder.statusCode, 400)
+
+  const created = await app.inject({
+    method: 'POST',
+    url: `/orders/${RESOURCE_ID}/payments`,
+    headers: headers(app, { roles: ['CASHIER'] }),
+    payload
+  })
+  assert.equal(created.statusCode, 201)
+  assert.equal(recorded.length, 1)
+  assert.equal(recorded[0].orderId, RESOURCE_ID)
+  assert.equal(recorded[0].context.tenantId, TENANT_ID)
+
+  const cashierCannotConfirm = await app.inject({
+    method: 'POST',
+    url: `/payments/${RESOURCE_ID}/confirmation`,
+    headers: headers(app, { roles: ['CASHIER'] }),
+    payload: { providerVerified: true }
+  })
+  assert.equal(cashierCannotConfirm.statusCode, 403)
+
+  const confirmed = await app.inject({
+    method: 'POST',
+    url: `/payments/${RESOURCE_ID}/confirmation`,
+    headers: headers(app),
+    payload: { providerVerified: true }
+  })
+  assert.equal(confirmed.statusCode, 204)
+
+  await app.close()
+})
+
+test('la caisse exige les permissions d ouverture et de clôture', async () => {
+  const app = await buildTestApp()
+  const closed: string[] = []
+  await app.register(cashRoutes, {
+    openSession: async () => ({ id: RESOURCE_ID }),
+    closeSession: async (sessionId) => {
+      closed.push(sessionId)
+    }
+  })
+
+  const waiter = await app.inject({
+    method: 'POST',
+    url: '/cash/sessions',
+    headers: headers(app, { roles: ['WAITER'] }),
+    payload: { openingAmountCents: 10000 }
+  })
+  assert.equal(waiter.statusCode, 403)
+
+  const opened = await app.inject({
+    method: 'POST',
+    url: '/cash/sessions',
+    headers: headers(app, { roles: ['CASHIER'] }),
+    payload: { openingAmountCents: 10000 }
+  })
+  assert.equal(opened.statusCode, 201)
+
+  const invalidCount = await app.inject({
+    method: 'POST',
+    url: `/cash/sessions/${RESOURCE_ID}/closure`,
+    headers: headers(app, { roles: ['CASHIER'] }),
+    payload: { countedAmountCents: -5 }
+  })
+  assert.equal(invalidCount.statusCode, 400)
+
+  const closedResponse = await app.inject({
+    method: 'POST',
+    url: `/cash/sessions/${RESOURCE_ID}/closure`,
+    headers: headers(app, { roles: ['CASHIER'] }),
+    payload: { countedAmountCents: 9800, reason: 'Écart de rendu' }
+  })
+  assert.equal(closedResponse.statusCode, 204)
+  assert.deepEqual(closed, [RESOURCE_ID])
+
+  await app.close()
+})
+
+test('un coursier ne peut pas affecter un coursier', async () => {
+  const app = await buildTestApp()
+  await app.register(deliveryRoutes, {
+    createDelivery: async () => ({ id: RESOURCE_ID }),
+    assignCourier: async () => undefined,
+    transitionDelivery: async () => undefined
+  })
+
+  const forbidden = await app.inject({
+    method: 'POST',
+    url: `/deliveries/${RESOURCE_ID}/assignment`,
+    headers: headers(app, { roles: ['COURIER'] }),
+    payload: { courierId: USER_ID }
+  })
+  assert.equal(forbidden.statusCode, 403)
+
+  const assigned = await app.inject({
+    method: 'POST',
+    url: `/deliveries/${RESOURCE_ID}/assignment`,
+    headers: headers(app),
+    payload: { courierId: USER_ID }
+  })
+  assert.equal(assigned.statusCode, 204)
+
+  await app.close()
+})
+
+test('une dépense exige un montant entier positif', async () => {
+  const app = await buildTestApp()
+  await app.register(expenseRoutes, {
+    recordExpense: async () => ({ id: RESOURCE_ID }),
+    cancelExpense: async () => undefined
+  })
+
+  const payload = {
+    category: 'INGREDIENTS',
+    amountCents: 2500,
+    spentAt: '2026-12-08T09:00:00.000Z',
+    paidFrom: 'CASH'
+  }
+
+  const waiter = await app.inject({
+    method: 'POST',
+    url: '/expenses',
+    headers: headers(app, { roles: ['WAITER'] }),
+    payload
+  })
+  assert.equal(waiter.statusCode, 403)
+
+  const decimal = await app.inject({
+    method: 'POST',
+    url: '/expenses',
+    headers: headers(app, { roles: ['CASHIER'] }),
+    payload: { ...payload, amountCents: 2500.5 }
+  })
+  assert.equal(decimal.statusCode, 400)
+
+  const recorded = await app.inject({
+    method: 'POST',
+    url: '/expenses',
+    headers: headers(app, { roles: ['CASHIER'] }),
+    payload
+  })
+  assert.equal(recorded.statusCode, 201)
+
+  await app.close()
+})
+
+test('la carte exige la permission de gestion et un prix entier', async () => {
+  const app = await buildTestApp()
+  await app.register(catalogRoutes, {
+    createProduct: async () => ({ id: RESOURCE_ID }),
+    changeProductAvailability: async () => undefined,
+    closeCategory: async () => undefined
+  })
+
+  const payload = { categoryId: RESOURCE_ID, name: 'Poulet braisé', priceCents: 2500 }
+
+  const cook = await app.inject({
+    method: 'POST',
+    url: '/catalog/products',
+    headers: headers(app, { roles: ['COOK'] }),
+    payload
+  })
+  assert.equal(cook.statusCode, 403)
+
+  const decimal = await app.inject({
+    method: 'POST',
+    url: '/catalog/products',
+    headers: headers(app),
+    payload: { ...payload, priceCents: 2500.5 }
+  })
+  assert.equal(decimal.statusCode, 400)
+
+  const created = await app.inject({
+    method: 'POST',
+    url: '/catalog/products',
+    headers: headers(app),
+    payload
+  })
+  assert.equal(created.statusCode, 201)
+
+  await app.close()
+})
+
+test('la production sépare planification et confirmation', async () => {
+  const app = await buildTestApp()
+  await app.register(productionRoutes, {
+    createPlan: async () => ({ id: RESOURCE_ID }),
+    confirmPlan: async () => undefined,
+    recordBatch: async () => ({ id: RESOURCE_ID }),
+    declareWaste: async () => undefined
+  })
+
+  const plan = {
+    productId: RESOURCE_ID,
+    serviceDate: '2026-12-08',
+    serviceLabel: 'Déjeuner',
+    targetQuantity: 10
+  }
+
+  const planned = await app.inject({
+    method: 'POST',
+    url: '/production/plans',
+    headers: headers(app, { roles: ['COOK'] }),
+    payload: plan
+  })
+  assert.equal(planned.statusCode, 201)
+
+  const cookCannotConfirm = await app.inject({
+    method: 'POST',
+    url: `/production/plans/${RESOURCE_ID}/confirmation`,
+    headers: headers(app, { roles: ['COOK'] }),
+    payload: { targetQuantity: 10 }
+  })
+  assert.equal(cookCannotConfirm.statusCode, 403)
+
+  const confirmed = await app.inject({
+    method: 'POST',
+    url: `/production/plans/${RESOURCE_ID}/confirmation`,
+    headers: headers(app),
+    payload: { targetQuantity: 10 }
+  })
+  assert.equal(confirmed.statusCode, 204)
+
+  await app.close()
+})
+
+test('un mouvement de stock exige la permission d ajustement et refuse un tenant injecté', async () => {
+  const app = await buildTestApp()
+  await app.register(inventoryRoutes, {
+    recordMovement: async () => ({ id: RESOURCE_ID }),
+    recordPhysicalCount: async () => ({ movementId: null })
+  })
+
+  const payload = { ingredientId: RESOURCE_ID, type: 'INTAKE', quantity: 5 }
+
+  const cook = await app.inject({
+    method: 'POST',
+    url: '/inventory/movements',
+    headers: headers(app, { roles: ['COOK'] }),
+    payload
+  })
+  assert.equal(cook.statusCode, 403)
+
+  const injected = await app.inject({
+    method: 'POST',
+    url: '/inventory/movements',
+    headers: headers(app),
+    payload: { ...payload, tenantId: TENANT_ID }
+  })
+  assert.equal(injected.statusCode, 400)
+
+  const recorded = await app.inject({
+    method: 'POST',
+    url: '/inventory/movements',
+    headers: headers(app),
+    payload
+  })
+  assert.equal(recorded.statusCode, 201)
+
+  await app.close()
+})
+
+test('seul un propriétaire gère les tenants et les établissements', async () => {
+  const app = await buildTestApp()
+  await app.register(tenantRoutes, {
+    createTenant: async () => ({ id: RESOURCE_ID }),
+    suspendTenant: async () => undefined,
+    reactivateTenant: async () => undefined
+  })
+  await app.register(establishmentRoutes, {
+    createEstablishment: async () => ({ id: RESOURCE_ID }),
+    deactivateEstablishment: async () => undefined,
+    reactivateEstablishment: async () => undefined
+  })
+
+  const managerTenant = await app.inject({
+    method: 'POST',
+    url: '/tenants',
+    headers: headers(app, { roles: ['MANAGER'] }),
+    payload: { name: 'Maquis du Port', slug: 'maquis-du-port' }
+  })
+  assert.equal(managerTenant.statusCode, 403)
+
+  const ownerTenant = await app.inject({
+    method: 'POST',
+    url: '/tenants',
+    headers: headers(app),
+    payload: { name: 'Maquis du Port', slug: 'maquis-du-port' }
+  })
+  assert.equal(ownerTenant.statusCode, 201)
+
+  const establishment = await app.inject({
+    method: 'POST',
+    url: '/establishments',
+    headers: headers(app),
+    payload: { name: 'Maquis du Port' }
+  })
+  assert.equal(establishment.statusCode, 201)
 
   await app.close()
 })
