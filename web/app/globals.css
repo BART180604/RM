@@ -332,6 +332,23 @@
     animation: mobile-more-rise 240ms var(--ease-editorial-token) both;
   }
 
+  .activity-popover {
+    transform-origin: bottom center;
+    animation: mobile-more-rise 240ms var(--ease-editorial-token) both;
+  }
+
+  @media (min-width: 640px) {
+    .activity-popover {
+      transform-origin: top right;
+      animation-name: popover-drop;
+    }
+  }
+
+  @keyframes popover-drop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+
   @keyframes palette-backdrop {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -1913,7 +1930,8 @@
   .app-route-enter,
   .command-palette__backdrop,
   .command-palette__panel,
-  .mobile-more__panel {
+  .mobile-more__panel,
+  .activity-popover {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

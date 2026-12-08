@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import { navItems, navigationSections, type NavItem } from "@/shared/lib/navigation";
+import { ActivityBell } from "./activity-bell";
 import { CommandPalette } from "./command-palette";
 import {
-  BellIcon,
   ChevronLeftIcon,
   HomeIcon,
   MoreIcon,
@@ -421,14 +421,7 @@ export function AppShell({
 
           <div className="ml-auto flex items-center gap-2">
             <ConnectionStatus />
-            <button
-              type="button"
-              className="flex h-11 w-11 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest"
-              aria-label="Notifications"
-              title="Notifications à venir"
-            >
-              <BellIcon className="h-5 w-5" />
-            </button>
+            <ActivityBell />
             <div className="hidden h-11 w-11 rotate-2 items-center justify-center rounded-[0.4rem] border-2 border-ink bg-brand text-sm font-bold text-white shadow-[3px_3px_0_var(--sun-soft)] sm:flex">
               RM
             </div>
