@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowRightIcon, CheckIcon, ProductionIcon } from "@/shared/components/icons";
-import { Button, Card, CardContent, CardHeader, DemoNote, EmptyState, EditorialHeader, SelectField, StatusBadge, TextField } from "@/shared/components/ui";
+import { Button, DemoNote, EditorialHeader, EmptyState, SelectField, StatusBadge, TextField } from "@/shared/components/ui";
 import { findDemoProductionPlan } from "../services/demo-production";
 import { saveProductionRecord } from "../services/local-productions";
 import { formatServiceDay, formatServiceMoment } from "../services/production-labels";
@@ -142,13 +142,15 @@ export function ProductionRecordingForm({ id }: { id: string }) {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
-        <Card>
-          <CardHeader
-            title="Nouveau lot"
-            description="Quantité entière, heure de préparation et référence du lot."
-            action={<StatusBadge tone="neutral">{plan.targetQuantity} parts prévues</StatusBadge>}
-          />
-          <CardContent>
+        <section className="ledger-panel">
+          <div className="ledger-panel__head">
+            <div>
+              <h2 className="ledger-panel__title">Nouveau lot</h2>
+              <p className="ledger-panel__desc">Quantité entière, heure de préparation et référence du lot.</p>
+            </div>
+            <StatusBadge tone="neutral">{plan.targetQuantity} parts prévues</StatusBadge>
+          </div>
+          <div className="ledger-panel__body">
             <form onSubmit={submit} className="space-y-4" noValidate>
               <div className="grid gap-3 sm:grid-cols-2">
                 <TextField
@@ -237,7 +239,7 @@ export function ProductionRecordingForm({ id }: { id: string }) {
               ) : null}
 
               <div className="flex flex-wrap gap-2">
-                <Button type="submit" variant="terracotta" size="lg">
+                <Button type="submit" variant="primary" size="lg">
                   Enregistrer le lot
                 </Button>
                 {savedId ? (
@@ -251,26 +253,33 @@ export function ProductionRecordingForm({ id }: { id: string }) {
                 ) : null}
               </div>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         <div className="space-y-5">
-          <Card>
-            <CardHeader
-              title="Contrôle avant enregistrement"
-              description="Calculé à partir de la saisie, sans modifier la commande ni le catalogue."
-            />
-            <CardContent className="grid grid-cols-2 gap-2">
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Contrôle avant enregistrement</h2>
+                <p className="ledger-panel__desc">Calculé à partir de la saisie, sans modifier la commande ni le catalogue.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body grid grid-cols-2 gap-2">
               <Projection label="Préparé après" value={projected.preparedQuantity} detail={`Déjà ${summary.preparedQuantity}`} />
               <Projection label="Restant après" value={projected.remainingQuantity} detail={`Déjà ${summary.remainingQuantity}`} />
               <Projection label="À statuer" value={projected.toReviewQuantity} detail={`Déjà ${summary.toReviewQuantity}`} />
               <Projection label="Vendu" value={summary.soldQuantity} detail="Saisi à la remise" />
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader title="État actuel" description="Rappel des quantités déjà connues." />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">État actuel</h2>
+                <p className="ledger-panel__desc">Rappel des quantités déjà connues.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body">
               <dl className="space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-inset px-3 py-2">
                   <dt className="text-ink-soft">Prévu</dt>
@@ -294,8 +303,8 @@ export function ProductionRecordingForm({ id }: { id: string }) {
               <p className="mt-4 text-xs leading-5 text-ink-soft">
                 Aucune quantité n’est transmise au restaurant : l’enregistrement reste sur cet appareil et sans doublon.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </div>
       </div>
     </div>

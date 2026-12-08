@@ -16,9 +16,6 @@ import type { CorrectionKind } from "@/features/payments/types/payments.types";
 import { AlertIcon, ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
 import {
   Button,
-  Card,
-  CardContent,
-  CardHeader,
   DemoNote,
   EditorialHeader,
   EmptyState,
@@ -137,37 +134,37 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
         <div className="space-y-5">
-          <Card>
-            <CardHeader
-              title="Transaction"
-              description="Le montant est enregistré en unités entières."
-              action={
-                <StatusBadge tone={paymentStatusTone(payment.status)}>
-                  {paymentStatusLabel(payment.status)}
-                </StatusBadge>
-              }
-            />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Transaction</h2>
+                <p className="ledger-panel__desc">Le montant est enregistré en unités entières.</p>
+              </div>
+              <StatusBadge tone={paymentStatusTone(payment.status)}>
+                {paymentStatusLabel(payment.status)}
+              </StatusBadge>
+            </div>
+            <div className="ledger-panel__body">
               <dl className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-inset px-3 py-3">
+                <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Moyen</dt>
                   <dd className="mt-2 text-sm font-semibold text-ink">{paymentMethodLabel(payment.method)}</dd>
                 </div>
-                <div className="rounded-2xl bg-inset px-3 py-3">
+                <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Montant</dt>
                   <dd className="mt-2 font-display text-xl text-forest tabular-nums">
                     {formatPaymentAmount(payment.amountCents, payment.currency)}
                   </dd>
                 </div>
-                <div className="rounded-2xl bg-inset px-3 py-3">
+                <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Référence</dt>
                   <dd className="mt-2 break-all text-sm font-semibold text-ink">{payment.reference || "—"}</dd>
                 </div>
-                <div className="rounded-2xl bg-inset px-3 py-3">
+                <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Commande</dt>
                   <dd className="mt-2 text-sm font-semibold text-ink">{payment.orderLabel}</dd>
                 </div>
-                <div className="rounded-2xl bg-inset px-3 py-3 sm:col-span-2">
+                <div className="ledger-panel__inset sm:col-span-2">
                   <dt className="eyebrow text-ink-soft">Protection anti-doublon</dt>
                   <dd className="mt-2 break-all text-sm font-semibold text-ink">{payment.idempotencyKey}</dd>
                 </div>
@@ -190,15 +187,17 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                   Reçu imprimable
                 </Link>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader
-              title="Historique du paiement"
-              description="Événements conservés dans l’ordre d’enregistrement."
-            />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Historique du paiement</h2>
+                <p className="ledger-panel__desc">Événements conservés dans l’ordre d’enregistrement.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body">
               <ol className="space-y-3">
                 {payment.history.map((event) => (
                   <li key={event.id} className="border-l-2 border-border pl-4">
@@ -208,16 +207,18 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                   </li>
                 ))}
               </ol>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader
-              title="Corrections"
-              description="Annulations et remboursements tracés avec auteur et motif."
-              action={<StatusBadge tone="sage">{paymentCorrections.length} correction{paymentCorrections.length > 1 ? "s" : ""}</StatusBadge>}
-            />
-            <CardContent className="space-y-3">
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Corrections</h2>
+                <p className="ledger-panel__desc">Annulations et remboursements tracés avec auteur et motif.</p>
+              </div>
+              <StatusBadge tone="sage">{paymentCorrections.length} correction{paymentCorrections.length > 1 ? "s" : ""}</StatusBadge>
+            </div>
+            <div className="ledger-panel__body space-y-3">
               <p className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
                 Paiement d’origine conservé · cumul corrigé : {formatPaymentAmount(correctedCents, payment.currency)}
               </p>
@@ -226,7 +227,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
               ) : (
                 <ul className="space-y-3">
                   {paymentCorrections.map((correction) => (
-                    <li key={correction.id} className="rounded-2xl border border-border px-4 py-3">
+                    <li key={correction.id} className="ledger-subpanel">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-sm font-bold text-ink">{correctionLabel(correction.kind)}</p>
                         <p className="font-display text-lg text-forest tabular-nums">
@@ -241,17 +242,19 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                   ))}
                 </ul>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </div>
 
         <aside className="space-y-5 xl:sticky xl:top-24 xl:self-start">
-          <Card>
-            <CardHeader
-              title="Nouvelle correction"
-              description="Saisissez un montant entier inférieur ou égal au paiement d’origine."
-            />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Nouvelle correction</h2>
+                <p className="ledger-panel__desc">Saisissez un montant entier inférieur ou égal au paiement d’origine.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body">
               <form onSubmit={submit} className="space-y-4" noValidate>
                 <SelectField
                   id="correction-kind"
@@ -300,12 +303,12 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                   </p>
                 ) : null}
 
-                <Button type="submit" variant="terracotta" size="lg" fullWidth>
+                <Button type="submit" variant="primary" size="lg" fullWidth>
                   Enregistrer la correction
                 </Button>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           <Link
             href="/finances"

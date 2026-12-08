@@ -10,9 +10,6 @@ import { saveDelivery } from "@/features/deliveries/services/local-deliveries";
 import type { Delivery, DestinationType } from "@/features/deliveries/types/deliveries.types";
 import {
   Button,
-  Card,
-  CardContent,
-  CardHeader,
   ConsentField,
   DemoNote,
   EmptyState,
@@ -122,12 +119,14 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
         Cette fiche reste sur cet appareil. Aucun paiement n’est confirmé et aucune position n’est suivie en continu.
       </p>
 
-      <Card>
-        <CardHeader
-          title="Commande et client"
-          description="La commande de référence et le client restent lisibles sur la fiche de livraison."
-        />
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+      <section className="ledger-panel">
+        <div className="ledger-panel__head">
+          <div>
+            <h2 className="ledger-panel__title">Commande et client</h2>
+            <p className="ledger-panel__desc">La commande de référence et le client restent lisibles sur la fiche de livraison.</p>
+          </div>
+        </div>
+        <div className="ledger-panel__body grid gap-4 sm:grid-cols-2">
           <TextField
             id="delivery-order-id"
             label="Numéro de commande"
@@ -161,12 +160,17 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
             onChange={(event) => update("slotLabel", event.target.value)}
             required
           />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader title="Destination" description="Adresse et repère textuels : aucune carte n’est utilisée." />
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+      <section className="ledger-panel">
+        <div className="ledger-panel__head">
+          <div>
+            <h2 className="ledger-panel__title">Destination</h2>
+            <p className="ledger-panel__desc">Adresse et repère textuels : aucune carte n’est utilisée.</p>
+          </div>
+        </div>
+        <div className="ledger-panel__body grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <TextField
               id="delivery-address"
@@ -191,15 +195,17 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
             onChange={(event) => update("destinationType", event.target.value as DestinationType)}
             options={destinationOptions}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader
-          title="Paiement à la livraison"
-          description="Montant en F CFA, saisi en unités entières sans décimale."
-        />
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+      <section className="ledger-panel">
+        <div className="ledger-panel__head">
+          <div>
+            <h2 className="ledger-panel__title">Paiement à la livraison</h2>
+            <p className="ledger-panel__desc">Montant en F CFA, saisi en unités entières sans décimale.</p>
+          </div>
+        </div>
+        <div className="ledger-panel__body grid gap-4 sm:grid-cols-2">
           <TextField
             id="delivery-payment"
             label="Montant à la livraison"
@@ -209,8 +215,8 @@ function DeliveryFormFields({ existing }: { existing?: Delivery }) {
             onChange={(event) => update("paymentOnDeliveryCents", event.target.value)}
             trailing={<span className="text-sm font-semibold text-ink-soft">F</span>}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       <ConsentField
         id="delivery-consent"

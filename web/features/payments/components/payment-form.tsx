@@ -18,9 +18,6 @@ import type { Payment, PaymentAllocation, PaymentMethod } from "@/features/payme
 import { ArrowRightIcon, CheckIcon, FinanceIcon, OrdersIcon, PlusIcon, XIcon } from "@/shared/components/icons";
 import {
   Button,
-  Card,
-  CardContent,
-  CardHeader,
   DemoNote,
   EditorialHeader,
   EmptyState,
@@ -152,16 +149,18 @@ export function PaymentForm({ orderId }: { orderId: string }) {
       </p>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(20rem,0.7fr)]">
-        <Card>
-          <CardHeader
-            title="Moyens de paiement"
-            description="Saisissez des montants entiers en F CFA, sans décimale."
-            action={<StatusBadge tone="sage">Reste : {remainingLabel}</StatusBadge>}
-          />
-          <CardContent>
+        <section className="ledger-panel">
+          <div className="ledger-panel__head">
+            <div>
+              <h2 className="ledger-panel__title">Moyens de paiement</h2>
+              <p className="ledger-panel__desc">Saisissez des montants entiers en F CFA, sans décimale.</p>
+            </div>
+            <StatusBadge tone="sage">Reste : {remainingLabel}</StatusBadge>
+          </div>
+          <div className="ledger-panel__body">
             <form onSubmit={submit} className="space-y-4" noValidate>
               {rows.map((row, index) => (
-                <fieldset key={index} className="rounded-card border border-border bg-inset p-4">
+                <fieldset key={index} className="ledger-subpanel">
                   <legend className="px-1 text-sm font-semibold text-ink">Moyen {index + 1}</legend>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <SelectField
@@ -217,20 +216,22 @@ export function PaymentForm({ orderId }: { orderId: string }) {
                 </p>
               ) : null}
 
-              <Button type="submit" variant="terracotta" size="lg" fullWidth>
+              <Button type="submit" variant="primary" size="lg" fullWidth>
                 Enregistrer la répartition
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         <div className="space-y-5">
-          <Card>
-            <CardHeader
-              title="Paiements déjà liés"
-              description="Seuls les paiements confirmés réduisent le reste à encaisser."
-            />
-            <CardContent className="space-y-3">
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Paiements déjà liés</h2>
+                <p className="ledger-panel__desc">Seuls les paiements confirmés réduisent le reste à encaisser.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body space-y-3">
               {orderPayments.length === 0 ? (
                 <p className="text-sm text-ink-soft">Aucun paiement enregistré pour cette commande.</p>
               ) : (
@@ -248,17 +249,19 @@ export function PaymentForm({ orderId }: { orderId: string }) {
                   </div>
                 ))
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           {createdPayments.length > 0 ? (
-            <Card>
-              <CardHeader
-                title="Paiements créés"
-                description="Enregistrés ici avec une protection anti-doublon."
-                action={<CheckIcon className="h-5 w-5 text-forest" />}
-              />
-              <CardContent>
+            <section className="ledger-panel">
+              <div className="ledger-panel__head">
+                <div>
+                  <h2 className="ledger-panel__title">Paiements créés</h2>
+                  <p className="ledger-panel__desc">Enregistrés ici avec une protection anti-doublon.</p>
+                </div>
+                <CheckIcon className="h-5 w-5 text-forest" />
+              </div>
+              <div className="ledger-panel__body">
                 <ul className="space-y-2">
                   {createdPayments.map((payment) => (
                     <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2 last:border-0">
@@ -278,8 +281,8 @@ export function PaymentForm({ orderId }: { orderId: string }) {
                 <p className="mt-3 text-xs leading-5 text-ink-soft">
                   Les paiements électroniques créés restent en attente de confirmation du prestataire.
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           ) : null}
 
           <div className="flex flex-wrap gap-2">

@@ -5060,3 +5060,12 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+@layer components {
+  .ledger-subpanel {
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--canvas) 55%, transparent);
+    padding: 1rem;
+  }
+}
