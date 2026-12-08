@@ -4,8 +4,24 @@ import { fail } from '../errors/app-error'
 export const uuidSchema = z.uuid()
 export const idempotencyKeySchema = z.string().min(8).max(128)
 export const minorUnitsSchema = z.number().int().nonnegative()
+export const positiveMinorUnitsSchema = z.number().int().positive()
 export const signedMinorUnitsSchema = z.number().int()
 export const quantitySchema = z.number().int().positive()
+export const nonNegativeQuantitySchema = z.number().int().nonnegative()
+
+export const reasonSchema = z.string().trim().min(3).max(500)
+
+export const isoDateSchema = z.string().regex(
+  /^\d{4}-\d{2}-\d{2}$/,
+  'Date ISO invalide (AAAA-MM-JJ attendu)'
+)
+
+export const isoDateTimeSchema = z.string().regex(
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/,
+  'Date ISO invalide'
+)
+
+export const idParamSchema = z.object({ id: uuidSchema })
 
 export const tenantScopeSchema = z.object({
   tenantId: uuidSchema,
