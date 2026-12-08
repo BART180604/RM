@@ -6,7 +6,7 @@ import { createCashSession } from "@/features/cash/services/cash-rules";
 import { saveCashSession } from "@/features/cash/services/local-cash-sessions";
 import type { CashSession } from "@/features/cash/types/cash.types";
 import { ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
-import { Button, Card, CardContent, CardHeader, DemoNote, EditorialHeader, StatusBadge, TextField } from "@/shared/components/ui";
+import { Button, DemoNote, EditorialHeader, StatusBadge, TextField } from "@/shared/components/ui";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 
 let fallbackCounter = 0;
@@ -62,12 +62,14 @@ export function CashSessionOpenForm() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
-        <Card>
-          <CardHeader
-            title="Fond d’ouverture"
-            description="Contrôlez le montant compté avant d’ouvrir la session."
-          />
-          <CardContent>
+        <section className="ledger-panel">
+          <div className="ledger-panel__head">
+            <div>
+              <h2 className="ledger-panel__title">Fond d’ouverture</h2>
+              <p className="ledger-panel__desc">Contrôlez le montant compté avant d’ouvrir la session.</p>
+            </div>
+          </div>
+          <div className="ledger-panel__body">
             <form onSubmit={submit} className="space-y-4" noValidate>
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField
@@ -98,33 +100,40 @@ export function CashSessionOpenForm() {
                 </p>
               ) : null}
 
-              <Button type="submit" variant="terracotta" size="lg" fullWidth>
+              <Button type="submit" variant="primary" size="lg" fullWidth>
                 Enregistrer l’ouverture
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         <div className="space-y-5">
-          <Card>
-            <CardHeader title="Session de caisse" description="Aucune donnée bancaire ou secrète n’est saisie ici." />
-            <CardContent className="space-y-3 text-sm text-ink-soft">
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Session de caisse</h2>
+                <p className="ledger-panel__desc">Aucune donnée bancaire ou secrète n’est saisie ici.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body space-y-3 text-sm text-ink-soft">
               <p>Montant saisi : {openingLabel}</p>
               <p>Opérateur : {operator.trim() || "Non renseigné"}</p>
               <p className="text-xs leading-5">
                 La protection anti-doublon est générée ici pour éviter une ouverture en double.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           {savedSession ? (
-            <Card>
-              <CardHeader
-                title="Ouverture enregistrée"
-                description="La session est prête pour les mouvements et la clôture."
-                action={<CheckIcon className="h-5 w-5 text-forest" />}
-              />
-              <CardContent className="space-y-4">
+            <section className="ledger-panel">
+              <div className="ledger-panel__head">
+                <div>
+                  <h2 className="ledger-panel__title">Ouverture enregistrée</h2>
+                  <p className="ledger-panel__desc">La session est prête pour les mouvements et la clôture.</p>
+                </div>
+                <CheckIcon className="h-5 w-5 text-forest" />
+              </div>
+              <div className="ledger-panel__body space-y-4">
                 <p className="font-display text-xl text-forest tabular-nums">
                   {formatXofAmount(savedSession.openingAmountCents, savedSession.currency)}
                 </p>
@@ -145,8 +154,8 @@ export function CashSessionOpenForm() {
                     Retour aux finances
                   </Link>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           ) : null}
         </div>
       </div>

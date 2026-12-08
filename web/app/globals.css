@@ -4995,3 +4995,68 @@
     background: var(--forest-strong);
   }
 }
+
+@layer components {
+  .ledger-panel {
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--surface) 45%, white);
+    padding: 1.1rem;
+    box-shadow: 0 18px 36px -34px rgba(20, 39, 29, 0.55);
+  }
+
+  @media (min-width: 640px) {
+    .ledger-panel {
+      padding: 1.35rem;
+    }
+  }
+
+  .ledger-panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    padding-bottom: 0.7rem;
+  }
+
+  .ledger-panel__title {
+    font-family: var(--display-family);
+    font-size: 1.35rem;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .ledger-panel__desc {
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .ledger-panel__body {
+    padding-top: 0.9rem;
+  }
+
+  .ledger-panel__inset {
+    border-left: 2px solid color-mix(in srgb, var(--sun) 55%, var(--border));
+    padding-left: 0.75rem;
+  }
+
+  .ledger-panel__inset dt {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .ledger-panel__inset dd {
+    margin-top: 0.35rem;
+    font-family: var(--display-family);
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--forest);
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -18,9 +18,6 @@ import { demoPayments } from "@/features/payments/services/demo-payments";
 import { ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
 import {
   Button,
-  Card,
-  CardContent,
-  CardHeader,
   DemoNote,
   EditorialHeader,
   EmptyState,
@@ -175,27 +172,29 @@ export function CashSessionCloseForm() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
         <div className="space-y-5">
-          <Card>
-            <CardHeader
-              title="Solde théorique"
-              description="Fond initial, mouvements et espèces confirmées caisse."
-              action={<StatusBadge tone={cashStatusTone(visibleSession)}>{cashStatusLabel(visibleSession)}</StatusBadge>}
-            />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Solde théorique</h2>
+                <p className="ledger-panel__desc">Fond initial, mouvements et espèces confirmées caisse.</p>
+              </div>
+              <StatusBadge tone={cashStatusTone(visibleSession)}>{cashStatusLabel(visibleSession)}</StatusBadge>
+            </div>
+            <div className="ledger-panel__body">
               <dl className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl bg-inset px-3 py-3">
+                <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Fond initial</dt>
                   <dd className="mt-2 font-display text-xl text-ink tabular-nums">
                     {formatXofAmount(visibleSession.openingAmountCents, visibleSession.currency)}
                   </dd>
                 </div>
-                <div className="rounded-2xl bg-inset px-3 py-3">
+                <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Espèces confirmées</dt>
                   <dd className="mt-2 font-display text-xl text-ink tabular-nums">
                     {formatXofAmount(cashPaymentsCents, "XOF")}
                   </dd>
                 </div>
-                <div className="rounded-2xl bg-inset px-3 py-3">
+                <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Théorique</dt>
                   <dd className="mt-2 font-display text-xl text-forest tabular-nums">
                     {theoreticalCents === null ? "Indisponible" : formatXofAmount(theoreticalCents, visibleSession.currency)}
@@ -212,20 +211,20 @@ export function CashSessionCloseForm() {
                   {differenceLabel}
                 </p>
               ) : null}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader
-              title="Historique des mouvements"
-              description="Les mouvements restent conservés après la clôture."
-              action={
-                <StatusBadge tone="neutral">
-                  {visibleSession.movements.length} mouvement{visibleSession.movements.length > 1 ? "s" : ""}
-                </StatusBadge>
-              }
-            />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Historique des mouvements</h2>
+                <p className="ledger-panel__desc">Les mouvements restent conservés après la clôture.</p>
+              </div>
+              <StatusBadge tone="neutral">
+                {visibleSession.movements.length} mouvement{visibleSession.movements.length > 1 ? "s" : ""}
+              </StatusBadge>
+            </div>
+            <div className="ledger-panel__body">
               {visibleSession.movements.length === 0 ? (
                 <p className="text-sm text-ink-soft">Aucun mouvement enregistré.</p>
               ) : (
@@ -243,16 +242,18 @@ export function CashSessionCloseForm() {
                   ))}
                 </ul>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           {session && !closedSession ? (
-            <Card>
-              <CardHeader
-                title="Mouvement de caisse"
-                description="Entrée ou sortie de fond, enregistrée ici avec son motif."
-              />
-              <CardContent>
+            <section className="ledger-panel">
+              <div className="ledger-panel__head">
+                <div>
+                  <h2 className="ledger-panel__title">Mouvement de caisse</h2>
+                  <p className="ledger-panel__desc">Entrée ou sortie de fond, enregistrée ici avec son motif.</p>
+                </div>
+              </div>
+              <div className="ledger-panel__body">
                 <form onSubmit={submitMovement} className="grid gap-3 sm:grid-cols-2" noValidate>
                   <TextField
                     id="cash-movement-label"
@@ -285,18 +286,20 @@ export function CashSessionCloseForm() {
                     </Button>
                   </div>
                 </form>
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           ) : null}
         </div>
 
         <aside className="space-y-5 xl:sticky xl:top-24 xl:self-start">
-          <Card>
-            <CardHeader
-              title="Comptage final"
-              description="Saisissez le montant compté, entier, puis validez la clôture."
-            />
-            <CardContent>
+          <section className="ledger-panel">
+            <div className="ledger-panel__head">
+              <div>
+                <h2 className="ledger-panel__title">Comptage final</h2>
+                <p className="ledger-panel__desc">Saisissez le montant compté, entier, puis validez la clôture.</p>
+              </div>
+            </div>
+            <div className="ledger-panel__body">
               {session && !closedSession ? (
                 <form onSubmit={submitClose} className="space-y-4" noValidate>
                   <TextField
@@ -331,7 +334,7 @@ export function CashSessionCloseForm() {
                     </p>
                   ) : null}
 
-                  <Button type="submit" variant="terracotta" size="lg" fullWidth>
+                  <Button type="submit" variant="primary" size="lg" fullWidth>
                     Clôturer la caisse
                   </Button>
                 </form>
@@ -354,8 +357,8 @@ export function CashSessionCloseForm() {
                   </Link>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </aside>
       </div>
     </div>
