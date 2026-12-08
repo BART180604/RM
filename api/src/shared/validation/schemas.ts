@@ -21,6 +21,11 @@ export const isoDateTimeSchema = z.string().regex(
   'Date ISO invalide'
 )
 
+export const emailSchema = z.email().max(254)
+export const phoneSchema = z.string().trim().min(6).max(32)
+
+export const instantSchema = z.union([isoDateSchema, isoDateTimeSchema])
+
 export const idParamSchema = z.object({ id: uuidSchema })
 
 export const tenantScopeSchema = z.object({
