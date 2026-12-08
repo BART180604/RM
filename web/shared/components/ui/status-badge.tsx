@@ -20,7 +20,7 @@ export function StatusBadge({
 }) {
   return (
     <span
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-[0.2rem] border-[1.5px] border-current/25 px-2.5 py-0.5 text-[0.68rem] font-bold uppercase leading-4 tracking-[0.08em] ${tones[tone]}`}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-[0.2rem] border-[1.5px] border-current/25 px-2.5 py-0.5 text-[0.68rem] font-bold uppercase leading-4 tracking-[0.08em] transition-colors duration-quick ${tones[tone]}`}
     >
       {children}
     </span>

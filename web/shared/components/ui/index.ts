@@ -11,7 +11,6 @@ export {
 } from "./editorial-ledger";
 export { EmptyState } from "./empty-state";
 export { FoodFrame } from "./food-frame";
-export { PageHeader } from "./page-header";
 export { SelectField } from "./select-field";
 export { StatusBadge } from "./status-badge";
 export { TextAreaField } from "./text-area-field";
