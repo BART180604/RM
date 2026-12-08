@@ -318,6 +318,35 @@
     box-shadow: 0 -14px 34px -30px rgba(23, 51, 43, 0.45);
   }
 
+  .command-palette__backdrop {
+    animation: palette-backdrop 180ms ease-out both;
+  }
+
+  .command-palette__panel {
+    transform-origin: 50% 10%;
+    animation: palette-panel 280ms var(--ease-editorial-token) both;
+  }
+
+  .mobile-more__panel {
+    transform-origin: bottom center;
+    animation: mobile-more-rise 240ms var(--ease-editorial-token) both;
+  }
+
+  @keyframes palette-backdrop {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes palette-panel {
+    from { opacity: 0; transform: translateY(-10px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes mobile-more-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
   .dashboard-layout {
     display: grid;
     gap: 1rem;
@@ -1881,7 +1910,10 @@
   .dashboard-finance__meter-confirmed,
   .page-reveal__item,
   .page-reveal__image,
-  .app-route-enter {
+  .app-route-enter,
+  .command-palette__backdrop,
+  .command-palette__panel,
+  .mobile-more__panel {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

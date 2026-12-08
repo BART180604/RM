@@ -3,74 +3,37 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
+import { navItems, navigationSections, type NavItem } from "@/shared/lib/navigation";
+import { CommandPalette } from "./command-palette";
 import {
   BellIcon,
-  CalendarCheckIcon,
   ChevronLeftIcon,
-  CustomersIcon,
-  DashboardIcon,
-  DeliveryIcon,
-  FinanceIcon,
   HomeIcon,
-  MenuBookIcon,
   MoreIcon,
-  OrdersIcon,
-  ProductionIcon,
   PushPinIcon,
-  ReportIcon,
   SearchIcon,
-  SettingsIcon,
-  StockIcon,
   SyncIcon,
-  TeamIcon,
   UserIcon,
   XIcon,
 } from "./icons";
 
-type NavItem = {
-  label: string;
-  href: string;
-  icon: ComponentType<{ className?: string }>;
-  available?: boolean;
-};
+const mobilePrimaryHrefs = ["/tableau-de-bord", "/commandes", "/production", "/livraisons"];
 
-const navItems: NavItem[] = [
-  { label: "Vue d'ensemble", href: "/tableau-de-bord", icon: DashboardIcon, available: true },
-  { label: "Commandes", href: "/commandes", icon: OrdersIcon, available: true },
-  { label: "Production", href: "/production", icon: ProductionIcon, available: true },
-  { label: "Stocks", href: "/stocks", icon: StockIcon, available: true },
-  { label: "Équipe", href: "/equipe", icon: TeamIcon, available: true },
-  { label: "Menu", href: "/menu", icon: MenuBookIcon, available: true },
-  { label: "Livraisons", href: "/livraisons", icon: DeliveryIcon, available: true },
-  { label: "Finances", href: "/finances", icon: FinanceIcon, available: true },
-  { label: "Rapports", href: "/rapports", icon: ReportIcon, available: true },
-  { label: "Clients", href: "/clients", icon: CustomersIcon, available: true },
-  { label: "Réservations", href: "/reservations", icon: CalendarCheckIcon, available: true },
-  { label: "Paramètres", href: "/parametres", icon: SettingsIcon, available: true },
+const compactNavHrefs = [
+  "/tableau-de-bord",
+  "/commandes",
+  "/production",
+  "/menu",
+  "/stocks",
+  "/finances",
+  "/parametres",
 ];
 
-const mobileItems = navItems.filter((item) =>
-  ["Vue d'ensemble", "Commandes", "Production", "Livraisons"].includes(item.label),
-);
+const mobileItems = navItems.filter((item) => mobilePrimaryHrefs.includes(item.href));
 
-const compactNavItems = navItems.filter((item) =>
-  ["Vue d'ensemble", "Commandes", "Production", "Menu", "Stocks", "Finances", "Paramètres"].includes(item.label),
-);
-
-const moreItems = navItems.filter((item) =>
-  [
-    "Menu",
-    "Stocks",
-    "Équipe",
-    "Finances",
-    "Rapports",
-    "Clients",
-    "Réservations",
-    "Paramètres",
-  ].includes(item.label),
-);
+const compactNavItems = navItems.filter((item) => compactNavHrefs.includes(item.href));
 
 function ConnectionStatus() {
   const [online, setOnline] = useState(true);
@@ -161,8 +124,8 @@ function MobileNavItem({
   onNavigate: () => void;
 }) {
   const Icon = item.icon;
-  const className = `flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold ${
-    active ? "text-brand" : "text-ink-soft"
+  const className = `group flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors duration-quick ${
+    active ? "text-brand" : "text-ink-soft hover:text-ink"
   }`;
 
   if (!item.available) {
@@ -176,7 +139,19 @@ function MobileNavItem({
 
   return (
     <Link href={item.href} className={className} aria-current={active ? "page" : undefined} onClick={onNavigate}>
-      <Icon className="h-5 w-5" />
+      <span
+        className={`flex h-7 w-12 items-center justify-center rounded-pill transition-all duration-ui ease-editorial ${
+          active
+            ? "bg-brand-tint shadow-[inset_0_0_0_1px_rgba(156,71,43,0.18)]"
+            : "group-hover:bg-surface-muted"
+        }`}
+      >
+        <Icon
+          className={`h-5 w-5 transition-transform duration-ui ease-editorial ${
+            active ? "-translate-y-0.5 scale-105" : "group-hover:-translate-y-0.5"
+          }`}
+        />
+      </span>
       <span>{item.label}</span>
     </Link>
   );
@@ -245,9 +220,44 @@ export function AppShell({
   // se replie sur demande et s'ouvre temporairement au survol sur ordinateur.
   const [collapsed, setCollapsed] = useState(false);
   const [peeking, setPeeking] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  // L'état est mémorisé avec le chemin qui l'a ouvert : une navigation le referme
+  // sans effet de bord ni remontage.
+  const [moreOpenedAt, setMoreOpenedAt] = useState<string | null>(null);
+  const [paletteOpenedAt, setPaletteOpenedAt] = useState<string | null>(null);
+  const moreOpen = moreOpenedAt === pathname;
+  const paletteOpen = paletteOpenedAt === pathname;
+  const isMac = useSyncExternalStore(
+    () => () => {},
+    () => /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent),
+    () => false,
+  );
   const expanded = !collapsed || peeking;
   const mainIndent = collapsed ? "lg:pl-[72px]" : "lg:pl-64";
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpenedAt((value) => (value === pathname ? null : pathname));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMoreOpenedAt(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [moreOpen]);
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -293,17 +303,37 @@ export function AppShell({
 
         <nav
           id="desktop-navigation"
-          className={`app-shell-sidebar__nav min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1 ${expanded ? "mt-4" : "mt-8"}`}
+          className={`app-shell-sidebar__nav min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 ${expanded ? "mt-4 space-y-4" : "mt-8 space-y-2"}`}
           aria-label="Navigation principale"
         >
-          {(expanded ? navItems : compactNavItems).map((item) => (
-            <SidebarNavItem
-              key={item.label}
-              item={item}
-              active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
-              compact={!expanded}
-            />
-          ))}
+          {expanded ? (
+            navigationSections.map((section) => (
+              <div key={section.id}>
+                <p className="mb-1 px-3 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-sun-soft/55">
+                  {section.label}
+                </p>
+                <div className="space-y-1">
+                  {section.items.map((item) => (
+                    <SidebarNavItem
+                      key={item.href}
+                      item={item}
+                      active={isActive(item.href)}
+                      compact={false}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))
+          ) : (
+            compactNavItems.map((item) => (
+              <SidebarNavItem
+                key={item.href}
+                item={item}
+                active={isActive(item.href)}
+                compact
+              />
+            ))
+          )}
         </nav>
 
         <div className={`mt-3 flex shrink-0 items-center border-t border-white/15 pt-3 ${expanded ? "justify-between" : "justify-center"}`}>
@@ -366,19 +396,28 @@ export function AppShell({
             <BrandMark brand={brand} compact mobile />
           </div>
 
-          <form
-            role="search"
-            className="hidden min-h-11 flex-1 items-center gap-2 rounded-pill border-[1.5px] border-ink bg-surface px-4 md:flex"
-            onSubmit={(event) => event.preventDefault()}
+          <button
+            type="button"
+            onClick={() => setPaletteOpenedAt(pathname)}
+            aria-keyshortcuts="Control+K Meta+K"
+            className="group hidden min-h-11 flex-1 items-center gap-2 rounded-pill border-[1.5px] border-ink bg-surface px-4 text-left text-sm text-ink-soft transition-[background-color,box-shadow] duration-quick hover:bg-sun-soft/50 hover:shadow-[0_6px_16px_-12px_rgba(23,51,43,0.6)] md:flex"
           >
-            <SearchIcon className="h-4 w-4 text-ink-soft" />
-            <input
-              type="search"
-              aria-label="Rechercher"
-              placeholder="Rechercher une commande, un client…"
-              className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft"
-            />
-          </form>
+            <SearchIcon className="h-4 w-4 transition-transform duration-quick group-hover:scale-110" />
+            <span className="flex-1 truncate">Rechercher un écran…</span>
+            <kbd className="hidden rounded-[0.3rem] border border-border bg-canvas px-1.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-micro text-ink-soft lg:inline-flex">
+              {isMac ? "⌘K" : "Ctrl K"}
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPaletteOpenedAt(pathname)}
+            aria-keyshortcuts="Control+K Meta+K"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest md:hidden"
+            aria-label="Rechercher un écran"
+          >
+            <SearchIcon className="h-5 w-5" />
+          </button>
 
           <div className="ml-auto flex items-center gap-2">
             <ConnectionStatus />
@@ -413,82 +452,117 @@ export function AppShell({
         aria-label="Navigation mobile"
       >
         {moreOpen ? (
-          <div id="mobile-more-menu" className="border-b border-border bg-canvas px-4 py-3">
-            <div className="mb-2 flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">Plus d’écrans</p>
+          <div
+            id="mobile-more-menu"
+            className="mobile-more__panel max-h-[70vh] overflow-y-auto border-b border-border bg-canvas px-4 py-3"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">Tous les écrans</p>
               <button
                 type="button"
-                onClick={() => setMoreOpen(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-2xl text-ink-soft hover:bg-sage-pale"
+                onClick={() => setMoreOpenedAt(null)}
+                className="flex h-11 w-11 items-center justify-center rounded-2xl text-ink-soft transition-colors hover:bg-sage-pale"
                 aria-label="Fermer le menu Plus"
               >
                 <XIcon className="h-5 w-5" />
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              {moreItems.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                const content = (
-                  <>
-                    <Icon className="h-5 w-5" />
-                    <span>{item.label}</span>
-                  </>
-                );
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpenedAt(null);
+                setPaletteOpenedAt(pathname);
+              }}
+              className="mb-3 flex min-h-11 w-full items-center gap-2 rounded-2xl border border-border bg-surface px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-sun-soft/60 hover:text-ink"
+            >
+              <SearchIcon className="h-4 w-4" />
+              Rechercher un écran
+            </button>
+            {navigationSections.map((section) => (
+              <div key={section.id} className="mb-3 last:mb-0">
+                <p className="mb-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-ink-soft/70">
+                  {section.label}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.href);
+                    const content = (
+                      <>
+                        <Icon className="h-5 w-5" />
+                        <span className="max-w-full truncate">{item.label}</span>
+                      </>
+                    );
 
-                if (!item.available) {
-                  return (
-                    <span
-                      key={item.label}
-                      className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-surface px-1 text-xs font-semibold text-ink-soft opacity-60"
-                      aria-disabled="true"
-                      title="Disponible dans un prochain lot"
-                    >
-                      {content}
-                    </span>
-                  );
-                }
+                    if (!item.available) {
+                      return (
+                        <span
+                          key={item.href}
+                          className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-surface px-1 text-xs font-semibold text-ink-soft opacity-60"
+                          aria-disabled="true"
+                          title="Disponible dans un prochain lot"
+                        >
+                          {content}
+                        </span>
+                      );
+                    }
 
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setMoreOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border px-1 text-xs font-semibold transition-colors ${
-                      active ? "border-brand bg-brand-tint text-brand" : "bg-surface text-ink-soft hover:bg-sage-pale"
-                    }`}
-                  >
-                    {content}
-                  </Link>
-                );
-              })}
-            </div>
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMoreOpenedAt(null)}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-1 text-xs font-semibold transition-all duration-quick ${
+                          active
+                            ? "border-brand bg-brand-tint text-brand shadow-[inset_0_0_0_1px_rgba(156,71,43,0.15)]"
+                            : "border-border bg-surface text-ink-soft hover:-translate-y-0.5 hover:border-ink/30 hover:bg-sage-pale"
+                        }`}
+                      >
+                        {content}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         ) : null}
         <div className="grid grid-cols-5">
           {mobileItems.map((item) => (
             <MobileNavItem
-              key={item.label}
+              key={item.href}
               item={item}
-              active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
-              onNavigate={() => setMoreOpen(false)}
+              active={isActive(item.href)}
+              onNavigate={() => setMoreOpenedAt(null)}
             />
           ))}
           <button
             type="button"
-            onClick={() => setMoreOpen((value) => !value)}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold ${
-              moreOpen ? "text-forest" : "text-ink-soft"
+            onClick={() => setMoreOpenedAt((value) => (value === pathname ? null : pathname))}
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors duration-quick ${
+              moreOpen ? "text-forest" : "text-ink-soft hover:text-ink"
             }`}
             aria-expanded={moreOpen}
             aria-controls="mobile-more-menu"
           >
-            <MoreIcon className="h-5 w-5" />
+            <span
+              className={`flex h-7 w-12 items-center justify-center rounded-pill transition-all duration-ui ease-editorial ${
+                moreOpen ? "bg-sun-soft" : ""
+              }`}
+            >
+              <MoreIcon
+                className={`h-5 w-5 transition-transform duration-ui ease-editorial ${
+                  moreOpen ? "rotate-90" : ""
+                }`}
+              />
+            </span>
             <span>Plus</span>
           </button>
         </div>
       </nav>
+
+      {paletteOpen ? <CommandPalette onClose={() => setPaletteOpenedAt(null)} /> : null}
     </div>
   );
 }
