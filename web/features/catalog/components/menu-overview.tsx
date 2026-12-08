@@ -5,52 +5,27 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useLocalMenu } from "../hooks/use-local-menu";
 import { saveMenuCardAndCategory, setActiveMenuId } from "../services/local-menu";
 import {
-  availabilityLabel,
-  availabilityTone,
   createCategory,
   createMenuCard,
-  formatPrepMinutes,
   hasErrors,
   menuItemStats,
   searchMenuItems,
   sortMenuItems,
   validateMenuCardDraft,
 } from "../services/menu-rules";
-import type { CatalogAvailability, CatalogItem } from "../types/catalog.types";
-import { demoTenantBrand } from "@/features/tenants/services/tenant-brand";
-import { formatXofAmount } from "@/shared/utils/formatPrice";
+import { carouselPool, paginate } from "../services/menu-stage";
+import { ArrowRightIcon, MenuIcon, PlusIcon } from "@/shared/components/icons";
+import { DemoNote } from "@/shared/components/ui";
 import { recordActivity } from "@/shared/utils/local-activity";
-import {
-  ArrowRightIcon,
-  MenuIcon,
-  PlusIcon,
-  SearchIcon,
-} from "@/shared/components/icons";
-import { DemoNote, StatusBadge } from "@/shared/components/ui";
-import { MenuDishBlock, type MenuDishVariant } from "./menu-dish-block";
+import { MenuCarousel } from "./menu-carousel";
+import { MenuCatalogToolbar, type AvailabilityFilter } from "./menu-catalog-toolbar";
+import { MenuCategoryCapsules } from "./menu-category-capsules";
+import { MenuPagination } from "./menu-pagination";
+import { MenuPlateCard } from "./menu-plate-card";
+import { MenuStageHeader } from "./menu-stage-header";
 import { MenuStorageWarning } from "./menu-storage-warning";
-import { MenuThumb } from "./menu-thumb";
 
-type AvailabilityFilter = "TOUT" | CatalogAvailability;
-
-const availabilityFilters: { id: AvailabilityFilter; label: string }[] = [
-  { id: "TOUT", label: "Toutes" },
-  { id: "DISPONIBLE", label: "En service" },
-  { id: "INDISPONIBLE", label: "Indisponibles" },
-];
-
-const editorialCycle: MenuDishVariant[] = ["editorial", "editorial-reverse", "compact", "compact"];
-
-function variantFor(index: number): MenuDishVariant {
-  if (index === 0) {
-    return "feature";
-  }
-  return editorialCycle[(index - 1) % editorialCycle.length] ?? "compact";
-}
-
-function hasPhoto(item: CatalogItem): boolean {
-  return Boolean(item.imagePath || item.galleryImagePaths?.[0]);
-}
+const pageSize = 12;
 
 function countLabel(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -61,6 +36,7 @@ export function MenuOverview() {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("TOUTES");
   const [availability, setAvailability] = useState<AvailabilityFilter>("TOUT");
+  const [page, setPage] = useState(1);
   const [creatingMenu, setCreatingMenu] = useState(false);
   const [menuName, setMenuName] = useState("");
   const [menuError, setMenuError] = useState("");
@@ -76,33 +52,15 @@ export function MenuOverview() {
       ),
     [menu.items, menu.categories, query, categoryId, availability],
   );
+  const paginated = useMemo(() => paginate(visible, page, pageSize), [visible, page]);
   const stats = menuItemStats(menu.items);
   const activeMenu = menu.menus.find((entry) => entry.id === menu.activeMenuId);
-  const groups = menu.categories
-    .map((category) => ({
-      category,
-      items: visible.filter((item) => item.categoryId === category.id),
-    }))
-    .filter((group) => group.items.length > 0);
-
-  const heroItem = useMemo(
-    () =>
-      menu.items.find((item) => hasPhoto(item) && item.availability === "DISPONIBLE") ??
-      menu.items.find(hasPhoto) ??
-      menu.items[0],
-    [menu.items],
+  const pool = useMemo(() => carouselPool(menu.items), [menu.items]);
+  const heroItem = pool[0] ?? menu.items[0];
+  const categoryNames = useMemo(
+    () => new Map(menu.categories.map((category) => [category.id, category.name])),
+    [menu.categories],
   );
-  const featureDish = useMemo(() => {
-    const withPhoto = visible.filter(hasPhoto);
-    const pool = withPhoto.length > 0 ? withPhoto : visible;
-    const serving = pool.filter((item) => item.availability === "DISPONIBLE");
-    const ordered = serving.length > 0 ? serving : pool;
-    return ordered.find((item) => item.id !== heroItem?.id) ?? ordered[0];
-  }, [visible, heroItem]);
-  const featureCategory = featureDish
-    ? menu.categories.find((category) => category.id === featureDish.categoryId)
-    : undefined;
-
   const unavailableCount = stats.unavailable;
 
   function addMenu(event: FormEvent<HTMLFormElement>) {
@@ -144,240 +102,95 @@ export function MenuOverview() {
   }
 
   return (
-    <div className="menu-editorial space-y-12 sm:space-y-16">
+    <div className="menu-vitrine">
       <MenuStorageWarning issues={menu.storageIssues} />
 
-      <header className="menu-masthead">
-        <div className="menu-masthead__media page-reveal__image" aria-hidden="true">
-          {heroItem ? (
-            <MenuThumb item={heroItem} className="absolute inset-0 h-full w-full border-0" />
-          ) : (
-            <div className="menu-masthead__fallback">
-              <span>{demoTenantBrand.monogram}</span>
-            </div>
-          )}
-        </div>
-        <span className="menu-masthead__orbit" aria-hidden="true" />
+      <MenuStageHeader heroItem={heroItem} />
 
-        <div className="menu-masthead__content">
-          <p
-            className="menu-masthead__kicker page-reveal__item"
-            style={{ animationDelay: "90ms" }}
-          >
-            <span className="menu-focus-pulse" aria-hidden="true" />
-            La carte du service
-          </p>
+      <MenuCategoryCapsules
+        items={menu.items}
+        categories={menu.categories}
+        activeCategoryId={categoryId}
+        onSelect={(nextCategoryId) => {
+          setCategoryId(nextCategoryId);
+          setPage(1);
+        }}
+      />
 
-          <h1
-            className="menu-masthead__title page-reveal__item"
-            style={{ animationDelay: "140ms" }}
-          >
-            Menu<em>.</em>
-          </h1>
+      <MenuCarousel items={pool} categories={menu.categories} />
 
-          <div
-            className="menu-masthead__focus page-reveal__item"
-            style={{ animationDelay: "200ms" }}
-          >
-            <span className="menu-masthead__focus-number">{stats.available}</span>
-            <div className="menu-masthead__focus-copy">
-              <p className="menu-masthead__focus-title">
-                plat{stats.available === 1 ? "" : "s"}
-                <span>en service</span>
-              </p>
-              <p className="menu-masthead__focus-detail">
-                {countLabel(stats.unavailable, "indisponible")} ·{" "}
-                {countLabel(menu.categories.length, "catégorie")} ·{" "}
-                {countLabel(stats.total, "plat")}
-              </p>
-            </div>
-          </div>
-
-          <div
-            className="menu-masthead__actions page-reveal__item"
-            style={{ animationDelay: "320ms" }}
-          >
-            <Link href="/menu/nouveau" className="menu-masthead__primary">
-              <PlusIcon className="h-4 w-4" />
-              Ajouter un plat
-            </Link>
-            <Link href="/commandes/nouvelle" className="menu-masthead__secondary">
-              Composer une commande
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-            <a href="#gerer-la-carte" className="menu-masthead__tertiary">
-              Gérer la carte
-            </a>
-          </div>
-
-          <div
-            className="menu-masthead__note page-reveal__item"
-            style={{ animationDelay: "380ms" }}
-          >
-            <DemoNote />
-          </div>
-        </div>
-      </header>
-
-      <div className="menu-index-bar">
-        <nav aria-label="Sommaire de la carte" className="menu-index">
-          <button
-            type="button"
-            onClick={() => setCategoryId("TOUTES")}
-            aria-pressed={categoryId === "TOUTES"}
-            className="menu-index__entry"
-          >
-            Toute la carte
-            <span className="menu-index__count">{menu.items.length}</span>
-          </button>
-          {menu.categories.map((category) => {
-            const count = menu.items.filter((item) => item.categoryId === category.id).length;
-            return (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => setCategoryId(category.id)}
-                aria-pressed={categoryId === category.id}
-                className="menu-index__entry"
-              >
-                {category.name}
-                {!category.active ? <span className="text-danger-ink"> · fermée</span> : null}
-                <span className="menu-index__count">{count}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="menu-index__tools">
-          <label className="menu-search">
-            <span className="sr-only">Rechercher un plat</span>
-            <SearchIcon className="h-4 w-4 shrink-0 text-ink-soft" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Rechercher un plat…"
-            />
-          </label>
-          <div className="menu-index__availability" role="group" aria-label="Filtrer par disponibilité">
-            {availabilityFilters.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                onClick={() => setAvailability(filter.id)}
-                aria-pressed={availability === filter.id}
-                className="menu-index__availability-entry"
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-          <span className="menu-index__total">
-            {countLabel(visible.length, "plat")}
-          </span>
-        </div>
-      </div>
-
-      {visible.length === 0 ? (
-        <div className="menu-empty">
-          <p className="menu-empty__title">Aucun plat dans cette sélection.</p>
-          <p className="menu-empty__text">
-            Modifiez la recherche ou choisissez une autre catégorie.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setCategoryId("TOUTES");
-              setAvailability("TOUT");
-            }}
-            className="menu-empty__action"
-          >
-            Réinitialiser la sélection
-            <ArrowRightIcon className="h-4 w-4" />
-          </button>
-        </div>
-      ) : (
-        <div className="menu-sections">
-          {groups.map(({ category, items }) => (
-            <section
-              key={category.id}
-              aria-labelledby={`category-${category.id}`}
-              className="menu-category"
-            >
-              <header className="menu-chapter">
-                <span className="menu-chapter__rule" aria-hidden="true" />
-                <span className="menu-chapter__count">
-                  {countLabel(items.length, "plat")}
-                </span>
-                <h2 id={`category-${category.id}`} className="menu-chapter__title">
-                  {category.name}
-                  {!category.active ? <em className="text-danger-ink"> · fermée</em> : null}
-                </h2>
-                {category.note ? <p className="menu-chapter__note">{category.note}</p> : null}
-              </header>
-
-              <div className="menu-dish-rhythm">
-                {items.map((item, index) => (
-                  <MenuDishBlock key={item.id} item={item} variant={variantFor(index)} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
-
-      {featureDish ? (
-        <section className="menu-feature" aria-labelledby="menu-feature-title">
-          <div className="menu-feature__media" aria-hidden="true">
-            <MenuThumb
-              item={featureDish}
-              className="absolute inset-0 h-full w-full border-0"
-            />
-          </div>
-          <div className="menu-feature__content">
-            <p
-              className="menu-feature__eyebrow page-reveal__item"
-              style={{ animationDelay: "40ms" }}
-            >
-              À la une · {featureCategory?.name ?? "La carte"}
-            </p>
-            <h2
-              id="menu-feature-title"
-              className="menu-feature__title page-reveal__item"
-              style={{ animationDelay: "90ms" }}
-            >
-              {featureDish.name}
+      <section id="carte-complete" aria-labelledby="catalog-title" className="menu-vitrine-catalog scroll-mt-24">
+        <div className="menu-vitrine-catalog__head">
+          <div>
+            <h2 id="catalog-title" className="menu-vitrine-catalog__title">
+              Toute la carte
             </h2>
-            <p
-              className="menu-feature__text page-reveal__item"
-              style={{ animationDelay: "140ms" }}
-            >
-              {featureDish.description}
+            <p className="menu-vitrine-catalog__count">
+              {countLabel(visible.length, "plat")}
+              {unavailableCount > 0
+                ? ` · ${countLabel(unavailableCount, "indisponible")}`
+                : ""}
             </p>
-            <div
-              className="menu-feature__meta page-reveal__item"
-              style={{ animationDelay: "190ms" }}
-            >
-              <span className="menu-feature__price">
-                {formatXofAmount(featureDish.unitPriceCents, featureDish.currency)}
-              </span>
-              <span>{formatPrepMinutes(featureDish.prepMinutes)}</span>
-              <StatusBadge tone={availabilityTone(featureDish.availability)}>
-                {availabilityLabel(featureDish.availability)}
-              </StatusBadge>
-            </div>
-            <Link
-              href={`/menu/${featureDish.id}`}
-              className="menu-feature__link page-reveal__item"
-              style={{ animationDelay: "240ms" }}
-            >
-              Voir la fiche
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
           </div>
-        </section>
-      ) : null}
+
+          <MenuCatalogToolbar
+            query={query}
+            onQueryChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
+            availability={availability}
+            onAvailabilityChange={(value) => {
+              setAvailability(value);
+              setPage(1);
+            }}
+            resultCount={visible.length}
+          />
+        </div>
+
+        {visible.length === 0 ? (
+          <div className="menu-vitrine-empty">
+            <p className="menu-vitrine-empty__title">Aucun plat dans cette sélection.</p>
+            <p className="menu-vitrine-empty__text">
+              Modifiez la recherche ou choisissez une autre catégorie.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setCategoryId("TOUTES");
+                setAvailability("TOUT");
+                setPage(1);
+              }}
+              className="menu-vitrine-empty__action"
+            >
+              Réinitialiser la sélection
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="menu-vitrine-grid">
+              {paginated.items.map((item, index) => (
+                <MenuPlateCard
+                  key={item.id}
+                  item={item}
+                  categoryName={categoryNames.get(item.categoryId)}
+                  index={index}
+                />
+              ))}
+            </div>
+            <MenuPagination
+              page={paginated.page}
+              pageCount={paginated.pageCount}
+              from={paginated.from}
+              to={paginated.to}
+              total={paginated.total}
+              onPageChange={setPage}
+            />
+          </>
+        )}
+      </section>
 
       <section id="gerer-la-carte" aria-labelledby="manage-title" className="menu-manage scroll-mt-24">
         <div className="menu-manage__intro">
@@ -389,7 +202,9 @@ export function MenuOverview() {
               ? `${countLabel(unavailableCount, "plat")} indisponible${unavailableCount > 1 ? "s" : ""} en ce moment.`
               : "Ajouter un plat, organiser les catégories et gérer la disponibilité."}
           </p>
+          <DemoNote />
         </div>
+
         <nav aria-label="Actions sur la carte" className="menu-manage__links">
           <Link href="/menu/nouveau">
             <PlusIcon className="h-4 w-4" />
@@ -415,6 +230,7 @@ export function MenuOverview() {
                 onChange={(event) => {
                   setActiveMenuId(event.target.value);
                   setCategoryId("TOUTES");
+                  setPage(1);
                 }}
                 className="mt-2 min-h-11 w-full border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               >
