@@ -31,6 +31,7 @@ import {
   SignalStrip,
   TextAreaField,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 const channelOptions: { value: ReservationChannel; label: string }[] = [
@@ -186,26 +187,17 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Réservation</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            {reservation ? "Corriger une demande sans effacer son histoire." : "Prendre une réservation sans imposer de table."}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Une demande peut rester sans table. L&apos;attribution d&apos;une table reste une
-            décision du restaurateur, jamais une affectation automatique.
-          </p>
-        </div>
-        <Link
-          href="/reservations"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          Retour au registre
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Réservation"
+        title={reservation ? "Corriger une demande sans effacer son histoire." : "Prendre une réservation sans imposer de table."}
+        description="Une demande peut rester sans table. L'attribution d'une table reste une décision du restaurateur, jamais une affectation automatique."
+        action={
+          <Link href="/reservations" className="editorial-header__back">
+            Retour au registre
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       {formError ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">

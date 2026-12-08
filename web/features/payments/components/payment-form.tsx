@@ -22,8 +22,8 @@ import {
   CardContent,
   CardHeader,
   DemoNote,
+  EditorialHeader,
   EmptyState,
-  PageHeader,
   SelectField,
   StatusBadge,
   TextField,
@@ -135,8 +135,8 @@ export function PaymentForm({ orderId }: { orderId: string }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Caisse"
+      <EditorialHeader
+        kicker="Caisse · encaissement"
         title="Répartir le paiement"
         description={`${order.id} · ${order.customerLabel} · ${formatAmount(totalCents, order.currency)}`}
       />

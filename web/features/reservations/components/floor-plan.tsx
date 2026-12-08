@@ -25,6 +25,7 @@ import {
   SignalStrip,
   StatusBadge,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 function localId(prefix: string): string {
@@ -132,26 +133,17 @@ export function FloorPlan() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Plan de salle</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Une salle se décrit, elle ne s&apos;impose pas.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Zones, tables et capacité restent facultatifs. Une table désactivée est conservée dans
-            l&apos;historique, jamais supprimée.
-          </p>
-        </div>
-        <Link
-          href="/reservations"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          Retour au registre
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Plan de salle"
+        title="Une salle se décrit, elle ne s'impose pas."
+        description="Zones, tables et capacité restent facultatifs. Une table désactivée est conservée dans l'historique, jamais supprimée."
+        action={
+          <Link href="/reservations" className="editorial-header__back">
+            Retour au registre
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />

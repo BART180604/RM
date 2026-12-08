@@ -21,6 +21,7 @@ import {
   SignalStrip,
   TextAreaField,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 let fallbackCounter = 0;
@@ -93,26 +94,17 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche collaborateur</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            {member ? "Corriger une fiche, pas réécrire son histoire." : "Ajouter une personne quand le besoin existe."}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Enregistrer une fiche ne crée pas de compte d&apos;accès et n&apos;envoie aucune
-            invitation. Le mode indépendant reste valable sans cette étape.
-          </p>
-        </div>
-        <Link
-          href="/equipe"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          Retour à l&apos;équipe
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Fiche collaborateur"
+        title={member ? "Corriger une fiche, pas réécrire son histoire." : "Ajouter une personne quand le besoin existe."}
+        description="Enregistrer une fiche ne crée pas de compte d'accès et n'envoie aucune invitation. Le mode indépendant reste valable sans cette étape."
+        action={
+          <Link href="/equipe" className="editorial-header__back">
+            Retour à l&apos;équipe
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       {error ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">

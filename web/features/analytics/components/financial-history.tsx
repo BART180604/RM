@@ -38,6 +38,7 @@ import {
   SignalStrip,
   StatusBadge,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 const statusTones: Record<FinancialMovement["status"], "success" | "warning" | "danger" | "lavender"> = {
@@ -109,39 +110,36 @@ export function FinancialHistory() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Finances</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Tous les mouvements, dans l&apos;ordre où ils comptent.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Encaissements, corrections, dépenses et écarts de caisse sont réunis dans un registre
-            unique. Une ligne annulée reste visible et cesse simplement de peser sur le solde.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
+      <EditorialHeader
+        kicker="Finances · registre"
+        title="Tous les mouvements, dans l'ordre où ils comptent."
+        description="Encaissements, corrections, dépenses et écarts de caisse sont réunis dans un registre unique. Une ligne annulée reste visible et cesse simplement de peser sur le solde."
+        meta={
+          <>
             <DemoNote />
             <span className="text-xs text-ink-soft">
               Les montants restent en F CFA entiers, sans décimale.
             </span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>
-          <Link
-            href="/finances/depenses"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-ink px-5 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          >
-            Dépenses
-          </Link>
-          <Link
-            href="/rapports/financier"
-            className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-5 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          >
-            <ReportIcon className="h-5 w-5" />
-            Rapport financier
-          </Link>
-        </div>
-      </header>
+          </>
+        }
+        action={
+          <>
+            <Link
+              href="/finances/depenses"
+              className="editorial-header__back"
+            >
+              Dépenses
+            </Link>
+            <Link
+              href="/rapports/financier"
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-brand px-5 text-sm font-semibold text-white shadow-float transition-colors hover:bg-brand-strong"
+            >
+              <ReportIcon className="h-5 w-5" />
+              Rapport financier
+            </Link>
+          </>
+        }
+      />
 
       <div className="grid gap-8 border-y border-border py-6 sm:grid-cols-2 xl:grid-cols-4">
         <LedgerFigure

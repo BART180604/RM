@@ -13,6 +13,7 @@ import {
   LedgerSection,
   TextAreaField,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 let fallbackCounter = 0;
@@ -88,25 +89,19 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche client</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            {customer ? "Corriger la fiche" : "Ouvrir une fiche client"}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Le strict nécessaire : un nom, un téléphone, une ville. Les adresses et les habitudes
-            viennent ensuite, seulement si elles servent au service.
-          </p>
-        </div>
-        <Link
-          href={customer ? `/clients/${customer.id}` : "/clients"}
-          className="page-reveal__item inline-flex min-h-11 items-center justify-center border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          {customer ? "Retour à la fiche" : "Retour au répertoire"}
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Fiche client"
+        title={customer ? "Corriger la fiche" : "Ouvrir une fiche client"}
+        description="Le strict nécessaire : un nom, un téléphone, une ville. Les adresses et les habitudes viennent ensuite, seulement si elles servent au service."
+        action={
+          <Link
+            href={customer ? `/clients/${customer.id}` : "/clients"}
+            className="editorial-header__back"
+          >
+            {customer ? "Retour à la fiche" : "Retour au répertoire"}
+          </Link>
+        }
+      />
 
       {error ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">

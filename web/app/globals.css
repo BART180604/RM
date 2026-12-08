@@ -4971,3 +4971,27 @@
     color: #f7f0e4;
   }
 }
+
+@layer components {
+  .editorial-header__cta {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: var(--forest);
+    padding: 0 1.1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #f7f0e4;
+    box-shadow: 0 10px 20px -16px rgba(20, 39, 29, 0.8);
+    transition:
+      transform var(--duration-ui-token) var(--ease-editorial-token),
+      background-color var(--duration-ui-token) ease-out;
+  }
+
+  .editorial-header__cta:hover {
+    transform: translateY(-2px);
+    background: var(--forest-strong);
+  }
+}

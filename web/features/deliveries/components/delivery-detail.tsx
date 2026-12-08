@@ -17,7 +17,7 @@ import {
   CardHeader,
   DemoNote,
   EmptyState,
-  PageHeader,
+  EditorialHeader,
   StatusBadge,
   TextAreaField,
   TextField,
@@ -100,8 +100,8 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <PageHeader
-          eyebrow="Livraisons"
+        <EditorialHeader
+          kicker="Livraisons"
           title={delivery.id}
           description={`${delivery.customerLabel} · ${delivery.slotLabel}`}
         />

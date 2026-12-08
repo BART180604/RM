@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { can, permissionGroups, permissionLabels, roleLabel, staffRoles } from "@/features/staff/services/staff-rules";
 import { ArrowRightIcon, CheckIcon, KeyIcon, XIcon } from "@/shared/components/icons";
-import { LedgerField, LedgerSection, SignalStrip } from "@/shared/components/ui";
+import { EditorialHeader, LedgerField, LedgerSection, SignalStrip } from "@/shared/components/ui";
 
 function PermissionMark({ allowed, label }: { allowed: boolean; label: string }) {
   return (
@@ -24,26 +24,17 @@ export function RoleMatrix() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Rôles et droits</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Les droits se lisent. La sécurité s&apos;applique dans la version en ligne.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Cette matrice sert à comprendre, pas à accorder. Un rôle affiché ici ne donne aucun
-            accès réel tant que la version en ligne ne l&apos;a pas vérifié.
-          </p>
-        </div>
-        <Link
-          href="/equipe"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          Retour à l&apos;équipe
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Rôles et droits"
+        title="Les droits se lisent. La sécurité s'applique dans la version en ligne."
+        description="Cette matrice sert à comprendre, pas à accorder. Un rôle affiché ici ne donne aucun accès réel tant que la version en ligne ne l'a pas vérifié."
+        action={
+          <Link href="/equipe" className="editorial-header__back">
+            Retour à l&apos;équipe
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <LedgerSection

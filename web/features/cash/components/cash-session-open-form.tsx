@@ -6,7 +6,7 @@ import { createCashSession } from "@/features/cash/services/cash-rules";
 import { saveCashSession } from "@/features/cash/services/local-cash-sessions";
 import type { CashSession } from "@/features/cash/types/cash.types";
 import { ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
-import { Button, Card, CardContent, CardHeader, DemoNote, PageHeader, StatusBadge, TextField } from "@/shared/components/ui";
+import { Button, Card, CardContent, CardHeader, DemoNote, EditorialHeader, StatusBadge, TextField } from "@/shared/components/ui";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 
 let fallbackCounter = 0;
@@ -50,8 +50,8 @@ export function CashSessionOpenForm() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Caisse"
+      <EditorialHeader
+        kicker="Caisse · ouverture"
         title="Ouvrir la caisse"
         description="Fond initial en unités entières, opérateur identifié, enregistrement ici, sans envoi."
       />

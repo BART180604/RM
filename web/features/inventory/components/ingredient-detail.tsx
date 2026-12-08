@@ -18,6 +18,7 @@ import {
   LedgerSection,
   SignalStrip,
   StatusBadge,
+  EditorialHeader,
 } from "@/shared/components/ui";
 import { formatDate } from "@/shared/utils/formatDate";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
@@ -52,28 +53,24 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche ingrédient</p>
-          <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "120ms" }}>
-            <p className="detail-focus-number">{formatQuantity(reading.theoreticalBaseUnits, ingredient.unit)}</p>
-            <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">{ingredient.name}</h1>
-          </div>
-          <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            <span>{ingredient.category}</span>
+      <EditorialHeader
+        kicker="Fiche ingrédient"
+        title={ingredient.name}
+        description={`${formatQuantity(reading.theoreticalBaseUnits, ingredient.unit)} en stock théorique. Le stock théorique n'est pas une mesure physique certaine.`}
+        meta={
+          <>
+            <span className="text-sm text-ink-soft">{ingredient.category}</span>
             <StatusBadge tone={stockTone(reading.status)}>{reading.label}</StatusBadge>
             {ingredient.origin === "demo" ? <DemoNote /> : null}
-          </p>
-        </div>
-        <Link
-          href="/stocks/mouvements"
-          className="page-reveal__item inline-flex min-h-12 items-center gap-2 rounded-pill bg-terracotta px-6 py-3 text-sm font-semibold text-white shadow-float transition-colors hover:bg-terracotta-strong"
-          style={{ animationDelay: "260ms" }}
-        >
-          Enregistrer un mouvement
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+          </>
+        }
+        action={
+          <Link href="/stocks/mouvements" className="editorial-header__cta">
+            Enregistrer un mouvement
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-10">

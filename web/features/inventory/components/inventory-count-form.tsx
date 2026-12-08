@@ -17,6 +17,7 @@ import {
   LedgerSection,
   SignalStrip,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 import { formatDate } from "@/shared/utils/formatDate";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
@@ -91,26 +92,17 @@ export function InventoryCountForm() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Comptage physique</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Comptez ce qui est là, pas ce que vous aimeriez voir.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            L&apos;écart entre le registre et le plateau est une information. Il s&apos;explique,
-            il reste tracé, et il ne déclenche aucune régularisation automatique.
-          </p>
-        </div>
-        <Link
-          href="/stocks"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          Retour à la feuille de stock
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Comptage physique"
+        title="Comptez ce qui est là, pas ce que vous aimeriez voir."
+        description="L'écart entre le registre et le plateau est une information. Il s'explique, il reste tracé, et il ne déclenche aucune régularisation automatique."
+        action={
+          <Link href="/stocks" className="editorial-header__back">
+            Retour à la feuille de stock
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       {error ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">

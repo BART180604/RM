@@ -23,6 +23,7 @@ import { recordActivity } from "@/shared/utils/local-activity";
 import { ChevronLeftIcon } from "@/shared/components/icons";
 import {
   Button,
+  EditorialHeader,
   LedgerSection,
   SelectField,
   SignalStrip,
@@ -80,24 +81,17 @@ export function ExpenseForm() {
 
   return (
     <div className="space-y-10">
-      <header className="border-b-2 border-ink pb-6">
-        <Link
-          href="/finances/depenses"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-forest"
-          style={{ animationDelay: "40ms" }}
-        >
-          <ChevronLeftIcon className="h-4 w-4" />
-          Retour aux dépenses
-        </Link>
-        <p className="eyebrow mt-4 text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Finances</p>
-        <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "140ms" }}>
-          Enregistrer une sortie, pas effacer une erreur.
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-          Une dépense saisie ici reste sur cet appareil. Son annulation se fera par un motif
-          tracé, jamais par suppression de la ligne.
-        </p>
-      </header>
+      <EditorialHeader
+        kicker="Finances · dépenses"
+        title="Enregistrer une sortie, pas effacer une erreur."
+        description="Une dépense saisie ici reste sur cet appareil. Son annulation se fera par un motif tracé, jamais par suppression de la ligne."
+        action={
+          <Link href="/finances/depenses" className="editorial-header__back">
+            <ChevronLeftIcon className="h-4 w-4" />
+            Retour aux dépenses
+          </Link>
+        }
+      />
 
       {error ? (
         <p

@@ -25,6 +25,7 @@ import {
   LedgerField,
   LedgerSection,
   StatusBadge,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 function downloadCsv(content: string, filename: string) {
@@ -116,28 +117,18 @@ export function ExportsCenter() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Analyses</p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Exports
-          </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
-            <DemoNote />
-            <span className="text-xs text-ink-soft">
-              Format CSV séparé par des points-virgules, lisible dans un tableur francophone.
-            </span>
-          </div>
-        </div>
-        <Link
-          href="/rapports/financier"
-          className="page-reveal__item inline-flex min-h-12 items-center gap-2 rounded-pill border border-ink px-5 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          style={{ animationDelay: "300ms" }}
-        >
-          <ReportIcon className="h-5 w-5" />
-          Rapport financier
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Analyses · exports"
+        title="Exports"
+        description="Format CSV séparé par des points-virgules, lisible dans un tableur francophone."
+        meta={<DemoNote />}
+        action={
+          <Link href="/rapports/financier" className="editorial-header__back">
+            <ReportIcon className="h-5 w-5" />
+            Rapport financier
+          </Link>
+        }
+      />
 
       {feedback ? (
         <p

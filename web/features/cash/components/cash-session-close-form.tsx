@@ -22,8 +22,8 @@ import {
   CardContent,
   CardHeader,
   DemoNote,
+  EditorialHeader,
   EmptyState,
-  PageHeader,
   SelectField,
   StatusBadge,
   TextAreaField,
@@ -162,8 +162,8 @@ export function CashSessionCloseForm() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Caisse"
+      <EditorialHeader
+        kicker="Caisse · clôture"
         title="Clôturer la caisse"
         description="Comparez le montant compté au solde théorique et justifiez tout écart par écrit."
       />

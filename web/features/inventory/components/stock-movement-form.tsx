@@ -19,6 +19,7 @@ import {
   SignalStrip,
   TextAreaField,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 let fallbackCounter = 0;
@@ -88,26 +89,17 @@ export function StockMovementForm() {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Journal de stock</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Un mouvement sans trace n&apos;est pas un stock fiable.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Entrez le geste tel qu&apos;il s&apos;est passé. Le registre garde le motif, l&apos;auteur
-            et l&apos;horodatage ; il ne supprime jamais une ligne déjà écrite.
-          </p>
-        </div>
-        <Link
-          href="/stocks"
-          className="page-reveal__item inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          style={{ animationDelay: "260ms" }}
-        >
-          Retour à la feuille de stock
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+      <EditorialHeader
+        kicker="Journal de stock"
+        title="Un mouvement sans trace n'est pas un stock fiable."
+        description="Entrez le geste tel qu'il s'est passé. Le registre garde le motif, l'auteur et l'horodatage ; il ne supprime jamais une ligne déjà écrite."
+        action={
+          <Link href="/stocks" className="editorial-header__back">
+            Retour à la feuille de stock
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       {error ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">

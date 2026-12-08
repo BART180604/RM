@@ -33,6 +33,7 @@ import {
   StatusBadge,
   TextAreaField,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 
 function formatEventDate(value: string): string {
@@ -144,39 +145,27 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Réservation</p>
-          <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "120ms" }}>
-            <p className="detail-focus-number">{reservation.partySize}</p>
-            <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
-              {reservation.customerName}
-            </h1>
-          </div>
-          <p className="mt-3 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            {formatReservationDay(serviceDate(reservation.startsAt))} ·{" "}
-            {formatReservationRange(reservation)} · {reservation.partySize} couvert
-            {reservation.partySize > 1 ? "s" : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3 page-reveal__item" style={{ animationDelay: "260ms" }}>
-          {!readOnly && !terminal ? (
-            <Link
-              href={`/reservations/${reservation.id}/modifier`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-ink px-5 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-            >
-              Corriger la demande
+      <EditorialHeader
+        kicker="Réservation"
+        title={`${reservation.partySize} couvert${reservation.partySize > 1 ? "s" : ""} · ${reservation.customerName}`}
+        description={`${formatReservationDay(serviceDate(reservation.startsAt))} · ${formatReservationRange(reservation)}`}
+        action={
+          <>
+            {!readOnly && !terminal ? (
+              <Link
+                href={`/reservations/${reservation.id}/modifier`}
+                className="editorial-header__link"
+              >
+                Corriger la demande
+              </Link>
+            ) : null}
+            <Link href="/reservations" className="editorial-header__back">
+              Registre
+              <ArrowRightIcon className="h-4 w-4" />
             </Link>
-          ) : null}
-          <Link
-            href="/reservations"
-            className="inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand"
-          >
-            Registre
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>
         {readOnly ? <DemoNote /> : null}

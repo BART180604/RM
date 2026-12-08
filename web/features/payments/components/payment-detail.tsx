@@ -20,8 +20,8 @@ import {
   CardContent,
   CardHeader,
   DemoNote,
+  EditorialHeader,
   EmptyState,
-  PageHeader,
   SelectField,
   StatusBadge,
   TextAreaField,
@@ -117,10 +117,10 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Caisse"
+      <EditorialHeader
+        kicker="Caisse · paiement"
         title={`Paiement ${payment.id}`}
-        description="Détail du paiement et corrections tracées, sans suppression de la transaction d’origine."
+        description="Détail du paiement et corrections tracées, sans suppression de la transaction d'origine."
       />
 
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-5">

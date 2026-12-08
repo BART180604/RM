@@ -5,7 +5,7 @@ import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 
 import { CatalogPicker } from "@/features/catalog/components/catalog-picker";
 import type { OrderChannel, OrderLine } from "@/features/orders/types/order-draft";
 import { CheckIcon, PlusIcon, XIcon } from "@/shared/components/icons";
-import { Button, Card, CardContent, CardHeader, DemoNote, PageHeader, SelectField, StatusBadge, TextAreaField, TextField } from "@/shared/components/ui";
+import { Button, Card, CardContent, CardHeader, DemoNote, EditorialHeader, SelectField, StatusBadge, TextAreaField, TextField } from "@/shared/components/ui";
 import {
   calculateLineTotalCents,
   calculateOrderTotalCents,
@@ -91,8 +91,8 @@ export function NewOrderForm() {
   return (
     <form onSubmit={submit} className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <PageHeader
-          eyebrow="Commandes"
+        <EditorialHeader
+          kicker="Commandes"
           title="Nouvelle commande"
           description="Préparez la commande et ses personnalisations, puis vérifiez le ticket."
         />

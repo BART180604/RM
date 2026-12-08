@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowRightIcon, CheckIcon, ProductionIcon } from "@/shared/components/icons";
-import { Button, Card, CardContent, CardHeader, DemoNote, EmptyState, PageHeader, SelectField, StatusBadge, TextField } from "@/shared/components/ui";
+import { Button, Card, CardContent, CardHeader, DemoNote, EmptyState, EditorialHeader, SelectField, StatusBadge, TextField } from "@/shared/components/ui";
 import { findDemoProductionPlan } from "../services/demo-production";
 import { saveProductionRecord } from "../services/local-productions";
 import { formatServiceDay, formatServiceMoment } from "../services/production-labels";
@@ -129,8 +129,8 @@ export function ProductionRecordingForm({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Production"
+      <EditorialHeader
+        kicker="Production"
         title="Enregistrer les quantités produites"
         description={`${plan.productName} · ${plan.serviceLabel} · ${formatServiceDay(plan.serviceDate)}`}
       />

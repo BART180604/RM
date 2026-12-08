@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, ClockIcon, ProductionIcon } from "@/shared/components/icons";
-import { Card, CardContent, CardHeader, DemoNote, EmptyState, PageHeader, StatusBadge } from "@/shared/components/ui";
+import { Card, CardContent, CardHeader, DemoNote, EmptyState, EditorialHeader, StatusBadge } from "@/shared/components/ui";
 import { useLocalDrafts } from "@/features/orders/hooks/use-local-drafts";
 import { demoOrders } from "@/features/orders/services/demo-orders";
 import {
@@ -71,8 +71,8 @@ export function ProductionDetail({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <PageHeader
-          eyebrow="Production"
+        <EditorialHeader
+          kicker="Production"
           title={plan.productName}
           description={`${plan.serviceLabel} · ${formatServiceDay(plan.serviceDate)} · plan ${plan.id}`}
         />

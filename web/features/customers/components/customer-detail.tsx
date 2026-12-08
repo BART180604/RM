@@ -13,6 +13,7 @@ import {
   LedgerSection,
   SignalStrip,
   StatusBadge,
+  EditorialHeader,
 } from "@/shared/components/ui";
 import { formatDate } from "@/shared/utils/formatDate";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
@@ -40,47 +41,45 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div className="flex min-w-0 items-start gap-5">
+      <EditorialHeader
+        kicker="Fiche client"
+        title={customer.name}
+        leading={
           <span
             aria-hidden="true"
-            className="page-reveal__item flex h-16 w-16 shrink-0 items-center justify-center border border-ink/20 bg-inset font-display text-2xl text-forest"
-            style={{ animationDelay: "60ms" }}
+            className="flex h-14 w-14 items-center justify-center border border-ink/20 bg-inset font-display text-2xl text-forest"
           >
             {customerInitials(customer.name)}
           </span>
-          <div className="min-w-0">
-            <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "80ms" }}>Fiche client</p>
-            <h1 className="mt-2 break-words font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "140ms" }}>
-              {customer.name}
-            </h1>
-            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "210ms" }}>
-              {customer.city ? (
-                <span className="inline-flex items-center gap-1">
-                  <PinIcon className="h-4 w-4" />
-                  {customer.city}
-                </span>
-              ) : null}
-              <a
-                href={`tel:${customer.phone}`}
-                className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand underline-offset-4 hover:underline"
-              >
-                <PhoneIcon className="h-4 w-4" />
-                Appeler {formatPhone(customer.phone)}
-              </a>
-              {customer.origin === "demo" ? <StatusBadge tone="lavender">Exemple</StatusBadge> : null}
-            </p>
-          </div>
-        </div>
-        <Link
-          href={`/clients/${customer.id}/modifier`}
-          className="page-reveal__item inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink bg-transparent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          style={{ animationDelay: "260ms" }}
-        >
-          Corriger la fiche
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+        }
+        meta={
+          <>
+            {customer.city ? (
+              <span className="inline-flex items-center gap-1 text-sm text-ink-soft">
+                <PinIcon className="h-4 w-4" />
+                {customer.city}
+              </span>
+            ) : null}
+            <a
+              href={`tel:${customer.phone}`}
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand underline-offset-4 hover:underline"
+            >
+              <PhoneIcon className="h-4 w-4" />
+              Appeler {formatPhone(customer.phone)}
+            </a>
+            {customer.origin === "demo" ? <StatusBadge tone="lavender">Exemple</StatusBadge> : null}
+          </>
+        }
+        action={
+          <Link
+            href={`/clients/${customer.id}/modifier`}
+            className="editorial-header__back"
+          >
+            Corriger la fiche
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       {customer.origin === "demo" ? (
         <div className="flex flex-wrap items-center gap-3 page-reveal__item" style={{ animationDelay: "300ms" }}>

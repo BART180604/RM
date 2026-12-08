@@ -25,6 +25,7 @@ import {
   StatusBadge,
   TextAreaField,
   TextField,
+  EditorialHeader,
 } from "@/shared/components/ui";
 import { formatDate } from "@/shared/utils/formatDate";
 
@@ -91,17 +92,17 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
 
   return (
     <div className="space-y-10">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Fiche collaborateur</p>
-          <div className="mt-2 flex flex-wrap items-center gap-4">
-            <span className="page-reveal__item flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sage-pale font-display text-xl text-forest-strong" style={{ animationDelay: "100ms" }}>
-              {staffInitials(member.name)}
-            </span>
-            <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl page-reveal__item" style={{ animationDelay: "140ms" }}>{member.name}</h1>
-          </div>
-          <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            <span>{roleLabel(member.role)}</span>
+      <EditorialHeader
+        kicker="Fiche collaborateur"
+        title={member.name}
+        leading={
+          <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-pale font-display text-xl text-forest-strong">
+            {staffInitials(member.name)}
+          </span>
+        }
+        meta={
+          <>
+            <span className="text-sm text-ink-soft">{roleLabel(member.role)}</span>
             <StatusBadge
               tone={
                 member.status === "ACTIF"
@@ -114,17 +115,18 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
               {statusLabel(member.status)}
             </StatusBadge>
             {member.origin === "demo" ? <DemoNote /> : null}
-          </p>
-        </div>
-        <Link
-          href={`/equipe/${member.id}/modifier`}
-          className="page-reveal__item inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-inset"
-          style={{ animationDelay: "260ms" }}
-        >
-          Corriger la fiche
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </header>
+          </>
+        }
+        action={
+          <Link
+            href={`/equipe/${member.id}/modifier`}
+            className="editorial-header__back"
+          >
+            Corriger la fiche
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       {error ? (
         <div role="alert" className="flex gap-3 border-l-4 border-danger bg-danger-surface px-4 py-3">
