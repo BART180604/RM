@@ -409,6 +409,15 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
       order: 2,
     },
     {
+      key: "site",
+      title: "Site du restaurant",
+      description: "Identité publique, hero, thème et sections du site client.",
+      href: "/parametres/site",
+      state: "Configuration locale · brouillon et publication",
+      tone: "neutral",
+      order: 11,
+    },
+    {
       key: "preferences",
       title: "Préférences opérationnelles",
       description: "Mode indépendant ou équipe, canaux de vente et modules réellement utilisés.",

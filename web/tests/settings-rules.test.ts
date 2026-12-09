@@ -206,10 +206,10 @@ describe("établissements", () => {
 });
 
 describe("sections de paramètres", () => {
-  it("expose dix sections avec des liens internes", () => {
+  it("expose onze sections avec des liens internes", () => {
     const sections = settingsSections(demoSettings());
-    assert.equal(sections.length, 10);
-    assert.equal(new Set(sections.map((section) => section.key)).size, 10);
+    assert.equal(sections.length, 11);
+    assert.equal(new Set(sections.map((section) => section.key)).size, 11);
     sections.forEach((section) => {
       assert.match(section.href, /^\/parametres\//);
       assert.ok(section.state.length > 0);

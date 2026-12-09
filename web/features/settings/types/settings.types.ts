@@ -102,6 +102,7 @@ export type SettingsState = {
 export type SettingsSectionKey =
   | "profil"
   | "restaurant"
+  | "site"
   | "preferences"
   | "paiements"
   | "notifications"

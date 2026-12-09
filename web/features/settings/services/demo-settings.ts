@@ -31,8 +31,8 @@ export function demoProfile(now: Date = new Date()): UserProfile {
 
 export function demoRestaurant(now: Date = new Date()): RestaurantSettings {
   return {
-    displayName: "Le Comptoir du Port",
-    legalName: "Le Comptoir du Port SARL",
+    displayName: "Le Rive d'Or",
+    legalName: "Le Rive d'Or SARL",
     phone: "97001122",
     email: "contact@comptoirdimport.bj",
     address: "Rue 12.045, quartier Sainte-Rita",
@@ -105,7 +105,7 @@ export function demoEstablishments(now: Date = new Date()): Establishment[] {
   return [
     {
       id: "ETB-DEMO-COTONOU",
-      name: "Le Comptoir du Port — Cotonou",
+      name: "Le Rive d'Or — Cotonou",
       city: "Cotonou",
       phone: "97001122",
       isPrimary: true,
@@ -117,7 +117,7 @@ export function demoEstablishments(now: Date = new Date()): Establishment[] {
     },
     {
       id: "ETB-DEMO-PORTO-NOVO",
-      name: "Le Comptoir du Port — Porto-Novo",
+      name: "Le Rive d'Or — Porto-Novo",
       city: "Porto-Novo",
       phone: "96003344",
       isPrimary: false,

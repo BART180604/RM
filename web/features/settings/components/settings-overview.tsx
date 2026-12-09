@@ -12,6 +12,7 @@ import {
   CustomersIcon,
   FinanceIcon,
   HomeIcon,
+  MenuBookIcon,
   KeyIcon,
   ReportIcon,
   SettingsIcon,
@@ -30,6 +31,7 @@ import {
 const sectionIcons: Record<SettingsSectionKey, ComponentType<{ className?: string }>> = {
   profil: UserIcon,
   restaurant: HomeIcon,
+  site: MenuBookIcon,
   preferences: SettingsIcon,
   paiements: FinanceIcon,
   notifications: BellIcon,

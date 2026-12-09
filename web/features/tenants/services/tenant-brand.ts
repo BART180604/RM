@@ -45,9 +45,9 @@ export const tenantBrandPresets: Record<TenantBrandPreset, TenantBrandTokens> = 
 };
 
 export const demoTenantBrand: TenantBrand = {
-  tenantId: "demo",
-  displayName: "Le Comptoir du Port",
-  monogram: "CP",
+  tenantId: "tenant-rive-dore",
+  displayName: "Le Rive d'Or",
+  monogram: "RD",
   logoUrl: null,
   preset: "maison",
 };
