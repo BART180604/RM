@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { SiteSectionProps } from "../types/site-template.types";
 
 function SectionShell({
@@ -24,7 +25,7 @@ function SectionShell({
   );
 }
 
-export function LuxurySection({ section, config }: SiteSectionProps) {
+export function LuxurySection({ section, config, slug }: SiteSectionProps) {
   const { identity } = config;
   const contact = identity.contact;
   const content = section.content ?? {};
@@ -60,9 +61,9 @@ export function LuxurySection({ section, config }: SiteSectionProps) {
             {content.text ??
               "La carte en ligne sera disponible ici. En attendant, la maison répond au téléphone."}
           </p>
-          <p className="site-luxury-section__caption">
-            Catalogue public à venir (lot 3) · prix en F CFA entiers.
-          </p>
+          <Link href={`/r/${slug}/menu`} className="site-luxury-section__link">
+            Découvrir la carte
+          </Link>
         </SectionShell>
       );
 

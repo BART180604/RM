@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from "@/shared/components/icons";
 import type { SiteHeroProps } from "../types/site-template.types";
-import { SiteImage } from "../components/site-image";
+import { SiteImage } from "../../storefront/components/site-image";
 
 export function LuxuryHero({ identity, hero, menuHref }: SiteHeroProps) {
   const image = hero.imagePath ?? identity.logoPath;

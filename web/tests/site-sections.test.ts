@@ -51,9 +51,10 @@ describe("sections du storefront", () => {
     );
   });
 
-  it("propose une navigation en ancres vers la page d'accueil", () => {
-    const links = storefrontNavigationLinks();
+  it("propose une navigation absolue, valable sur toutes les pages", () => {
+    const links = storefrontNavigationLinks("rive-dore");
     assert.equal(links.length, 3);
-    assert.equal(links.every((link) => link.href.startsWith("#")), true);
+    assert.equal(links.every((link) => link.href.startsWith("/r/rive-dore")), true);
+    assert.equal(links.some((link) => link.href === "/r/rive-dore/menu"), true);
   });
 });

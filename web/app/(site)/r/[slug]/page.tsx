@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteNotice } from "@/features/site-config/components/site-notice";
+import { UnpublishedSite } from "@/features/site-config/components/site-notice";
 import { SiteRenderer } from "@/features/site-templates/components/site-renderer";
-import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
+import { resolvePublishedSite } from "@/features/storefront/services/site-context";
 import { SiteSurface } from "@/features/site-themes/components/site-surface";
-import { resolveSiteTheme } from "@/features/site-themes/services/site-theme";
-import { resolveTenantBySlug } from "@/features/tenants/services/tenants.service";
 
 type SiteParams = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: SiteParams): Promise<Metadata> {
   const { slug } = await params;
-  const tenant = await resolveTenantBySlug(slug);
+  const resolved = await resolvePublishedSite(slug);
   return {
-    title: tenant ? tenant.name : "Restaurant introuvable",
+    title: resolved ? resolved.tenant.name : "Restaurant introuvable",
     robots: { index: false, follow: false },
   };
 }
@@ -24,31 +22,17 @@ export async function generateMetadata({ params }: SiteParams): Promise<Metadata
  */
 export default async function SiteHomePage({ params }: SiteParams) {
   const { slug } = await params;
-  const tenant = await resolveTenantBySlug(slug);
-  if (!tenant) {
+  const resolved = await resolvePublishedSite(slug);
+  if (!resolved) {
     notFound();
   }
-
-  const published = await getSiteConfigRepository().getPublished(tenant.tenantId);
-  if (!published) {
-    const fallbackTheme = resolveSiteTheme("pure-white-gold", "instrument-dm");
-    return (
-      <SiteSurface theme={fallbackTheme}>
-        <SiteNotice
-          eyebrow={tenant.name}
-          title="Le site de ce restaurant n'est pas encore publié."
-          text="La carte en ligne ouvrira après publication par l'équipe du restaurant. Aucune version de travail n'est visible par le public."
-        />
-      </SiteSurface>
-    );
+  if (!resolved.site) {
+    return <UnpublishedSite tenantName={resolved.tenant.name} />;
   }
 
-  const config = published.document;
-  const siteTheme = resolveSiteTheme(config.theme.themeId, config.theme.typographyId);
-
   return (
-    <SiteSurface theme={siteTheme}>
-      <SiteRenderer config={config} />
+    <SiteSurface theme={resolved.site.theme}>
+      <SiteRenderer config={resolved.site.config} slug={slug} />
     </SiteSurface>
   );
 }

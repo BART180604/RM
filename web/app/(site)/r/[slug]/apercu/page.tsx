@@ -56,7 +56,7 @@ export default async function SitePreviewPage({ params }: SiteParams) {
 
   return (
     <SiteSurface theme={siteTheme}>
-      <SiteRenderer config={config} />
+      <SiteRenderer config={config} slug={slug} />
     </SiteSurface>
   );
 }

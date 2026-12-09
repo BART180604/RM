@@ -1,6 +1,9 @@
+import { resolveSiteTheme } from "../../site-themes/services/site-theme";
+import { SiteSurface } from "../../site-themes/components/site-surface";
+
 /**
- * Affichage minimal du Lot 1 : identité, thème et sections prévues.
- * Le storefront Luxury Dining complet arrive au lot 2.
+ * Message de site sans contenu public (non publié, brouillon absent).
+ * Aucune donnée de travail n'est affichée ici.
  */
 export function SiteNotice({
   eyebrow,
@@ -31,5 +34,17 @@ export function SiteNotice({
         </p>
       ) : null}
     </main>
+  );
+}
+
+export function UnpublishedSite({ tenantName }: { tenantName: string }) {
+  return (
+    <SiteSurface theme={resolveSiteTheme("pure-white-gold", "instrument-dm")}>
+      <SiteNotice
+        eyebrow={tenantName}
+        title="Le site de ce restaurant n'est pas encore publié."
+        text="La carte en ligne ouvrira après publication par l'équipe du restaurant. Aucune version de travail n'est visible par le public."
+      />
+    </SiteSurface>
   );
 }

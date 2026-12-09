@@ -29,6 +29,7 @@ export type SiteNavigationProps = {
 export type SiteSectionProps = {
   section: SiteSection;
   config: SiteConfig;
+  slug: string;
 };
 
 export type TemplateDefinition = {

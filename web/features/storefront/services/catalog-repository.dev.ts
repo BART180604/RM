@@ -1,0 +1,37 @@
+/**
+ * ADAPTATEUR DE DÉVELOPPEMENT.
+ * Réutilise la carte de démonstration du module catalogue pour éviter une
+ * seconde jeux de fixtures. Aucune donnée client réelle, aucune source de
+ * vérité en production : l'adaptateur API prendra le relais (DEC-06).
+ */
+import {
+  demoMenuCategories,
+  demoMenuItems,
+} from "../../catalog/services/demo-menu";
+import type { CatalogSource } from "../types/catalog.types";
+import type { CatalogRepository } from "./catalog-repository";
+
+const catalogs: Record<string, CatalogSource> = {
+  "tenant-rive-dore": {
+    categories: demoMenuCategories,
+    items: demoMenuItems,
+  },
+  "tenant-maquis-port": {
+    categories: demoMenuCategories,
+    items: demoMenuItems.filter((item) => item.categoryId === "cat-boissons"),
+  },
+};
+
+export function createDevCatalogRepository(
+  sources: Record<string, CatalogSource> = catalogs,
+): CatalogRepository {
+  return {
+    async load(tenantId) {
+      const source = sources[tenantId];
+      if (!source) {
+        return { categories: [], items: [] };
+      }
+      return { categories: [...source.categories], items: [...source.items] };
+    },
+  };
+}

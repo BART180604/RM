@@ -19,10 +19,10 @@ export function visibleSections(
  * Navigation du site : ancres vers les sections de la page d'accueil tant que
  * les routes publiques du catalogue ne sont pas ouvertes (lot 3).
  */
-export function storefrontNavigationLinks(): SiteNavigationLink[] {
+export function storefrontNavigationLinks(slug: string): SiteNavigationLink[] {
   return [
-    { label: "La maison", href: "#maison" },
-    { label: "La carte", href: "#carte" },
-    { label: "Contact", href: "#contact" },
+    { label: "La maison", href: `/r/${slug}#maison` },
+    { label: "La carte", href: `/r/${slug}/menu` },
+    { label: "Contact", href: `/r/${slug}#contact` },
   ];
 }
