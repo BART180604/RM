@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ChevronLeftIcon } from "@/shared/components/icons";
 import type { SiteConfig } from "../../site-config/types/site-config.types";
-import { formatMoney, money } from "../services/money";
+import { formatMoney } from "../services/money";
 import type { PublicCatalogItem } from "../types/catalog.types";
 import { SiteAvailability } from "./site-catalog-page";
+import { DishOrderForm } from "./dish-order-form";
 import { SiteImage } from "./site-image";
 
 function initials(name: string): string {
@@ -77,38 +78,7 @@ export function SiteDishDetail({
             </div>
           </dl>
 
-          {item.optionGroups.length > 0 ? (
-            <section className="site-dish__options" aria-labelledby="options-title">
-              <h2 id="options-title">Options</h2>
-              {item.optionGroups.map((group) => (
-                <div key={group.id} className="site-dish__option-group">
-                  <p className="site-dish__option-label">
-                    {group.label}
-                    <span>
-                      {group.required ? "obligatoire" : "facultatif"} · {group.minSelections} à{" "}
-                      {group.maxSelections}
-                    </span>
-                  </p>
-                  <ul>
-                    {group.choices.map((choice) => (
-                      <li key={choice.id}>
-                        <span>{choice.label}</span>
-                        {choice.priceDeltaCents > 0 ? (
-                          <span>
-                            + {formatMoney(money(choice.priceDeltaCents, item.price.currency))}
-                          </span>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </section>
-          ) : null}
-
-          <p className="site-dish__note">
-            Commande en ligne bientôt disponible. Appelez la maison pour commander.
-          </p>
+          <DishOrderForm item={item} slug={slug} />
         </div>
       </div>
     </div>

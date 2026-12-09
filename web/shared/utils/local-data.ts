@@ -151,6 +151,12 @@ export const localDataStores: LocalDataStore[] = [
     personal: false,
   },
   {
+    key: "restaumanager.storefront-cart",
+    label: "Panier du site client",
+    purpose: "Panier temporaire du site public, par restaurant, sur cet appareil.",
+    personal: false,
+  },
+  {
     key: "restaumanager.theme",
     label: "Apparence",
     purpose: "Thème choisi (clair, sombre ou système) sur cet appareil.",

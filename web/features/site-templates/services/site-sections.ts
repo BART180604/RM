@@ -24,5 +24,6 @@ export function storefrontNavigationLinks(slug: string): SiteNavigationLink[] {
     { label: "La maison", href: `/r/${slug}#maison` },
     { label: "La carte", href: `/r/${slug}/menu` },
     { label: "Contact", href: `/r/${slug}#contact` },
+    { label: "Panier", href: `/r/${slug}/panier` },
   ];
 }
