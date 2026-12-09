@@ -77,8 +77,8 @@ function SidebarNavItem({
     active
       ? "border-l-4 border-brand bg-sun-soft text-forest-strong-text shadow-[0_8px_18px_-10px_rgba(0,0,0,0.52)]"
       : compact
-        ? "bg-white/10 text-surface/90 hover:-translate-y-0.5 hover:bg-white/15"
-        : "text-surface/75 hover:bg-white/10 hover:text-surface"
+        ? "bg-white/10 text-sidebar-ink hover:-translate-y-0.5 hover:bg-white/15"
+        : "text-sidebar-muted hover:bg-white/10 hover:text-sidebar-ink"
   } ${compact ? "mx-auto w-11 justify-center px-0" : "px-3 py-2.5"}`;
   const content = (
     <>
@@ -198,7 +198,7 @@ function BrandMark({
             {brand.displayName}
           </span>
           {mobile ? null : (
-            <span className="eyebrow text-sun-soft">
+            <span className="eyebrow text-sidebar-accent">
               RestauManager
             </span>
           )}
@@ -290,14 +290,14 @@ export function AppShell({
           }`}
         >
           <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sun-soft"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sidebar-accent"
             aria-hidden="true"
           >
             <HomeIcon className="h-4 w-4" />
           </span>
           <span className="min-w-0">
             <span className="eyebrow block text-sun-soft/75">Établissement actif</span>
-            <span className="mt-0.5 block truncate text-sm font-semibold text-surface">
+            <span className="mt-0.5 block truncate text-sm font-semibold text-sidebar-ink">
               {brand.displayName}
             </span>
           </span>
@@ -343,7 +343,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setCollapsed(false)}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-surface transition-colors hover:bg-white/15"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-sidebar-ink transition-colors hover:bg-white/15"
               aria-label="Déployer la navigation"
               aria-controls="desktop-navigation"
               title="Déployer la navigation"
@@ -353,8 +353,8 @@ export function AppShell({
             </button>
           ) : (
             <>
-              <span className="flex min-w-0 items-center gap-2 text-xs text-surface/75" title="Profil utilisateur">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sun-soft">
+              <span className="flex min-w-0 items-center gap-2 text-xs text-sidebar-muted" title="Profil utilisateur">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sidebar-accent">
                   <UserIcon className="h-4 w-4" />
                 </span>
                 <span className="truncate">Espace établissement</span>
@@ -363,7 +363,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={() => setCollapsed(false)}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-surface/75 transition-colors hover:bg-white/10"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sidebar-muted transition-colors hover:bg-white/10"
                   aria-label="Garder la navigation ouverte"
                   aria-controls="desktop-navigation"
                   title="Garder la navigation ouverte"
@@ -378,7 +378,7 @@ export function AppShell({
                     setCollapsed(true);
                     setPeeking(false);
                   }}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-surface/75 transition-colors hover:bg-white/10"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sidebar-muted transition-colors hover:bg-white/10"
                   aria-label="Réduire la navigation"
                   aria-controls="desktop-navigation"
                   title="Réduire la navigation"

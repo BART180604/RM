@@ -54,6 +54,7 @@ function plural(count: number, singular: string, pluralForm = `${singular}s`): s
 }
 
 function KpiCard({
+  index,
   label,
   value,
   detail,
@@ -62,6 +63,7 @@ function KpiCard({
   kind,
   Icon,
 }: {
+  index: number;
   label: string;
   value: string;
   detail: string;
@@ -72,7 +74,12 @@ function KpiCard({
 }) {
   return (
     <article className={`dashboard-kpi-card dashboard-kpi-card--${kind} min-w-0`}>
-      <p className="dashboard-kpi-card__label">{label}</p>
+      <p className="dashboard-kpi-card__label">
+        <span className="dashboard-kpi-card__index" aria-hidden="true">
+          {String(index).padStart(2, "0")}
+        </span>
+        {label}
+      </p>
       <p className="dashboard-kpi-card__value">{value}</p>
       <span className="dashboard-kpi-card__icon">
         <Icon className="h-5 w-5" />
@@ -309,6 +316,7 @@ export function DashboardOverview() {
         <h2 id="kpi-title" className="sr-only">Le service, en un regard</h2>
         <div className="dashboard-kpi-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard
+            index={1}
             label="Commandes à traiter"
             value={String(snapshot.orders.toHandle)}
             detail={`${plural(snapshot.orders.drafts, "brouillon")} · ${snapshot.orders.toPrepare} à préparer`}
@@ -318,6 +326,7 @@ export function DashboardOverview() {
             Icon={OrdersIcon}
           />
           <KpiCard
+            index={2}
             label="Portions préparées"
             value={String(snapshot.production.preparedQuantity)}
             detail={`${snapshot.production.remainingQuantity} restantes · ${snapshot.production.lostQuantity} perdues`}
@@ -327,6 +336,7 @@ export function DashboardOverview() {
             Icon={ProductionIcon}
           />
           <KpiCard
+            index={3}
             label="Encaissements confirmés"
             value={formatFrancs(snapshot.payments.confirmedCents)}
             detail={`${formatFrancs(snapshot.payments.pendingCents)} en attente`}
@@ -336,6 +346,7 @@ export function DashboardOverview() {
             Icon={FinanceIcon}
           />
           <KpiCard
+            index={4}
             label="Alertes"
             value={String(snapshot.alerts.length)}
             detail={snapshot.alerts[0]?.label ?? "Rien à signaler"}

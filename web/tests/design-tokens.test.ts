@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+
+function tokenBlock(selector: string): Record<string, string> {
+  const marker = `${selector} {`;
+  const start = css.indexOf(marker);
+  assert.ok(start >= 0, `bloc introuvable : ${selector}`);
+  const open = start + marker.length;
+  const end = css.indexOf("}", open);
+  const tokens: Record<string, string> = {};
+  const body = css.slice(open, end).replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const declaration of body.split(";")) {
+    const colon = declaration.indexOf(":");
+    if (colon < 0) continue;
+    const name = declaration.slice(0, colon).trim();
+    if (name.startsWith("--")) {
+      tokens[name] = declaration.slice(colon + 1).trim();
+    }
+  }
+  return tokens;
+}
+
+const light = tokenBlock(":root");
+const dark = { ...light, ...tokenBlock('html[data-theme="dark"]') };
+
+function resolve(tokens: Record<string, string>, name: string, depth = 0): string {
+  assert.ok(depth < 12, `cycle de variables autour de ${name}`);
+  const value = tokens[name];
+  assert.ok(value !== undefined, `token manquant : ${name}`);
+  const reference = /^var\((--[a-z0-9-]+)\)$/i.exec(value);
+  return reference ? resolve(tokens, reference[1], depth + 1) : value;
+}
+
+function luminance(hex: string): number {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  assert.ok(match, `couleur hexadécimale attendue, reçu : ${hex}`);
+  const value = Number.parseInt(match[1], 16);
+  const channel = (raw: number) => {
+    const c = raw / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return (
+    0.2126 * channel((value >> 16) & 255) +
+    0.7152 * channel((value >> 8) & 255) +
+    0.0722 * channel(value & 255)
+  );
+}
+
+function contrast(foreground: string, background: string): number {
+  const a = luminance(foreground);
+  const b = luminance(background);
+  const [high, low] = a > b ? [a, b] : [b, a];
+  return (high + 0.05) / (low + 0.05);
+}
+
+const requiredTokens = [
+  "--canvas",
+  "--surface-primary",
+  "--surface-secondary",
+  "--surface-elevated",
+  "--surface-inverse",
+  "--text-primary",
+  "--text-secondary",
+  "--text-muted",
+  "--text-on-inverse",
+  "--accent-primary",
+  "--accent-soft",
+  "--border-subtle",
+  "--border-strong",
+  "--success",
+  "--warning",
+  "--danger",
+  "--info",
+];
+
+const contrastPairs = [
+  { label: "titre sur fond", fg: "--text-primary", bg: "--canvas", min: 7 },
+  { label: "titre sur carte", fg: "--text-primary", bg: "--surface-primary", min: 7 },
+  { label: "titre sur surface secondaire", fg: "--text-primary", bg: "--surface-secondary", min: 7 },
+  { label: "titre sur surface flottante", fg: "--text-primary", bg: "--surface-elevated", min: 7 },
+  { label: "description sur carte", fg: "--text-secondary", bg: "--surface-primary", min: 4.5 },
+  { label: "description sur fond", fg: "--text-secondary", bg: "--canvas", min: 4.5 },
+  { label: "texte discret sur carte", fg: "--text-muted", bg: "--surface-primary", min: 4.5 },
+  { label: "texte discret sur fond", fg: "--text-muted", bg: "--canvas", min: 4.5 },
+  { label: "accent sur carte", fg: "--accent-primary", bg: "--surface-primary", min: 4.5 },
+  { label: "accent sur fond", fg: "--accent-primary", bg: "--canvas", min: 4.5 },
+  { label: "texte sur surface inversée", fg: "--text-on-inverse", bg: "--surface-inverse", min: 7 },
+  { label: "titre sur accent doux", fg: "--text-primary", bg: "--accent-soft", min: 7 },
+  { label: "danger sur fond danger", fg: "--danger", bg: "--danger-soft", min: 4.5 },
+  { label: "alerte sur fond alerte", fg: "--warning", bg: "--warning-soft", min: 4.5 },
+  { label: "succès sur fond succès", fg: "--success", bg: "--success-soft", min: 4.5 },
+  { label: "info sur fond info", fg: "--info", bg: "--info-soft", min: 4.5 },
+];
+
+describe("design system", () => {
+  it("expose tous les tokens sémantiques dans les deux thèmes", () => {
+    for (const name of requiredTokens) {
+      assert.ok(light[name] !== undefined, `token clair manquant : ${name}`);
+      assert.ok(dark[name] !== undefined, `token sombre manquant : ${name}`);
+    }
+  });
+
+  it("sépare les surfaces (aucune surface identique au fond)", () => {
+    for (const [theme, tokens] of [["clair", light], ["sombre", dark]] as const) {
+      const canvas = resolve(tokens, "--canvas");
+      assert.notEqual(resolve(tokens, "--surface-primary"), canvas, `${theme} : surface = fond`);
+      assert.notEqual(resolve(tokens, "--surface-secondary"), canvas, `${theme} : surface secondaire = fond`);
+      assert.notEqual(
+        resolve(tokens, "--surface-elevated"),
+        canvas,
+        `${theme} : surface flottante = fond`,
+      );
+    }
+  });
+
+  it("respecte les contrastes minimaux de texte dans les deux thèmes", () => {
+    for (const [theme, tokens] of [["clair", light], ["sombre", dark]] as const) {
+      for (const pair of contrastPairs) {
+        const ratio = contrast(resolve(tokens, pair.fg), resolve(tokens, pair.bg));
+        assert.ok(
+          ratio >= pair.min,
+          `${theme} · ${pair.label} : ${pair.fg} sur ${pair.bg} = ${ratio.toFixed(2)} < ${pair.min}`,
+        );
+      }
+    }
+  });
+});

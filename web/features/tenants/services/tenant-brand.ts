@@ -11,11 +11,11 @@ export type TenantBrandTokens = {
 
 export const tenantBrandPresets: Record<TenantBrandPreset, TenantBrandTokens> = {
   maison: {
-    accent: "#9c472b",
-    accentStrong: "#8b3d26",
-    accentSoft: "#f1e4d8",
-    secondary: "#203c2b",
-    secondarySoft: "#dce1d2",
+    accent: "#8a6a2f",
+    accentStrong: "#6f5322",
+    accentSoft: "#f3ead7",
+    secondary: "#202020",
+    secondarySoft: "#eee9df",
     label: "Maison",
   },
   marine: {

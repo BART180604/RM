@@ -26,7 +26,7 @@ export function PreparationTicket({ order }: { order: OrderDraft }) {
             <li key={`${ticket.orderId}-line-${index}`} className="rounded-2xl border border-border px-4 py-3">
               <div className="flex items-start gap-3">
                 <span
-                  className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-forest px-2 font-display text-xl leading-none text-surface tabular-nums"
+                  className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-forest px-2 font-display text-xl leading-none text-on-dark tabular-nums"
                   aria-hidden="true"
                 >
                   {line.quantity}×

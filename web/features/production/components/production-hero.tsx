@@ -13,7 +13,7 @@ function HeroMetric({ label, value, hint }: { label: string; value: number; hint
   return (
     <div>
       <dt className="eyebrow text-sage-pale">{label}</dt>
-      <dd className="mt-1 font-display text-3xl leading-none text-surface tabular-nums sm:text-4xl">{value}</dd>
+      <dd className="mt-1 font-display text-3xl leading-none text-on-dark tabular-nums sm:text-4xl">{value}</dd>
       <p className="mt-1 text-xs text-white/80">{hint}</p>
     </div>
   );
@@ -37,7 +37,7 @@ export function ProductionHero({
           <div>
             <h1
               id="production-hero-title"
-              className="max-w-xl font-display text-4xl leading-[1.02] tracking-[-0.02em] text-surface sm:text-5xl lg:text-6xl page-reveal__item"
+              className="max-w-xl font-display text-4xl leading-[1.02] tracking-[-0.02em] text-on-dark sm:text-5xl lg:text-6xl page-reveal__item"
               style={{ animationDelay: "130ms" }}
             >
               Ce qui mijote aujourd’hui.

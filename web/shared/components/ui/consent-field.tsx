@@ -25,7 +25,7 @@ export function ConsentField({ id, checked, onChange, purpose, error }: ConsentF
           onChange={(event) => onChange(event.target.checked)}
           aria-describedby={error ? errorId : undefined}
           aria-invalid={error ? true : undefined}
-          className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-forest)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--forest-text)]"
         />
         <label htmlFor={id} className="text-sm leading-6 text-ink">
           J&apos;accepte que ces informations soient utilisées pour {purpose}. Elles restent sur
