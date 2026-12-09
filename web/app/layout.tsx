@@ -24,7 +24,10 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#174C3A",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8F7F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#151515" },
+  ],
 };
 
 export const metadata: Metadata = {

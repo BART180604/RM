@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteNotice, SitePreview } from "@/features/site-config/components/site-preview";
+import { SiteNotice } from "@/features/site-config/components/site-notice";
+import { SiteRenderer } from "@/features/site-templates/components/site-renderer";
 import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
 import { SiteSurface } from "@/features/site-themes/components/site-surface";
 import { resolveSiteTheme } from "@/features/site-themes/services/site-theme";
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: SiteParams): Promise<Metadata
   const { slug } = await params;
   const tenant = await resolveTenantBySlug(slug);
   return {
-    title: tenant ? `${tenant.name} · RestauManager` : "Restaurant introuvable · RestauManager",
+    title: tenant ? tenant.name : "Restaurant introuvable",
     robots: { index: false, follow: false },
   };
 }
@@ -47,11 +48,7 @@ export default async function SiteHomePage({ params }: SiteParams) {
 
   return (
     <SiteSurface theme={siteTheme}>
-      <SitePreview
-        config={config}
-        themeLabel={siteTheme.theme.label}
-        typographyLabel={siteTheme.typography.label}
-      />
+      <SiteRenderer config={config} />
     </SiteSurface>
   );
 }

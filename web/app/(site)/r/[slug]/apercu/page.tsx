@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { SiteNotice, SitePreview } from "@/features/site-config/components/site-preview";
+import { SiteNotice } from "@/features/site-config/components/site-notice";
+import { SiteRenderer } from "@/features/site-templates/components/site-renderer";
 import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
 import { SiteSurface } from "@/features/site-themes/components/site-surface";
 import { resolveSiteTheme } from "@/features/site-themes/services/site-theme";
@@ -55,13 +56,7 @@ export default async function SitePreviewPage({ params }: SiteParams) {
 
   return (
     <SiteSurface theme={siteTheme}>
-      <SitePreview
-        config={config}
-        themeLabel={siteTheme.theme.label}
-        typographyLabel={siteTheme.typography.label}
-        variant="preview"
-        publicHref={`/r/${slug}`}
-      />
+      <SiteRenderer config={config} />
     </SiteSurface>
   );
 }

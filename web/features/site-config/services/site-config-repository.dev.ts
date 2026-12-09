@@ -38,6 +38,7 @@ const rivePublished = parseSiteConfig({
     title: "Le Rive d'Or",
     accent: "à la table du port",
     description: "Une cuisine de marché, servie avec précision.",
+    imagePath: "/images/chicken-braise-demo-plate.jpg",
   },
 });
 
@@ -64,6 +65,10 @@ const maquisDraft = parseSiteConfig({
     tagline: "Le maquis du port, sans façon.",
     description: "Brouillon en cours : aucune version publiée pour ce restaurant.",
     contact: { phone: null, email: null, address: null, city: "Porto-Novo" },
+  },
+  hero: {
+    ...maquisBase.hero,
+    imagePath: "/images/menu-poisson-demo.jpg",
   },
   theme: {
     themeId: "obsidian-champagne",

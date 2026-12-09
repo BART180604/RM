@@ -36,7 +36,7 @@ export function createDefaultSiteConfig(input: {
       accent: "",
       description: "",
       ctaLabel: "Voir la carte",
-      ctaHref: "#menu",
+      ctaHref: "#carte",
       imagePath: null,
     },
     templateId: "luxury-dining",
