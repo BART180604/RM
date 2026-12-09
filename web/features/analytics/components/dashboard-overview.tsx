@@ -30,6 +30,8 @@ import {
 } from "@/features/deliveries/services/delivery-labels";
 import { useLocalInventory } from "@/features/inventory/hooks/use-local-inventory";
 import { useLocalCashSessions } from "@/features/cash/hooks/use-local-cash-sessions";
+import { useLocalActivity } from "@/shared/hooks/use-local-activity";
+import { formatRelativeTime } from "@/shared/utils/relative-time";
 import {
   buildDashboardSnapshot,
   type DashboardActionIcon,
@@ -243,6 +245,7 @@ export function DashboardOverview() {
   const localDeliveries = useLocalDeliveries();
   const inventory = useLocalInventory();
   const cashSessions = useLocalCashSessions();
+  const activity = useLocalActivity().slice(0, 4);
 
   const orders = useMemo(() => [...drafts, ...demoOrders], [drafts]);
   const payments = useMemo(() => [...localPayments, ...demoPayments], [localPayments]);
@@ -435,6 +438,49 @@ export function DashboardOverview() {
                 );
               })}
             </ul>
+
+            <div className="mt-4 border-t border-border pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-soft">
+                  Dernières actions
+                </p>
+                <Link
+                  href="/parametres/journal"
+                  className="text-xs font-semibold text-brand hover:underline"
+                >
+                  Journal
+                </Link>
+              </div>
+              {activity.length === 0 ? (
+                <p className="mt-2 text-xs leading-5 text-ink-soft">
+                  Aucune action enregistrée sur cet appareil pour l&apos;instant.
+                </p>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {activity.map((entry) => (
+                    <li key={entry.id} className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[0.35rem] border border-border bg-surface text-brand">
+                        <SparkIcon className="h-3 w-3" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="truncate text-xs font-bold text-ink">{entry.action}</span>
+                          <time
+                            dateTime={entry.at}
+                            className="shrink-0 text-[0.6rem] font-semibold uppercase tracking-micro text-ink-soft"
+                          >
+                            {formatRelativeTime(entry.at)}
+                          </time>
+                        </span>
+                        <span className="mt-0.5 block truncate text-[0.68rem] text-ink-soft">
+                          {entry.actor} · {entry.detail}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>
