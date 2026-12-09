@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  resolveSiteTheme,
+  themeToCssVariables,
+} from "../features/site-themes/services/site-theme";
+import { themeRegistry } from "../features/site-themes/services/theme-registry";
+import { typographyRegistry } from "../features/site-themes/services/typography-registry";
+import {
+  siteThemeIds,
+  typographyIds,
+} from "../features/site-config/types/site-config.types";
+
+describe("thèmes du site", () => {
+  it("chaque identifiant validé possède une implémentation", () => {
+    assert.deepEqual(Object.keys(themeRegistry).sort(), [...siteThemeIds].sort());
+    assert.deepEqual(Object.keys(typographyRegistry).sort(), [...typographyIds].sort());
+  });
+
+  it("chaque thème n'annonce que des typographies existantes", () => {
+    for (const theme of Object.values(themeRegistry)) {
+      assert.ok(theme.typographyIds.length > 0);
+      for (const id of theme.typographyIds) {
+        assert.ok(typographyRegistry[id]);
+      }
+    }
+  });
+
+  it("convertit un thème en variables CSS, sans hex dans les composants", () => {
+    const variables = themeToCssVariables(
+      themeRegistry["pure-white-gold"],
+      typographyRegistry["instrument-dm"],
+    );
+    assert.equal(variables["--site-canvas"], "#f8f7f3");
+    assert.equal(variables["--site-ink"], "#202020");
+    assert.equal(variables["--site-accent"], "#c7a66a");
+    assert.match(variables["--site-font-display"], /instrument-serif/i);
+    assert.match(variables["--site-font-body"], /DM Sans|font-dm-sans/);
+
+    const dark = themeToCssVariables(
+      themeRegistry["obsidian-champagne"],
+      typographyRegistry["georgia-dm"],
+    );
+    assert.equal(dark["--site-canvas"], "#151515");
+    assert.equal(dark["--site-ink"], "#faf9f6");
+    assert.match(dark["--site-font-display"], /Georgia/);
+  });
+
+  it("retombe sur le thème et la typographie par défaut", () => {
+    const fallback = resolveSiteTheme("inconnu" as never, "inconnu" as never);
+    assert.equal(fallback.theme.id, "pure-white-gold");
+    assert.equal(fallback.typography.id, "instrument-dm");
+  });
+});

@@ -5130,3 +5130,56 @@ html[data-theme="dark"] .border-ink {
       box-shadow 260ms ease !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Site client : variables fournies par le thème du restaurant.        */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .site-surface {
+    font-family: var(--site-font-body);
+  }
+
+  .site-display {
+    font-family: var(--site-font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .site-display-accent {
+    font-style: italic;
+    color: var(--site-accent-strong);
+  }
+
+  .site-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--site-accent-strong);
+  }
+
+  .site-eyebrow::before {
+    width: 1.75rem;
+    height: 1px;
+    content: "";
+    background: currentColor;
+  }
+
+  .site-meta dt {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--site-ink-soft);
+  }
+
+  .site-meta dd {
+    margin-top: 0.2rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--site-ink);
+  }
+}
