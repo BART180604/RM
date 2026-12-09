@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CookieNotice } from "@/shared/components/cookie-notice";
+import { ServiceWorkerRegistration } from "@/shared/components/service-worker-registration";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -44,6 +45,7 @@ export default function RootLayout({
       <body className="min-h-full bg-canvas text-ink antialiased">
         {children}
         <CookieNotice />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
