@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CookieNotice } from "@/shared/components/cookie-notice";
 import { ServiceWorkerRegistration } from "@/shared/components/service-worker-registration";
@@ -22,6 +22,10 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#174C3A",
+};
+
 export const metadata: Metadata = {
   title: {
     default: "RestauManager",
@@ -30,6 +34,14 @@ export const metadata: Metadata = {
   applicationName: "RestauManager",
   description: "Gestion des commandes, de la production, des livraisons et de la caisse",
   manifest: "/manifest.webmanifest",
+  icons: {
+    apple: "/icon-192x192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "RestauManager",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({
