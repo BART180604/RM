@@ -65,12 +65,12 @@ export function OnboardingModeForm() {
                 onChange={() => setMode(value)}
                 className="sr-only"
               />
-              <Icon className="mt-0.5 h-5 w-5 text-forest" />
+              <Icon className="mt-0.5 h-5 w-5 text-forest-text" />
               <span className="flex-1">
                 <span className="block text-sm font-bold text-ink">{title}</span>
                 <span className="mt-1 block text-xs leading-5 text-ink-soft">{description}</span>
               </span>
-              {mode === value ? <CheckIcon className="h-5 w-5 text-forest" /> : null}
+              {mode === value ? <CheckIcon className="h-5 w-5 text-forest-text" /> : null}
             </label>
           ))}
         </div>

@@ -260,7 +260,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
                   </p>
                 ) : null}
                 {feedback ? (
-                  <p role="status" className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+                  <p role="status" className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text">
                     <CheckIcon className="h-5 w-5" />
                     {feedback}
                   </p>
@@ -301,7 +301,7 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
 
           <Link
             href="/reservations/plan-de-salle"
-            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
           >
             <TableIcon className="h-4 w-4" />
             Voir le plan de salle

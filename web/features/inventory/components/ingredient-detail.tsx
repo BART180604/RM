@@ -119,7 +119,7 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
                     </div>
                     <p
                       className={`font-display text-xl tabular-nums sm:text-right ${
-                        movement.deltaBaseUnits < 0 ? "text-terracotta" : "text-forest"
+                        movement.deltaBaseUnits < 0 ? "text-terracotta" : "text-forest-text"
                       }`}
                     >
                       {movement.deltaBaseUnits > 0 ? "+" : ""}

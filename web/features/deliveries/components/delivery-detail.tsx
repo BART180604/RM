@@ -121,7 +121,7 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
           <p className="detail-focus-number mt-2">{formatAmount(delivery.paymentOnDeliveryCents, delivery.currency)}</p>
           <p className="mt-2 text-sm text-ink-soft">À percevoir à la livraison · {delivery.address}</p>
         </div>
-        <p className="page-reveal__item text-sm font-semibold text-forest" style={{ animationDelay: "360ms" }}>
+        <p className="page-reveal__item text-sm font-semibold text-forest-text" style={{ animationDelay: "360ms" }}>
           Créneau {delivery.slotLabel}
         </p>
       </div>

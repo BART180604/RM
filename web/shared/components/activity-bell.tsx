@@ -78,7 +78,7 @@ export function ActivityBell() {
             ? `Activité récente, ${activity.length} entrée${activity.length > 1 ? "s" : ""}`
             : "Activité récente"
         }
-        className="relative flex h-11 w-11 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest"
+        className="relative flex h-11 w-11 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest-text"
       >
         <BellIcon
           className={`h-5 w-5 transition-transform duration-ui ease-editorial ${open ? "-rotate-12" : ""}`}

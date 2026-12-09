@@ -185,7 +185,7 @@ export function DataSettings() {
           </p>
         ) : null}
         {message ? (
-          <p role="status" className="mt-3 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+          <p role="status" className="mt-3 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text">
             {message}
           </p>
         ) : null}
@@ -201,7 +201,7 @@ export function DataSettings() {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="inline-flex min-h-11 items-center border-b border-border text-sm font-semibold text-forest transition-colors hover:text-brand"
+                className="inline-flex min-h-11 items-center border-b border-border text-sm font-semibold text-forest-text transition-colors hover:text-brand"
               >
                 {link.label}
               </a>

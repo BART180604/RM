@@ -127,7 +127,7 @@ export function AvailabilityControl({ item }: { item: CatalogItem }) {
         </p>
       ) : null}
       {feedback ? (
-        <p className="text-sm font-medium text-forest" role="status">
+        <p className="text-sm font-medium text-forest-text" role="status">
           {feedback}
         </p>
       ) : null}

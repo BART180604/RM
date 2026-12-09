@@ -22,7 +22,7 @@ export function SettingsFeedback({
         </div>
       ) : null}
       {feedback ? (
-        <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+        <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text">
           <CheckIcon className="h-5 w-5" />
           {feedback}
         </p>

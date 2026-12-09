@@ -49,8 +49,8 @@ export function OnboardingShell({
                     current
                       ? "border-brand/40 bg-brand-tint text-brand"
                       : done
-                        ? "border-transparent text-forest hover:bg-sage-pale"
-                        : "border-transparent text-ink-soft hover:bg-sage-pale hover:text-forest"
+                        ? "border-transparent text-forest-text hover:bg-sage-pale"
+                        : "border-transparent text-ink-soft hover:bg-sage-pale hover:text-forest-text"
                   }`}
                 >
                   {done ? <CheckIcon className="h-3.5 w-3.5" /> : null}

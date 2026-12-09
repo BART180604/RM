@@ -216,7 +216,7 @@ export function FinancialHistory() {
       {feedback ? (
         <p
           role="status"
-          className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong"
+          className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text"
         >
           {feedback}
         </p>
@@ -268,7 +268,7 @@ export function FinancialHistory() {
                       {movement.href ? (
                         <Link
                           href={movement.href}
-                          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-forest hover:underline"
+                          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-forest-text hover:underline"
                         >
                           Voir le détail
                           <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -344,7 +344,7 @@ export function FinancialHistory() {
 
           <Link
             href="/rapports/financier"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
           >
             Lire le rapport financier
             <ArrowRightIcon className="h-4 w-4" />

@@ -228,7 +228,7 @@ export function RestaurantProfile() {
               {draft.city ? ` · ${draft.city}` : ""}
             </p>
             <p className="mt-1 text-sm text-ink-soft">{draft.phone || "Téléphone à compléter"}</p>
-            <p className="mt-4 border-t border-border pt-3 text-sm font-semibold text-forest">
+            <p className="mt-4 border-t border-border pt-3 text-sm font-semibold text-forest-text">
               {formatOpeningHours(draft.openingHours)}
             </p>
             {draft.serviceNote ? (

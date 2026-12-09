@@ -49,10 +49,10 @@ const preparationOptions: { value: PreparationFilter; label: string }[] = [
 
 const toneClasses = {
   neutral: "bg-surface-muted text-ink-soft",
-  success: "bg-sage-pale text-forest-strong",
+  success: "bg-sage-pale text-forest-strong-text",
   warning: "bg-warning-surface text-warning-ink",
   danger: "bg-danger-surface text-danger-ink",
-  sage: "bg-sage-pale text-forest",
+  sage: "bg-sage-pale text-forest-text",
   lavender: "bg-brand-tint text-ink",
 } as const;
 
@@ -146,7 +146,7 @@ export function OrdersOverview() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 page-reveal__item" style={{ animationDelay: "280ms" }}>
             <Link
               href="/commandes/nouvelle"
-              className="hidden min-h-11 items-center gap-2 rounded-full bg-surface px-5 text-sm font-semibold text-forest transition-colors hover:bg-white lg:inline-flex"
+              className="hidden min-h-11 items-center gap-2 rounded-full bg-surface px-5 text-sm font-semibold text-forest-text transition-colors hover:bg-white lg:inline-flex"
             >
               <PlusIcon className="h-4 w-4" />
               Nouvelle commande
@@ -207,7 +207,7 @@ export function OrdersOverview() {
         </label>
         <button
           type="submit"
-          className="min-h-11 rounded-full px-4 text-sm font-semibold text-forest transition-colors hover:bg-surface-muted"
+          className="min-h-11 rounded-full px-4 text-sm font-semibold text-forest-text transition-colors hover:bg-surface-muted"
         >
           Réinitialiser
         </button>
@@ -386,7 +386,7 @@ export function OrdersOverview() {
                     <Link
                       href={`/commandes/${order.id}`}
                       aria-label={`Ouvrir la commande ${order.id}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-forest transition-colors hover:bg-surface-muted focus-visible:outline-offset-1"
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-forest-text transition-colors hover:bg-surface-muted focus-visible:outline-offset-1"
                     >
                       <ArrowRightIcon className="h-4 w-4" />
                     </Link>
@@ -450,7 +450,7 @@ function QuickOrderPreview({ order, isLocal }: { order: OrderDraft; isLocal: boo
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
               Total des articles
             </p>
-            <p className="mt-1 font-display text-3xl leading-none tabular-nums text-forest">
+            <p className="mt-1 font-display text-3xl leading-none tabular-nums text-forest-text">
               {formatAmount(totalCents, order.currency)}
             </p>
             <p className="mt-1 text-xs text-ink-soft">

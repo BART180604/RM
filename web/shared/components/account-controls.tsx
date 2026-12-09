@@ -1,0 +1,156 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useThemePreference } from "../hooks/use-theme";
+import { saveThemePreference, type ThemePreference } from "../lib/theme";
+import {
+  ArrowRightIcon,
+  ChevronDownIcon,
+  MonitorIcon,
+  MoonIcon,
+  SunIcon,
+} from "./icons";
+
+const themeOptions: {
+  id: ThemePreference;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+}[] = [
+  { id: "light", label: "Clair", icon: SunIcon },
+  { id: "dark", label: "Sombre", icon: MoonIcon },
+  { id: "system", label: "Système", icon: MonitorIcon },
+];
+
+export function ThemeControl() {
+  const preference = useThemePreference();
+
+  return (
+    <div role="group" aria-label="Apparence" className="grid grid-cols-3 gap-1.5">
+      {themeOptions.map((option) => {
+        const Icon = option.icon;
+        const active = preference === option.id;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => saveThemePreference(option.id)}
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[0.68rem] font-semibold transition-colors duration-quick ${
+              active
+                ? "border-brand/40 bg-brand-tint text-brand"
+                : "border-border bg-surface text-ink-soft hover:bg-sage-pale hover:text-ink"
+            }`}
+          >
+            <Icon className="h-4 w-4" />
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function LogoutAction({ onDone }: { onDone?: () => void }) {
+  const router = useRouter();
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => {
+          onDone?.();
+          router.push("/connexion");
+        }}
+        className="flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-sm font-semibold text-ink transition-colors hover:bg-sage-pale"
+      >
+        <ArrowRightIcon className="h-4 w-4 rotate-180" />
+        Se déconnecter
+      </button>
+      <p className="px-2 text-[0.65rem] leading-4 text-ink-soft">
+        Aucune session serveur dans cet aperçu : vous revenez à l&apos;écran de connexion.
+      </p>
+    </div>
+  );
+}
+
+export function ProfileMenu() {
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  return (
+    <div className="relative hidden sm:block">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-controls={open ? "profile-menu" : undefined}
+        aria-label="Profil, apparence et déconnexion"
+        className="flex min-h-11 items-center gap-1.5 rounded-[0.4rem] border-2 border-ink bg-brand px-2 text-sm font-bold text-white rotate-2 shadow-[3px_3px_0_var(--sun-soft)] transition-transform duration-quick hover:rotate-0"
+      >
+        RM
+        <ChevronDownIcon
+          className={`h-3.5 w-3.5 transition-transform duration-ui ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open ? (
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Fermer le menu profil"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 cursor-default"
+          />
+          <div
+            id="profile-menu"
+            role="menu"
+            aria-label="Profil"
+            className="profile-menu absolute right-0 top-[calc(100%+0.6rem)] z-50 w-72 border-2 border-ink bg-canvas p-3 shadow-[6px_6px_0_var(--sun-soft)]"
+          >
+            <p className="eyebrow text-ink-soft">Apparence</p>
+            <div className="mt-2">
+              <ThemeControl />
+            </div>
+            <div className="mt-3 border-t border-border pt-2">
+              <LogoutAction onDone={() => setOpen(false)} />
+            </div>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export function MobileAccountPanel({ onDone }: { onDone?: () => void }) {
+  return (
+    <div className="mt-3 border-t border-border pt-3">
+      <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-ink-soft/70">
+        Apparence
+      </p>
+      <div className="mt-1.5">
+        <ThemeControl />
+      </div>
+      <div className="mt-2">
+        <LogoutAction onDone={onDone} />
+      </div>
+    </div>
+  );
+}

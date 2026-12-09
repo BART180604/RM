@@ -18,7 +18,7 @@ export function PreparationTicket({ order }: { order: OrderDraft }) {
             <p className="text-xs font-bold uppercase tracking-micro text-ink-soft">{ticket.orderId}</p>
             <p className="mt-1 text-base font-bold text-ink">{ticket.customerLabel}</p>
           </div>
-          <p className="text-sm font-semibold text-forest">{ticket.channelLabel}</p>
+          <p className="text-sm font-semibold text-forest-text">{ticket.channelLabel}</p>
         </div>
 
         <ul className="space-y-3">

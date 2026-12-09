@@ -501,7 +501,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                       multiple
                       disabled={savedPhotoCount + selectedImages.length >= maxPhotosPerDish}
                       onChange={handleImage}
-                      className="block min-h-11 w-full cursor-pointer border border-border bg-surface px-3 py-2 text-sm text-ink file:mr-3 file:min-h-9 file:rounded-pill file:border-0 file:bg-sage-pale file:px-3 file:text-sm file:font-semibold file:text-forest"
+                      className="block min-h-11 w-full cursor-pointer border border-border bg-surface px-3 py-2 text-sm text-ink file:mr-3 file:min-h-9 file:rounded-pill file:border-0 file:bg-sage-pale file:px-3 file:text-sm file:font-semibold file:text-forest-text"
                     />
                     <p className="text-xs text-ink-soft">
                       Jusqu&apos;à {maxPhotosPerDish} photos par plat, 2 Mo chacune. Une image principale est choisie automatiquement si aucune référence principale n&apos;est indiquée.
@@ -743,7 +743,7 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                   <p className="font-display text-xl leading-tight text-ink">
                     {draft.name.trim() || "Nom du plat"}
                   </p>
-                  <p className="font-display text-xl text-forest tabular-nums">
+                  <p className="font-display text-xl text-forest-text tabular-nums">
                     {draft.unitPriceCents > 0 ? formatXofAmount(draft.unitPriceCents) : "—"}
                   </p>
                 </div>

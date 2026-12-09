@@ -196,7 +196,7 @@ export function CashSessionCloseForm() {
                 </div>
                 <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Théorique</dt>
-                  <dd className="mt-2 font-display text-xl text-forest tabular-nums">
+                  <dd className="mt-2 font-display text-xl text-forest-text tabular-nums">
                     {theoreticalCents === null ? "Indisponible" : formatXofAmount(theoreticalCents, visibleSession.currency)}
                   </dd>
                 </div>
@@ -207,7 +207,7 @@ export function CashSessionCloseForm() {
                 </p>
               ) : null}
               {differenceLabel ? (
-                <p className="mt-3 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+                <p className="mt-3 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text">
                   {differenceLabel}
                 </p>
               ) : null}
@@ -234,7 +234,7 @@ export function CashSessionCloseForm() {
                       <span className="text-sm text-ink">
                         {movementKindLabel(movement.kind)} · {movement.label}
                       </span>
-                      <span className="text-sm font-semibold text-forest tabular-nums">
+                      <span className="text-sm font-semibold text-forest-text tabular-nums">
                         {formatXofAmount(movement.amountCents, visibleSession.currency)}
                       </span>
                       <span className="text-xs text-ink-soft">{formatDate(movement.createdAt)}</span>
@@ -328,7 +328,7 @@ export function CashSessionCloseForm() {
                     </p>
                   ) : null}
                   {success ? (
-                    <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong" role="status">
+                    <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text" role="status">
                       <CheckIcon className="h-5 w-5" />
                       {success}
                     </p>
@@ -345,11 +345,11 @@ export function CashSessionCloseForm() {
                     {closedSession?.closedAt ? formatDate(closedSession.closedAt) : ""}
                   </p>
                   {differenceLabel ? (
-                    <p className="font-display text-xl text-forest">{differenceLabel}</p>
+                    <p className="font-display text-xl text-forest-text">{differenceLabel}</p>
                   ) : null}
                   <Link
                     href="/finances"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-forest hover:bg-sage-pale"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-forest-text hover:bg-sage-pale"
                   >
                     <FinanceIcon className="h-4 w-4" />
                     Retour aux finances

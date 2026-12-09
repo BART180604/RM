@@ -140,7 +140,7 @@ export function DishOrderPanel({ item }: { item: CatalogItem }) {
                             />
                             <span className="min-w-0">{choice.label}</span>
                           </span>
-                          <span className="shrink-0 text-xs font-semibold tabular-nums text-forest">
+                          <span className="shrink-0 text-xs font-semibold tabular-nums text-forest-text">
                             {choice.priceDeltaCents > 0
                               ? `+${formatAmount(choice.priceDeltaCents, item.currency)}`
                               : "Inclus"}
@@ -171,7 +171,7 @@ export function DishOrderPanel({ item }: { item: CatalogItem }) {
               onClick={() => setQuantity((current) => Math.max(1, current - 1))}
               disabled={unavailable || quantity <= 1}
               aria-label="Diminuer la quantité"
-              className="flex h-12 w-11 items-center justify-center rounded-l-pill text-lg text-forest transition-colors hover:bg-surface-muted disabled:opacity-40"
+              className="flex h-12 w-11 items-center justify-center rounded-l-pill text-lg text-forest-text transition-colors hover:bg-surface-muted disabled:opacity-40"
             >
               −
             </button>
@@ -183,7 +183,7 @@ export function DishOrderPanel({ item }: { item: CatalogItem }) {
               onClick={() => setQuantity((current) => Math.min(99, current + 1))}
               disabled={unavailable || quantity >= 99}
               aria-label="Augmenter la quantité"
-              className="flex h-12 w-11 items-center justify-center rounded-r-pill text-lg text-forest transition-colors hover:bg-surface-muted disabled:opacity-40"
+              className="flex h-12 w-11 items-center justify-center rounded-r-pill text-lg text-forest-text transition-colors hover:bg-surface-muted disabled:opacity-40"
             >
               +
             </button>
@@ -215,7 +215,7 @@ export function DishOrderPanel({ item }: { item: CatalogItem }) {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-border/70 pt-5">
         <div>
           <p className="eyebrow text-ink-soft">Sous-total</p>
-          <p className="mt-1 font-display text-4xl leading-none tabular-nums text-forest">
+          <p className="mt-1 font-display text-4xl leading-none tabular-nums text-forest-text">
             {formatAmount(subtotalCents, item.currency)}
           </p>
           <p className="mt-1 text-xs text-ink-soft">

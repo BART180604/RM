@@ -127,7 +127,7 @@ export function TeamOverview() {
                 className="grid gap-3 border-b border-border/70 py-4 last:border-b-0 lg:grid-cols-[minmax(0,1fr)_9rem_10rem] lg:items-center lg:gap-4"
               >
                 <div className="flex min-w-0 items-center gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage-pale font-display text-lg text-forest-strong">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage-pale font-display text-lg text-forest-strong-text">
                     {staffInitials(member.name)}
                   </span>
                   <div className="min-w-0">

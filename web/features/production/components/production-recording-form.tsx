@@ -40,7 +40,7 @@ function Projection({ label, value, detail }: { label: string; value: number; de
   return (
     <div className="rounded-2xl border border-border bg-inset px-3 py-3">
       <p className="eyebrow text-ink-soft">{label}</p>
-      <p className="mt-2 font-display text-2xl leading-none text-forest tabular-nums">{value}</p>
+      <p className="mt-2 font-display text-2xl leading-none text-forest-text tabular-nums">{value}</p>
       <p className="mt-2 text-xs leading-4 text-ink-soft">{detail}</p>
     </div>
   );
@@ -232,7 +232,7 @@ export function ProductionRecordingForm({ id }: { id: string }) {
               </fieldset>
 
               {message ? (
-                <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong" role="status">
+                <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text" role="status">
                   <CheckIcon className="h-5 w-5" />
                   {message}
                 </p>
@@ -245,7 +245,7 @@ export function ProductionRecordingForm({ id }: { id: string }) {
                 {savedId ? (
                   <Link
                     href={`/production/${plan.id}`}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-forest transition-colors hover:bg-sage-pale"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-forest-text transition-colors hover:bg-sage-pale"
                   >
                     Voir la préparation
                     <ArrowRightIcon className="h-4 w-4" />
@@ -283,15 +283,15 @@ export function ProductionRecordingForm({ id }: { id: string }) {
               <dl className="space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-inset px-3 py-2">
                   <dt className="text-ink-soft">Prévu</dt>
-                  <dd className="font-display text-lg text-forest tabular-nums">{summary.targetQuantity}</dd>
+                  <dd className="font-display text-lg text-forest-text tabular-nums">{summary.targetQuantity}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-inset px-3 py-2">
                   <dt className="text-ink-soft">Suggestion</dt>
-                  <dd className="font-display text-lg text-forest tabular-nums">{summary.suggestedQuantity}</dd>
+                  <dd className="font-display text-lg text-forest-text tabular-nums">{summary.suggestedQuantity}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-inset px-3 py-2">
                   <dt className="text-ink-soft">Réservé en attente</dt>
-                  <dd className="font-display text-lg text-forest tabular-nums">{summary.reservedPendingQuantity}</dd>
+                  <dd className="font-display text-lg text-forest-text tabular-nums">{summary.reservedPendingQuantity}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-inset px-3 py-2">
                   <dt className="text-ink-soft">Dernier lot</dt>

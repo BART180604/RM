@@ -89,7 +89,7 @@ export function OnboardingActivityForm() {
                   className="sr-only"
                 />
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-ink/30 bg-surface">
-                  {checked ? <CheckIcon className="h-4 w-4 text-forest" /> : null}
+                  {checked ? <CheckIcon className="h-4 w-4 text-forest-text" /> : null}
                 </span>
                 <span className="flex-1">
                   <span className="block text-sm font-bold text-ink">{channelLabels[channel]}</span>

@@ -259,7 +259,7 @@ export function PaymentForm({ orderId }: { orderId: string }) {
                   <h2 className="ledger-panel__title">Paiements créés</h2>
                   <p className="ledger-panel__desc">Enregistrés ici avec une protection anti-doublon.</p>
                 </div>
-                <CheckIcon className="h-5 w-5 text-forest" />
+                <CheckIcon className="h-5 w-5 text-forest-text" />
               </div>
               <div className="ledger-panel__body">
                 <ul className="space-y-2">
@@ -288,7 +288,7 @@ export function PaymentForm({ orderId }: { orderId: string }) {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/finances"
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
             >
               <FinanceIcon className="h-4 w-4" />
               Retour à la caisse

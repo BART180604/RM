@@ -20,7 +20,7 @@ export function CapabilityCard({ capability }: { capability: PublicCapability })
   return (
     <article className="service-card flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-11 w-11 shrink-0 -rotate-2 items-center justify-center rounded-[0.35rem] border border-ink/30 bg-sage-pale text-forest">
+        <span className="flex h-11 w-11 shrink-0 -rotate-2 items-center justify-center rounded-[0.35rem] border border-ink/30 bg-sage-pale text-forest-text">
           <Icon className="h-5 w-5" />
         </span>
         <StatusBadge tone={stateTones[capability.state]}>
@@ -36,7 +36,7 @@ export function CapabilityCard({ capability }: { capability: PublicCapability })
       {capability.href ? (
         <Link
           href={capability.href}
-          className="mt-4 inline-flex min-h-11 items-center gap-2 border-t border-ink/15 pt-3 text-sm font-bold text-forest transition-colors hover:text-brand"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 border-t border-ink/15 pt-3 text-sm font-bold text-forest-text transition-colors hover:text-brand"
         >
           Ouvrir l&apos;écran
           <ArrowRightIcon className="h-4 w-4" />

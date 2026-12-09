@@ -181,7 +181,7 @@ export function NewOrderForm() {
                           <XIcon className="h-4 w-4" />
                         </button>
                       </div>
-                      <p className="mt-2 text-right text-sm font-semibold text-forest tabular-nums">
+                      <p className="mt-2 text-right text-sm font-semibold text-forest-text tabular-nums">
                         {formatAmount(calculateLineTotalCents(line), "XOF")}
                       </p>
                     </li>

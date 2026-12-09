@@ -63,7 +63,7 @@ export function OrderDetail({ id }: { id: string }) {
       <header className="orders-detail-header">
         <Link
           href="/commandes"
-          className="page-reveal__item inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-forest transition-colors hover:bg-surface-muted"
+          className="page-reveal__item inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-forest-text transition-colors hover:bg-surface-muted"
           style={{ animationDelay: "30ms" }}
         >
           <ArrowRightIcon className="h-4 w-4 rotate-180" />
@@ -124,7 +124,7 @@ export function OrderDetail({ id }: { id: string }) {
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
               Total des articles
             </p>
-            <p className="mt-1 font-display text-4xl leading-none tabular-nums text-forest">
+            <p className="mt-1 font-display text-4xl leading-none tabular-nums text-forest-text">
               {formatAmount(totalCents, order.currency)}
             </p>
             <p className="mt-2 text-xs text-ink-soft">
@@ -177,7 +177,7 @@ export function OrderDetail({ id }: { id: string }) {
                           {formatAmount(line.unitPriceCents, order.currency)} l’unité
                         </p>
                       </div>
-                      <p className="shrink-0 font-display text-xl tabular-nums text-forest">
+                      <p className="shrink-0 font-display text-xl tabular-nums text-forest-text">
                         {formatAmount(calculateLineTotalCents(line), order.currency)}
                       </p>
                     </div>
@@ -218,7 +218,7 @@ export function OrderDetail({ id }: { id: string }) {
             </div>
             <div className="flex items-baseline justify-between gap-3 border-t border-line-soft pt-3">
               <dt className="font-semibold text-ink">Total enregistré</dt>
-              <dd className="font-display text-2xl font-semibold tabular-nums text-forest">
+              <dd className="font-display text-2xl font-semibold tabular-nums text-forest-text">
                 {formatAmount(totalCents, order.currency)}
               </dd>
             </div>

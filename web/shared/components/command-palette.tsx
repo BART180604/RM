@@ -194,7 +194,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => select(item)}
                       className={`group flex w-full items-center gap-3 rounded-[0.65rem] px-3 py-2.5 text-left transition-colors duration-quick ${
-                        active ? "bg-sun-soft text-forest-strong" : "text-ink hover:bg-surface"
+                        active ? "bg-sun-soft text-forest-strong-text" : "text-ink hover:bg-surface"
                       }`}
                     >
                       <span

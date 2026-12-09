@@ -131,10 +131,10 @@ export function CashSessionOpenForm() {
                   <h2 className="ledger-panel__title">Ouverture enregistrée</h2>
                   <p className="ledger-panel__desc">La session est prête pour les mouvements et la clôture.</p>
                 </div>
-                <CheckIcon className="h-5 w-5 text-forest" />
+                <CheckIcon className="h-5 w-5 text-forest-text" />
               </div>
               <div className="ledger-panel__body space-y-4">
-                <p className="font-display text-xl text-forest tabular-nums">
+                <p className="font-display text-xl text-forest-text tabular-nums">
                   {formatXofAmount(savedSession.openingAmountCents, savedSession.currency)}
                 </p>
                 <p className="text-sm text-ink">Ouvert par {savedSession.openedBy} · {savedSession.id}</p>
@@ -148,7 +148,7 @@ export function CashSessionOpenForm() {
                   </Link>
                   <Link
                     href="/finances"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-forest hover:bg-sage-pale"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-forest-text hover:bg-sage-pale"
                   >
                     <FinanceIcon className="h-4 w-4" />
                     Retour aux finances

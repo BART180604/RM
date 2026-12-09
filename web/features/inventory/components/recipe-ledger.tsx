@@ -65,7 +65,7 @@ export function RecipeLedger() {
                   className="grid gap-5 border-b border-border/70 pb-6 last:border-b-0 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:items-start"
                 >
                   <div className="flex items-center gap-3 sm:block">
-                    <RecipeIcon className="h-5 w-5 text-forest" />
+                    <RecipeIcon className="h-5 w-5 text-forest-text" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-display text-2xl leading-tight text-ink">{recipe.name}</h3>

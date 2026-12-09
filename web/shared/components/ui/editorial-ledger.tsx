@@ -13,7 +13,7 @@ const borderTones: Record<Tone, string> = {
 const signalTones: Record<Tone, { frame: string; ink: string; icon: ReactNode }> = {
   neutral: {
     frame: "border-l-forest bg-surface",
-    ink: "text-forest",
+    ink: "text-forest-text",
     icon: <ClockIcon className="h-4 w-4" />,
   },
   success: {

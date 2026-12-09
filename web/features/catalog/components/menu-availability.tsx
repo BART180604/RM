@@ -92,7 +92,7 @@ export function MenuAvailability() {
               className={`min-h-9 text-xs font-semibold uppercase tracking-micro transition-colors ${
                 categoryId === "TOUTES"
                   ? "border-b-2 border-brand text-brand"
-                  : "text-ink-soft hover:text-forest"
+                  : "text-ink-soft hover:text-forest-text"
               }`}
             >
               Toutes
@@ -106,7 +106,7 @@ export function MenuAvailability() {
                 className={`min-h-9 text-xs font-semibold uppercase tracking-micro transition-colors ${
                   categoryId === category.id
                     ? "border-b-2 border-brand text-brand"
-                    : "text-ink-soft hover:text-forest"
+                    : "text-ink-soft hover:text-forest-text"
                 }`}
               >
                 {category.name}

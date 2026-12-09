@@ -52,7 +52,7 @@ export function CookieNotice() {
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link
             href="/cookies"
-            className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-forest underline decoration-brand underline-offset-4 hover:text-brand"
+            className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-forest-text underline decoration-brand underline-offset-4 hover:text-brand"
           >
             En savoir plus
           </Link>

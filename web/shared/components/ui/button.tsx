@@ -11,7 +11,7 @@ const variants = {
     "border-2 border-forest bg-forest text-white shadow-[3px_3px_0_var(--sun-soft)] hover:-translate-y-0.5 hover:bg-forest-strong",
   secondary:
     "border-2 border-ink bg-surface text-ink hover:-translate-y-0.5 hover:bg-sun-soft",
-  ghost: "border-2 border-transparent text-forest hover:bg-sun-soft",
+  ghost: "border-2 border-transparent text-forest-text hover:bg-sun-soft",
   terracotta:
     "border-2 border-brand bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)] hover:-translate-y-0.5 hover:bg-brand-strong",
 };

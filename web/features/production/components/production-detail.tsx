@@ -23,7 +23,7 @@ function Metric({ label, value, detail }: { label: string; value: number; detail
   return (
     <div className="rounded-2xl border border-border bg-inset px-4 py-3">
       <p className="eyebrow text-ink-soft">{label}</p>
-      <p className="mt-2 font-display text-2xl leading-none text-forest tabular-nums">{value}</p>
+      <p className="mt-2 font-display text-2xl leading-none text-forest-text tabular-nums">{value}</p>
       <p className="mt-2 text-xs leading-4 text-ink-soft">{detail}</p>
     </div>
   );
@@ -95,7 +95,7 @@ export function ProductionDetail({ id }: { id: string }) {
           <p className="detail-focus-number mt-2">{summary.remainingQuantity}</p>
           <p className="mt-2 text-sm text-ink-soft">parts encore à confirmer · {summary.soldQuantity} vendues sur {summary.preparedQuantity} préparées</p>
         </div>
-        <p className="page-reveal__item text-sm font-semibold text-forest" style={{ animationDelay: "360ms" }}>
+        <p className="page-reveal__item text-sm font-semibold text-forest-text" style={{ animationDelay: "360ms" }}>
           {formatServiceDay(plan.serviceDate)}
         </p>
       </div>
@@ -164,7 +164,7 @@ export function ProductionDetail({ id }: { id: string }) {
                     <div className="mt-3 flex justify-end">
                       <Link
                         href={`/commandes/${row.orderId}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest transition-colors hover:bg-sage-pale"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text transition-colors hover:bg-sage-pale"
                       >
                         Voir la commande
                         <ArrowRightIcon className="h-4 w-4" />
@@ -279,11 +279,11 @@ export function ProductionDetail({ id }: { id: string }) {
               <dl className="grid grid-cols-2 gap-2">
                 <div className="ledger-panel__inset">
                   <dt className="text-xs text-ink-soft">Invendus suivis</dt>
-                  <dd className="font-display text-lg text-forest tabular-nums">{summary.unsoldQuantity}</dd>
+                  <dd className="font-display text-lg text-forest-text tabular-nums">{summary.unsoldQuantity}</dd>
                 </div>
                 <div className="ledger-panel__inset">
                   <dt className="text-xs text-ink-soft">Pertes déclarées</dt>
-                  <dd className="font-display text-lg text-forest tabular-nums">{summary.lostQuantity}</dd>
+                  <dd className="font-display text-lg text-forest-text tabular-nums">{summary.lostQuantity}</dd>
                 </div>
               </dl>
               <p className="text-xs leading-5 text-ink-soft">

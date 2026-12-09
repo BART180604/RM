@@ -96,7 +96,7 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
         kicker="Fiche collaborateur"
         title={member.name}
         leading={
-          <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-pale font-display text-xl text-forest-strong">
+          <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-pale font-display text-xl text-forest-strong-text">
             {staffInitials(member.name)}
           </span>
         }

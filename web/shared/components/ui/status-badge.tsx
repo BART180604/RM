@@ -4,10 +4,10 @@ type StatusTone = "neutral" | "success" | "warning" | "danger" | "sage" | "laven
 
 const tones: Record<StatusTone, string> = {
   neutral: "bg-surface-muted text-ink",
-  success: "bg-sage-pale text-forest-strong",
+  success: "bg-sage-pale text-forest-strong-text",
   warning: "bg-sun-soft text-warning-ink",
   danger: "bg-danger-surface text-danger-ink",
-  sage: "bg-sage-pale text-forest",
+  sage: "bg-sage-pale text-forest-text",
   lavender: "bg-brand-tint text-ink",
 };
 

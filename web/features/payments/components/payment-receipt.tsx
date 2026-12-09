@@ -86,7 +86,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <Link
           href={`/finances/paiements/${payment.id}`}
-          className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-forest"
+          className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-forest-text"
         >
           <ChevronLeftIcon className="h-4 w-4" />
           Retour au paiement

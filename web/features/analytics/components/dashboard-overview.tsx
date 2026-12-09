@@ -192,7 +192,7 @@ function ActionRow({
 }) {
   const content = (
     <>
-      <span className="dashboard-action-row__icon mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-inset text-forest">
+      <span className="dashboard-action-row__icon mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-inset text-forest-text">
         {icon}
       </span>
       <span className="min-w-0 flex-1">

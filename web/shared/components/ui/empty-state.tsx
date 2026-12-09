@@ -16,7 +16,7 @@ export function EmptyState({
       <span className="stamp text-brand" aria-hidden="true">
         Vide
       </span>
-      {icon ? <div className="mt-1 text-forest">{icon}</div> : null}
+      {icon ? <div className="mt-1 text-forest-text">{icon}</div> : null}
       <h3 className="font-display text-2xl leading-tight text-ink">{title}</h3>
       <p className="max-w-md text-sm leading-6 text-ink-soft">{description}</p>
       {action}

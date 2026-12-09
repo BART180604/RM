@@ -7,6 +7,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import { navItems, navigationSections, type NavItem } from "@/shared/lib/navigation";
 import { ActivityBell } from "./activity-bell";
+import { MobileAccountPanel, ProfileMenu } from "./account-controls";
 import { CommandPalette } from "./command-palette";
 import { ShellTour } from "./shell-tour";
 import {
@@ -74,7 +75,7 @@ function SidebarNavItem({
   const Icon = item.icon;
   const className = `group relative flex min-h-12 items-center gap-3 rounded-2xl text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-quick ${
     active
-      ? "border-l-4 border-brand bg-sun-soft text-forest-strong shadow-[0_8px_18px_-10px_rgba(0,0,0,0.52)]"
+      ? "border-l-4 border-brand bg-sun-soft text-forest-strong-text shadow-[0_8px_18px_-10px_rgba(0,0,0,0.52)]"
       : compact
         ? "bg-white/10 text-surface/90 hover:-translate-y-0.5 hover:bg-white/15"
         : "text-surface/75 hover:bg-white/10 hover:text-surface"
@@ -414,7 +415,7 @@ export function AppShell({
             type="button"
             onClick={() => setPaletteOpenedAt(pathname)}
             aria-keyshortcuts="Control+K Meta+K"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest md:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest-text md:hidden"
             aria-label="Rechercher un écran"
           >
             <SearchIcon className="h-5 w-5" />
@@ -423,9 +424,7 @@ export function AppShell({
           <div className="ml-auto flex items-center gap-2">
             <ConnectionStatus />
             <ActivityBell />
-            <div className="hidden h-11 w-11 rotate-2 items-center justify-center rounded-[0.4rem] border-2 border-ink bg-brand text-sm font-bold text-white shadow-[3px_3px_0_var(--sun-soft)] sm:flex">
-              RM
-            </div>
+            <ProfileMenu />
           </div>
         </header>
 
@@ -520,6 +519,7 @@ export function AppShell({
                 </div>
               </div>
             ))}
+            <MobileAccountPanel onDone={() => setMoreOpenedAt(null)} />
           </div>
         ) : null}
         <div className="grid grid-cols-5">
@@ -535,7 +535,7 @@ export function AppShell({
             type="button"
             onClick={() => setMoreOpenedAt((value) => (value === pathname ? null : pathname))}
             className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors duration-quick ${
-              moreOpen ? "text-forest" : "text-ink-soft hover:text-ink"
+              moreOpen ? "text-forest-text" : "text-ink-soft hover:text-ink"
             }`}
             aria-expanded={moreOpen}
             aria-controls="mobile-more-menu"

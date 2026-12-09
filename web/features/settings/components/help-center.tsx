@@ -193,7 +193,7 @@ export function HelpCenter() {
             </ul>
             <Link
               href="/parametres/donnees"
-              className="mt-4 inline-flex min-h-11 items-center gap-2 border-b border-border text-sm font-semibold text-forest transition-colors hover:text-brand"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 border-b border-border text-sm font-semibold text-forest-text transition-colors hover:text-brand"
             >
               <DownloadIcon className="h-4 w-4" />
               Exporter ou effacer mes données
@@ -204,20 +204,20 @@ export function HelpCenter() {
             <button
               type="button"
               onClick={() => restartShellTour()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
             >
               <SparkIcon className="h-4 w-4" />
               Revoir la visite
             </button>
             <Link
               href="/parametres/journal"
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
             >
               Journal d&apos;activité
             </Link>
             <Link
               href="/rapports"
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
             >
               <DownloadIcon className="h-4 w-4" />
               Rapports

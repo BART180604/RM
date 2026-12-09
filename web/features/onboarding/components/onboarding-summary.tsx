@@ -76,7 +76,7 @@ export function OnboardingSummary() {
   return (
     <div className="space-y-6">
       {onboarding.completedAt ? (
-        <p className="border-l-4 border-success bg-sage-pale px-3 py-2 text-sm font-medium text-forest" role="status">
+        <p className="border-l-4 border-success bg-sage-pale px-3 py-2 text-sm font-medium text-forest-text" role="status">
           Configuration déjà terminée le{" "}
           {new Intl.DateTimeFormat("fr-FR", {
             timeZone: "Africa/Porto-Novo",
@@ -178,7 +178,7 @@ export function OnboardingSummary() {
                   {item.name}
                   <span className="ml-2 text-xs text-ink-soft">{item.categoryName}</span>
                 </span>
-                <span className="font-semibold text-forest tabular-nums">
+                <span className="font-semibold text-forest-text tabular-nums">
                   {formatXofAmount(item.priceCents)}
                 </span>
               </li>
@@ -211,7 +211,7 @@ export function OnboardingSummary() {
           <Link
             key={step.id}
             href={step.href}
-            className="inline-flex min-h-9 items-center gap-1 border-b border-border text-xs font-semibold text-ink-soft hover:text-forest"
+            className="inline-flex min-h-9 items-center gap-1 border-b border-border text-xs font-semibold text-ink-soft hover:text-forest-text"
           >
             <PencilIcon className="h-3.5 w-3.5" />
             Modifier {step.label.toLocaleLowerCase("fr-FR")}

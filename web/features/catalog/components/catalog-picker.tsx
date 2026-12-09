@@ -173,7 +173,7 @@ export function CatalogPicker({ onAdd }: { onAdd: (line: OrderLine) => void }) {
                     </div>
                     <p className="mt-1 text-xs leading-5 text-ink-soft">{entry.description}</p>
                   </div>
-                  <span className="whitespace-nowrap text-sm font-bold text-forest tabular-nums">
+                  <span className="whitespace-nowrap text-sm font-bold text-forest-text tabular-nums">
                     {formatAmount(entry.unitPriceCents, entry.currency)}
                   </span>
                 </div>

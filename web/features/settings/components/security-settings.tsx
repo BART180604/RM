@@ -84,7 +84,7 @@ export function SecuritySettings() {
                     </p>
                   </div>
                   {session.current ? (
-                    <span className="text-xs font-semibold text-forest">À garder</span>
+                    <span className="text-xs font-semibold text-forest-text">À garder</span>
                   ) : (
                     <Button
                       type="button"
@@ -107,7 +107,7 @@ export function SecuritySettings() {
           >
             <div className="flex flex-col gap-4 border border-dashed border-border bg-surface/70 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-3">
-                <KeyIcon className="mt-0.5 h-5 w-5 text-forest" />
+                <KeyIcon className="mt-0.5 h-5 w-5 text-forest-text" />
                 <div>
                   <p className="font-semibold text-ink">Modification différée</p>
                   <p className="mt-1 text-sm text-ink-soft">

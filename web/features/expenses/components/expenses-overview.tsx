@@ -175,7 +175,7 @@ export function ExpensesOverview() {
         </div>
       ) : null}
       {feedback ? (
-        <p role="status" className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+        <p role="status" className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text">
           {feedback}
         </p>
       ) : null}
@@ -318,7 +318,7 @@ export function ExpensesOverview() {
 
           <Link
             href="/finances/historique"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
           >
             Voir tous les mouvements financiers
             <ArrowRightIcon className="h-4 w-4" />

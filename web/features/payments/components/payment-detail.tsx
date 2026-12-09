@@ -152,7 +152,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                 </div>
                 <div className="ledger-panel__inset">
                   <dt className="eyebrow text-ink-soft">Montant</dt>
-                  <dd className="mt-2 font-display text-xl text-forest tabular-nums">
+                  <dd className="mt-2 font-display text-xl text-forest-text tabular-nums">
                     {formatPaymentAmount(payment.amountCents, payment.currency)}
                   </dd>
                 </div>
@@ -182,7 +182,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                 </Link>
                 <Link
                   href={`/finances/paiements/${payment.id}/recu`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border px-3 text-sm font-semibold text-forest hover:bg-sage-pale"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border px-3 text-sm font-semibold text-forest-text hover:bg-sage-pale"
                 >
                   Reçu imprimable
                 </Link>
@@ -219,7 +219,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
               <StatusBadge tone="sage">{paymentCorrections.length} correction{paymentCorrections.length > 1 ? "s" : ""}</StatusBadge>
             </div>
             <div className="ledger-panel__body space-y-3">
-              <p className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+              <p className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text">
                 Paiement d’origine conservé · cumul corrigé : {formatPaymentAmount(correctedCents, payment.currency)}
               </p>
               {paymentCorrections.length === 0 ? (
@@ -230,7 +230,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                     <li key={correction.id} className="ledger-subpanel">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-sm font-bold text-ink">{correctionLabel(correction.kind)}</p>
-                        <p className="font-display text-lg text-forest tabular-nums">
+                        <p className="font-display text-lg text-forest-text tabular-nums">
                           {formatPaymentAmount(correction.amountCents, correction.currency)}
                         </p>
                       </div>
@@ -297,7 +297,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                   </p>
                 ) : null}
                 {success ? (
-                  <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong" role="status">
+                  <p className="flex items-start gap-2 rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text" role="status">
                     <CheckIcon className="h-5 w-5" />
                     {success}
                   </p>
@@ -312,7 +312,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
 
           <Link
             href="/finances"
-            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest hover:bg-sage-pale"
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
           >
             <FinanceIcon className="h-4 w-4" />
             Retour à la caisse

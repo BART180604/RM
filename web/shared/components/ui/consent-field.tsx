@@ -35,14 +35,14 @@ export function ConsentField({ id, checked, onChange, purpose, error }: ConsentF
       <p className="mt-2 pl-8 text-xs leading-5 text-ink-soft">
         <Link
           href="/confidentialite"
-          className="font-semibold text-forest underline decoration-brand underline-offset-4 hover:text-brand"
+          className="font-semibold text-forest-text underline decoration-brand underline-offset-4 hover:text-brand"
         >
           Politique de confidentialité
         </Link>
         {" · "}
         <Link
           href="/cookies"
-          className="font-semibold text-forest underline decoration-brand underline-offset-4 hover:text-brand"
+          className="font-semibold text-forest-text underline decoration-brand underline-offset-4 hover:text-brand"
         >
           Stockage local
         </Link>

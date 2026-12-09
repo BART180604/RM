@@ -63,7 +63,7 @@ export function PublicShell({
                   className={`inline-flex min-h-9 items-center border-b-[3px] text-sm font-bold transition-colors ${
                     current
                       ? "border-brand text-brand"
-                      : "border-transparent text-ink-soft hover:border-sun hover:text-forest"
+                      : "border-transparent text-ink-soft hover:border-sun hover:text-forest-text"
                   }`}
                 >
                   {link.label}

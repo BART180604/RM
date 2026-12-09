@@ -233,7 +233,7 @@ export function MenuCategories() {
         </div>
       ) : null}
       {feedback ? (
-        <p className="border-l-4 border-success bg-sage-pale px-4 py-3 text-sm font-medium text-forest" role="status">
+        <p className="border-l-4 border-success bg-sage-pale px-4 py-3 text-sm font-medium text-forest-text" role="status">
           {feedback}
         </p>
       ) : null}

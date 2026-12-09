@@ -99,7 +99,7 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
                 href={section.href}
                 className="group flex flex-col gap-3 py-4 transition-colors hover:bg-inset/60 sm:flex-row sm:items-center sm:gap-5"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface text-forest">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface text-forest-text">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">

@@ -204,7 +204,7 @@ export function FinancialReport() {
       {feedback ? (
         <p
           role="status"
-          className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong"
+          className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text"
         >
           {feedback}
         </p>

@@ -227,7 +227,7 @@ export function PaymentSettingsForm() {
 
           <LedgerSection eyebrow="Sécurité" title="Aucun secret ici">
             <div className="flex gap-3">
-              <KeyIcon className="mt-0.5 h-5 w-5 text-forest" />
+              <KeyIcon className="mt-0.5 h-5 w-5 text-forest-text" />
               <p className="text-sm text-ink-soft">
                 Les clés secrètes et les codes de prestataire ne doivent jamais apparaître dans un
                 formulaire, un journal ou un réglage public.

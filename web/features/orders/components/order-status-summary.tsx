@@ -3,10 +3,10 @@ import { statusEntries, statusLabel, statusTone } from "../services/status-label
 
 const toneClasses = {
   neutral: "bg-surface-muted text-ink-soft",
-  success: "bg-sage-pale text-forest-strong",
+  success: "bg-sage-pale text-forest-strong-text",
   warning: "bg-warning-surface text-warning-ink",
   danger: "bg-danger-surface text-danger-ink",
-  sage: "bg-sage-pale text-forest",
+  sage: "bg-sage-pale text-forest-text",
   lavender: "bg-brand-tint text-ink",
 } as const;
 

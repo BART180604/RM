@@ -47,7 +47,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
         leading={
           <span
             aria-hidden="true"
-            className="flex h-14 w-14 items-center justify-center border border-ink/20 bg-inset font-display text-2xl text-forest"
+            className="flex h-14 w-14 items-center justify-center border border-ink/20 bg-inset font-display text-2xl text-forest-text"
           >
             {customerInitials(customer.name)}
           </span>

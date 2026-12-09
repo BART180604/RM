@@ -72,7 +72,7 @@ export function PublicHome() {
           <div className="service-card service-card--sun absolute -bottom-6 left-3 right-6 z-10 p-4 sm:left-6 sm:right-10">
             <div className="flex items-center justify-between gap-3">
               <p className="eyebrow text-brand">Un service bien orchestré</p>
-              <span className="stamp text-forest">Exemple</span>
+              <span className="stamp text-forest-text">Exemple</span>
             </div>
             <p className="mt-2 font-display text-xl leading-tight text-ink">
               Commande n° 24 · Poulet braisé, alloco
@@ -117,7 +117,7 @@ export function PublicHome() {
                   <span className="font-display text-5xl leading-none text-brand tabular-nums">
                     {principle.index}
                   </span>
-                  <span className="stamp text-forest">{principle.id === "decision" ? "Vous" : "Tenu"}</span>
+                  <span className="stamp text-forest-text">{principle.id === "decision" ? "Vous" : "Tenu"}</span>
                 </div>
                 <h3 className="mt-4 font-display text-2xl leading-tight text-ink">
                   {principle.title}
@@ -161,7 +161,7 @@ export function PublicHome() {
                   {group.title}
                 </h3>
                 <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{group.description}</p>
-                <span className="mt-4 inline-flex items-center gap-2 border-t border-ink/15 pt-3 text-sm font-bold text-forest">
+                <span className="mt-4 inline-flex items-center gap-2 border-t border-ink/15 pt-3 text-sm font-bold text-forest-text">
                   Ouvrir
                   <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -222,7 +222,7 @@ export function PublicHome() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={publicEntryLinks.preview}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-sun-soft px-6 text-base font-bold text-forest-strong transition-colors hover:bg-white"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-sun-soft px-6 text-base font-bold text-forest-strong-text transition-colors hover:bg-white"
             >
               <CheckIcon className="h-4 w-4" />
               Mon espace

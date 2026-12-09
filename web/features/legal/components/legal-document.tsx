@@ -117,7 +117,7 @@ export function LegalDocument({ document }: { document: LegalDocumentData }) {
                   <li key={section.id}>
                     <a
                       href={`#${section.id}`}
-                      className="inline-flex min-h-9 items-center text-sm font-semibold text-forest transition-colors hover:text-brand"
+                      className="inline-flex min-h-9 items-center text-sm font-semibold text-forest-text transition-colors hover:text-brand"
                     >
                       {section.title}
                     </a>
@@ -152,7 +152,7 @@ export function LegalDocument({ document }: { document: LegalDocumentData }) {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="inline-flex min-h-11 items-center border-b border-border text-sm font-semibold text-forest transition-colors hover:text-brand"
+                    className="inline-flex min-h-11 items-center border-b border-border text-sm font-semibold text-forest-text transition-colors hover:text-brand"
                   >
                     {link.label}
                   </Link>

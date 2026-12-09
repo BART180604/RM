@@ -151,6 +151,12 @@ export const localDataStores: LocalDataStore[] = [
     personal: false,
   },
   {
+    key: "restaumanager.theme",
+    label: "Apparence",
+    purpose: "Thème choisi (clair, sombre ou système) sur cet appareil.",
+    personal: false,
+  },
+  {
     key: "restaumanager.shell-tour",
     label: "Visite guidée",
     purpose: "Étapes de découverte déjà vues sur cet appareil.",

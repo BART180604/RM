@@ -113,7 +113,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-surface-muted hover:text-forest"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-surface-muted hover:text-forest-text"
             aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           >
             {showPassword ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
@@ -122,7 +122,7 @@ export function LoginForm() {
       />
 
       <div className="flex items-center justify-end">
-        <Link href="#recuperation" className="text-sm font-semibold text-forest underline decoration-sage underline-offset-4">
+        <Link href="#recuperation" className="text-sm font-semibold text-forest-text underline decoration-sage underline-offset-4">
           Mot de passe oublié ?
         </Link>
       </div>

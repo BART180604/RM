@@ -33,7 +33,7 @@ function QuantityBlock({ label, value, hint }: { label: string; value: number; h
   return (
     <div className="rounded-2xl border border-border bg-inset px-3 py-2.5">
       <dt className="eyebrow text-ink-soft">{label}</dt>
-      <dd className="mt-1 font-display text-xl leading-none text-forest tabular-nums">{value}</dd>
+      <dd className="mt-1 font-display text-xl leading-none text-forest-text tabular-nums">{value}</dd>
       {hint ? <p className="mt-1 text-xs text-ink-soft">{hint}</p> : null}
     </div>
   );
@@ -164,7 +164,7 @@ export function ProductionOverview() {
                 Prévoir
               </Button>
             </form>
-            {message ? <p className="mt-3 text-sm font-semibold text-forest" role="status">{message}</p> : null}
+            {message ? <p className="mt-3 text-sm font-semibold text-forest-text" role="status">{message}</p> : null}
           </CardContent>
         </Card>
       </div>
@@ -245,7 +245,7 @@ export function ProductionOverview() {
                           {sources.length > 1 ? "s" : ""} du service
                         </p>
                       </div>
-                      <p className="font-display text-2xl leading-none text-forest tabular-nums">
+                      <p className="font-display text-2xl leading-none text-forest-text tabular-nums">
                         {summary.preparedQuantity}/{summary.targetQuantity}
                       </p>
                     </div>
@@ -267,7 +267,7 @@ export function ProductionOverview() {
                     <div className="mt-4 flex flex-wrap justify-end gap-2">
                       <Link
                         href={`/production/${plan.id}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest transition-[transform,background-color,box-shadow] duration-200 ease-editorial hover:bg-sage-pale hover:shadow-card active:scale-[0.985]"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text transition-[transform,background-color,box-shadow] duration-200 ease-editorial hover:bg-sage-pale hover:shadow-card active:scale-[0.985]"
                       >
                         Détail de la préparation
                         <ArrowRightIcon className="h-4 w-4" />

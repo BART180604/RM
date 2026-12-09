@@ -207,7 +207,7 @@ export function OnboardingMenuForm() {
           </p>
         ) : null}
         {feedback ? (
-          <p className="border-l-4 border-success bg-sage-pale px-3 py-2 text-sm font-medium text-forest" role="status">
+          <p className="border-l-4 border-success bg-sage-pale px-3 py-2 text-sm font-medium text-forest-text" role="status">
             {feedback}
           </p>
         ) : null}
@@ -241,7 +241,7 @@ export function OnboardingMenuForm() {
                   {item.name}
                   <span className="ml-2 text-xs text-ink-soft">{item.categoryName}</span>
                 </span>
-                <span className="font-semibold text-forest tabular-nums">
+                <span className="font-semibold text-forest-text tabular-nums">
                   {formatXofAmount(item.priceCents)}
                 </span>
               </li>

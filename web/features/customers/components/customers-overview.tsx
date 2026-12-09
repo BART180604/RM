@@ -101,7 +101,7 @@ export function CustomersOverview() {
                 className={`min-h-9 text-xs font-semibold uppercase tracking-micro transition-colors ${
                   filter === item.id
                     ? "border-b-2 border-brand text-brand"
-                    : "text-ink-soft hover:text-forest"
+                    : "text-ink-soft hover:text-forest-text"
                 }`}
               >
                 {item.label}
@@ -126,7 +126,7 @@ export function CustomersOverview() {
                   <div className="flex min-w-0 items-start gap-4">
                     <span
                       aria-hidden="true"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center border border-ink/20 bg-inset font-display text-lg text-forest"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center border border-ink/20 bg-inset font-display text-lg text-forest-text"
                     >
                       {customerInitials(customer.name)}
                     </span>

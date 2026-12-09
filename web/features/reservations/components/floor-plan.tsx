@@ -159,7 +159,7 @@ export function FloorPlan() {
         </div>
       ) : null}
       {feedback ? (
-        <p role="status" className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong">
+        <p role="status" className="rounded-2xl bg-sage-pale px-4 py-3 text-sm font-semibold text-forest-strong-text">
           {feedback}
         </p>
       ) : null}
