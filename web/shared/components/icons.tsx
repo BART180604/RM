@@ -454,3 +454,12 @@ export function MonitorIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function SmartphoneIcon({ className }: IconProps) {
+  return (
+    <svg className={`${base} ${className ?? ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="7" y="2.5" width="10" height="19" rx="2" />
+      <path d="M11 5.5h2M12 18.5h.01" />
+    </svg>
+  );
+}

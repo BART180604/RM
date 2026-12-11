@@ -410,7 +410,7 @@ export function settingsSections(state: SettingsState): SettingsSection[] {
     },
     {
       key: "site",
-      title: "Site du restaurant",
+      title: "Mon site internet",
       description: "Identité publique, hero, thème et sections du site client.",
       href: "/parametres/site",
       state: "Configuration locale · brouillon et publication",

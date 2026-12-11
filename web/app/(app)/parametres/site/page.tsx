@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteBuilder } from "@/features/site-config/components/site-builder";
+import { SitePreviewPanel } from "@/features/site-templates/components/site-preview-panel";
 import { createDefaultSiteConfig } from "@/features/site-config/services/site-config-defaults";
 import { publishReadiness } from "@/features/site-config/services/site-config-editor";
 import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
@@ -10,7 +11,7 @@ import { EditorialHeader } from "@/shared/components/ui";
 import { restoreSiteConfigAction, saveSiteConfigAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Site du restaurant",
+  title: "Mon site internet",
   description: "Identité publique, hero, thème et sections du site client.",
 };
 
@@ -60,6 +61,8 @@ export default async function SiteSettingsPage() {
         }))}
         saveAction={saveSiteConfigAction}
       />
+
+      <SitePreviewPanel config={config} slug={tenant?.slug ?? "rive-dore"} />
     </div>
   );
 }
