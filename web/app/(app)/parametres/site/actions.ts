@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import {
   applySiteConfigPatch,
+  editableSectionFields,
   publishReadiness,
   reorderSections,
+  setSectionContent,
   setSectionVisibility,
 } from "@/features/site-config/services/site-config-editor";
 import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
@@ -110,6 +112,16 @@ export async function saveSiteConfigAction(
     }
     for (const id of siteSectionIds) {
       config = setSectionVisibility(config, id, formData.get(`section-${id}`) === "on");
+      const fields = editableSectionFields[id];
+      if (fields) {
+        config = setSectionContent(
+          config,
+          id,
+          Object.fromEntries(
+            fields.map((field) => [field, text(formData, `section-${field}-${id}`)]),
+          ),
+        );
+      }
     }
 
     if (text(formData, "intent") === "publish") {

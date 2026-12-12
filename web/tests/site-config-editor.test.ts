@@ -5,6 +5,7 @@ import {
   applySiteConfigPatch,
   publishReadiness,
   reorderSections,
+  setSectionContent,
   setSectionVisibility,
 } from "../features/site-config/services/site-config-editor";
 
@@ -54,6 +55,22 @@ describe("éditeur de configuration du site", () => {
     assert.equal(hidden.sections.find((section) => section.id === "about")?.visible, false);
     const shown = setSectionVisibility(hidden, "about");
     assert.equal(shown.sections.find((section) => section.id === "about")?.visible, true);
+  });
+
+  it("modifie le contenu d'une section sans toucher aux autres", () => {
+    const edited = setSectionContent(base, "about", {
+      title: "Notre maison",
+      text: "Une histoire courte.",
+    });
+    const about = edited.sections.find((section) => section.id === "about");
+    assert.equal(about?.content?.title, "Notre maison");
+    assert.equal(about?.content?.text, "Une histoire courte.");
+    assert.equal(edited.hero.title, base.hero.title);
+
+    const cleared = setSectionContent(edited, "about", { text: "   " });
+    const after = cleared.sections.find((section) => section.id === "about");
+    assert.equal(after?.content?.title, "Notre maison");
+    assert.equal(after?.content?.text, undefined);
   });
 
   it("liste ce qui manque avant publication", () => {

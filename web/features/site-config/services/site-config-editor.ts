@@ -71,6 +71,45 @@ export function reorderSections(
   });
 }
 
+/** Champs de contenu réellement utilisés par le template Luxury Dining. */
+export const editableSectionFields: Partial<
+  Record<SiteSectionId, readonly ("title" | "text")[]>
+> = {
+  about: ["title", "text"],
+  "menu-preview": ["title", "text"],
+  hours: ["title"],
+  contact: ["title"],
+  "order-cta": ["title", "text"],
+};
+
+export function setSectionContent(
+  config: SiteConfig,
+  sectionId: SiteSectionId,
+  content: Record<string, string | null>,
+): SiteConfig {
+  return parseSiteConfig({
+    ...config,
+    sections: config.sections.map((section) => {
+      if (section.id !== sectionId) {
+        return section;
+      }
+      const next: Record<string, string> = { ...(section.content ?? {}) };
+      for (const [key, value] of Object.entries(content)) {
+        const trimmed = value?.trim() ?? "";
+        if (trimmed.length === 0) {
+          delete next[key];
+        } else {
+          next[key] = trimmed;
+        }
+      }
+      return {
+        ...section,
+        content: Object.keys(next).length > 0 ? next : undefined,
+      };
+    }),
+  });
+}
+
 export function setSectionVisibility(
   config: SiteConfig,
   sectionId: SiteSectionId,

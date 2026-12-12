@@ -96,6 +96,10 @@ export function ReservationsOverview() {
 
       <div className="flex flex-wrap items-center gap-3">
         <DemoNote />
+        <StatusBadge tone="lavender">Aperçu local · en attente du restaurant pilote</StatusBadge>
+        <span className="text-xs text-ink-soft">
+          Module facultatif : les besoins du pilote ne sont pas encore confirmés.
+        </span>
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-4">

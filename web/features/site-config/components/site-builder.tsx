@@ -21,6 +21,7 @@ import {
   type SiteBuilderState,
   type SiteBuilderVersion,
 } from "../types/site-builder.types";
+import { editableSectionFields } from "../services/site-config-editor";
 import {
   siteTemplateIds,
   siteThemeIds,
@@ -187,21 +188,43 @@ export function SiteBuilder({
           </div>
           <div className="ledger-panel__body">
             <ol className="space-y-1.5">
-              {order.map((id, index) => (
-                <li key={id} className="flex flex-wrap items-center gap-2 border-b border-border/60 py-1.5 last:border-0">
-                  <span className="w-6 text-xs tabular-nums text-ink-soft">{String(index + 1).padStart(2, "0")}</span>
-                  <label className="flex min-h-11 flex-1 items-center gap-2 text-sm font-semibold text-ink">
-                    <input type="checkbox" name={`section-${id}`} defaultChecked={visibleOf(id)} className="h-4 w-4 accent-[var(--accent-primary)]" />
-                    {sectionLabels[id]}
-                  </label>
-                  <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Monter ${sectionLabels[id]}`} className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft disabled:opacity-35">
-                    <ArrowUpIcon className="h-4 w-4" />
-                  </button>
-                  <button type="button" onClick={() => move(index, 1)} disabled={index === order.length - 1} aria-label={`Descendre ${sectionLabels[id]}`} className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft disabled:opacity-35">
-                    <ArrowDownIcon className="h-4 w-4" />
-                  </button>
-                </li>
-              ))}
+              {order.map((id, index) => {
+                const fields = editableSectionFields[id] ?? [];
+                const content =
+                  config.sections.find((section) => section.id === id)?.content ?? {};
+                return (
+                  <li key={id} className="border-b border-border/60 py-2 last:border-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="w-6 text-xs tabular-nums text-ink-soft">{String(index + 1).padStart(2, "0")}</span>
+                      <label className="flex min-h-11 flex-1 items-center gap-2 text-sm font-semibold text-ink">
+                        <input type="checkbox" name={`section-${id}`} defaultChecked={visibleOf(id)} className="h-4 w-4 accent-[var(--accent-primary)]" />
+                        {sectionLabels[id]}
+                      </label>
+                      <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Monter ${sectionLabels[id]}`} className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft disabled:opacity-35">
+                        <ArrowUpIcon className="h-4 w-4" />
+                      </button>
+                      <button type="button" onClick={() => move(index, 1)} disabled={index === order.length - 1} aria-label={`Descendre ${sectionLabels[id]}`} className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft disabled:opacity-35">
+                        <ArrowDownIcon className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {fields.length > 0 ? (
+                      <div className="mt-1.5 grid gap-2 pl-8 sm:grid-cols-2">
+                        {fields.map((field) => (
+                          <label key={field} className="flex flex-col gap-1 text-[0.62rem] font-bold uppercase tracking-micro text-ink-soft">
+                            {field === "title" ? "Titre affiché" : "Texte affiché"}
+                            <input
+                              name={`section-${field}-${id}`}
+                              defaultValue={content[field] ?? ""}
+                              maxLength={field === "title" ? 160 : 2000}
+                              className="min-h-10 rounded-lg border border-border bg-surface px-2.5 text-sm font-normal normal-case tracking-normal text-ink"
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ol>
           </div>
         </section>
