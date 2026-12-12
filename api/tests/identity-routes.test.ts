@@ -41,6 +41,19 @@ test('inscription, connexion, rafraîchissement et déconnexion', async () => {
   assert.equal(login.statusCode, 200)
   const second = login.json()
 
+  const me = await app.inject({
+    method: 'GET',
+    url: '/auth/me',
+    headers: { authorization: `Bearer ${second.accessToken}` }
+  })
+  assert.equal(me.statusCode, 200)
+  const meBody = me.json()
+  assert.equal(meBody.userId.length > 0, true)
+  assert.equal(meBody.membership.tenantId.length > 0, true)
+
+  const anonymousMe = await app.inject({ method: 'GET', url: '/auth/me' })
+  assert.equal(anonymousMe.statusCode, 401)
+
   const wrongPassword = await app.inject({
     method: 'POST',
     url: '/auth/login',

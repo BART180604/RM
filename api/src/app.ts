@@ -12,6 +12,7 @@ import {
 import { createJwtTokenIssuer } from './infrastructure/identity/jwt-token-issuer'
 import { identityRoutes } from './modules/identity/identity.routes'
 import {
+  currentUser,
   login as loginUser,
   logout as logoutUser,
   refresh as refreshSession,
@@ -42,6 +43,7 @@ export async function buildApp() {
   }
   await app.register(identityRoutes, {
     register: (input) => registerAccount(input, identityDependencies),
+    me: (userId) => currentUser(userId, identityDependencies),
     login: (credentials) => loginUser(credentials, identityDependencies),
     refresh: (request) => refreshSession(request, identityDependencies),
     logout: (request) => logoutUser(request, identityDependencies)

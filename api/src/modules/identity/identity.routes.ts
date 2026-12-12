@@ -1,10 +1,20 @@
 import type { FastifyInstance } from 'fastify'
+import { authenticate } from '../../shared/authorization/authenticate'
+import { requireTenant } from '../../shared/authorization/context'
+import { fail } from '../../shared/errors/app-error'
 import { parseOrThrow } from '../../shared/validation/schemas'
 import { credentialsSchema, refreshRequestSchema, registerSchema } from './identity.schema'
-import type { Credentials, RefreshRequest, RegisterInput, TokenPair } from './identity.types'
+import type {
+  Credentials,
+  IdentityUserView,
+  RefreshRequest,
+  RegisterInput,
+  TokenPair
+} from './identity.types'
 
 export interface IdentityServicePort {
   register(input: RegisterInput): Promise<TokenPair>
+  me(userId: string): Promise<IdentityUserView>
   login(credentials: Credentials): Promise<TokenPair>
   refresh(request: RefreshRequest): Promise<TokenPair>
   logout(request: RefreshRequest): Promise<void>
@@ -14,6 +24,17 @@ export async function identityRoutes(app: FastifyInstance, service: IdentityServ
   app.post('/auth/register', async (request, reply) => {
     const tokens = await service.register(parseOrThrow(registerSchema, request.body))
     return reply.code(201).send(tokens)
+  })
+
+  app.get('/auth/me', { preHandler: [authenticate] }, async (request) => {
+    const context = requireTenant(request)
+    const user = await service.me(context.userId)
+    const membership =
+      user.memberships.find((entry) => entry.tenantId === context.tenantId) ?? null
+    if (!membership) {
+      throw fail.tenantMismatch()
+    }
+    return { userId: user.userId, email: user.email, membership }
   })
 
   app.post('/auth/login', async (request) => {

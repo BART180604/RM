@@ -5,6 +5,7 @@ import type {
   AuthenticatedUser,
   Credentials,
   IdentityDependencies,
+  IdentityUserView,
   RefreshRequest,
   RefreshSessionRecord,
   RegisterInput,
@@ -98,6 +99,17 @@ export async function login(credentials: Credentials, deps: IdentityDependencies
     throw fail.unauthorized()
   }
   return startSession(deps, user, now)
+}
+
+export async function currentUser(
+  userId: string,
+  deps: IdentityDependencies
+): Promise<IdentityUserView> {
+  const user = await deps.repository.findUserById(userId)
+  if (!user || user.isDisabled) {
+    throw fail.unauthorized()
+  }
+  return { userId: user.id, email: user.email, memberships: user.memberships }
 }
 
 export async function refresh(request: RefreshRequest, deps: IdentityDependencies): Promise<TokenPair> {

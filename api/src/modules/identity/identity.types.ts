@@ -29,6 +29,12 @@ export interface AuthenticatedUser {
   memberships: readonly UserMembership[]
 }
 
+export interface IdentityUserView {
+  userId: string
+  email: string | null
+  memberships: readonly UserMembership[]
+}
+
 export interface RefreshSessionRecord {
   id: string
   userId: string
