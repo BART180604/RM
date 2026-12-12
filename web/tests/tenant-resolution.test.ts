@@ -26,6 +26,9 @@ describe("résolution du restaurant", () => {
     const rive = await resolveTenantBySlug("rive-dore");
     assert.equal(rive?.tenantId, "tenant-rive-dore");
     assert.equal(rive?.mainEstablishmentId, "etab-rive-dore");
+    const jardin = await resolveTenantBySlug("jardin-dor");
+    assert.equal(jardin?.tenantId, "tenant-jardin-dor");
+    assert.equal(jardin?.name, "Le Jardin d'Or");
     assert.equal(await resolveTenantBySlug("inconnu"), null);
     assert.equal(await resolveTenantBySlug("admin"), null);
   });

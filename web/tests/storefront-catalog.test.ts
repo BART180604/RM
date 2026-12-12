@@ -66,6 +66,20 @@ describe("catalogue public", () => {
     assert.equal(catalog.categories.length, 0);
   });
 
+  it("sert le catalogue du nouveau restaurant sans mélanger les tenants", async () => {
+    const repository = createDevCatalogRepository();
+    const jardin = await repository.load("tenant-jardin-dor");
+    const rive = await repository.load("tenant-rive-dore");
+    assert.ok(jardin.items.every((item) => item.id.startsWith("jardin-")));
+    assert.ok(rive.items.every((item) => !item.id.startsWith("jardin-")));
+
+    const catalog = buildPublicCatalog(jardin, { showUnavailable: true });
+    const ids = catalog.categories.flatMap((category) => category.items.map((item) => item.id));
+    assert.equal(ids.includes("jardin-entree-avocat"), true);
+    assert.equal(ids.includes("jardin-dessert-masque"), false);
+    assert.equal(catalog.categories.some((category) => category.id === "jardin-cat-boissons"), false);
+  });
+
   it("renvoie un catalogue vide sans catégorie ouverte", () => {
     const catalog = buildPublicCatalog(
       { categories: demoMenuCategories.map((category) => ({ ...category, active: false })), items: demoMenuItems },

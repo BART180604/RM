@@ -31,8 +31,8 @@ export function demoProfile(now: Date = new Date()): UserProfile {
 
 export function demoRestaurant(now: Date = new Date()): RestaurantSettings {
   return {
-    displayName: "Le Rive d'Or",
-    legalName: "Le Rive d'Or SARL",
+    displayName: "Le Jardin d'Or",
+    legalName: "Le Jardin d'Or SARL",
     phone: "97001122",
     email: "contact@comptoirdimport.bj",
     address: "Rue 12.045, quartier Sainte-Rita",
@@ -105,7 +105,7 @@ export function demoEstablishments(now: Date = new Date()): Establishment[] {
   return [
     {
       id: "ETB-DEMO-COTONOU",
-      name: "Le Rive d'Or — Cotonou",
+      name: "Le Jardin d'Or — Cotonou",
       city: "Cotonou",
       phone: "97001122",
       isPrimary: true,
@@ -117,7 +117,7 @@ export function demoEstablishments(now: Date = new Date()): Establishment[] {
     },
     {
       id: "ETB-DEMO-PORTO-NOVO",
-      name: "Le Rive d'Or — Porto-Novo",
+      name: "Le Jardin d'Or — Porto-Novo",
       city: "Porto-Novo",
       phone: "96003344",
       isPrimary: false,

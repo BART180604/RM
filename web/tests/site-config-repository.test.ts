@@ -17,6 +17,18 @@ describe("dépôt de configuration du site", () => {
     assert.notEqual(published?.document.hero.accent, draft?.document.hero.accent);
   });
 
+  it("sert un site personnalisé avec brouillon et version publiée distincts", async () => {
+    const repository = createDevSiteConfigRepository(devSiteConfigSeeds);
+    const published = await repository.getPublished("tenant-jardin-dor");
+    const draft = await repository.getDraft("tenant-jardin-dor");
+    assert.equal(published?.document.identity.name, "Le Jardin d'Or");
+    assert.equal(published?.document.theme.themeId, "pure-white-gold");
+    assert.equal(published?.document.theme.accentOverride, "#2f6b4f");
+    assert.equal(draft?.document.theme.themeId, "obsidian-champagne");
+    assert.equal(draft?.document.theme.typographyId, "instrument-dm");
+    assert.equal(draft?.document.theme.accentOverride, "#c7a66a");
+  });
+
   it("permet un brouillon sans aucune version publiée", async () => {
     const repository = createDevSiteConfigRepository(devSiteConfigSeeds);
     assert.equal(await repository.getPublished("tenant-maquis-port"), null);

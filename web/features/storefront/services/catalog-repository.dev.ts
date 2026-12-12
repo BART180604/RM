@@ -8,6 +8,10 @@ import {
   demoMenuCategories,
   demoMenuItems,
 } from "../../catalog/services/demo-menu";
+import {
+  jardinCategories,
+  jardinItems,
+} from "./demo-catalog-jardin-dor";
 import type { CatalogSource } from "../types/catalog.types";
 import type { CatalogRepository } from "./catalog-repository";
 
@@ -19,6 +23,10 @@ const catalogs: Record<string, CatalogSource> = {
   "tenant-maquis-port": {
     categories: demoMenuCategories,
     items: demoMenuItems.filter((item) => item.categoryId === "cat-boissons"),
+  },
+  "tenant-jardin-dor": {
+    categories: jardinCategories,
+    items: jardinItems,
   },
 };
 

@@ -79,6 +79,119 @@ const maquisDraft = parseSiteConfig({
   },
 });
 
+
+const jardinBase = createDefaultSiteConfig({
+  tenantId: "tenant-jardin-dor",
+  establishmentId: "etab-jardin-dor",
+  name: "Le Jardin d'Or",
+  monogram: "JD",
+});
+
+const jardinPublished = parseSiteConfig({
+  ...jardinBase,
+  identity: {
+    ...jardinBase.identity,
+    tagline: "Cuisine de saison, table de quartier.",
+    description:
+      "Une maison béninoise où la carte suit le marché : produits frais, sauces longues et service sans précipitation.",
+    contact: {
+      phone: "+229 01 23 45 67",
+      email: "bonjour@jardin-dor.test",
+      address: "Rue 12.045, Fidjrossè",
+      city: "Cotonou",
+    },
+    socials: {
+      instagram: "https://instagram.com/jardin-dor",
+      facebook: "https://facebook.com/jardin-dor",
+      whatsapp: "https://wa.me/22901234567",
+    },
+  },
+  hero: {
+    ...jardinBase.hero,
+    title: "Le Jardin d'Or",
+    accent: "au rythme du marché",
+    description: "Une cuisine franche, des produits de saison et une salle qui respire.",
+    ctaLabel: "Découvrir la carte",
+    ctaHref: "#carte",
+    imagePath: "/images/chicken-braise-demo-plate.jpg",
+  },
+  theme: {
+    themeId: "pure-white-gold",
+    darkThemeId: "obsidian-champagne",
+    followSystem: true,
+    typographyId: "georgia-dm",
+    accentOverride: "#2f6b4f",
+  },
+  sections: [
+    { id: "hero", visible: true, order: 0 },
+    {
+      id: "about",
+      visible: true,
+      order: 1,
+      content: {
+        title: "La maison",
+        text: "Le Jardin d'Or ouvre sur le marché du matin : la carte change avec ce qui est beau et disponible.",
+      },
+    },
+    {
+      id: "menu-preview",
+      visible: true,
+      order: 2,
+      content: {
+        title: "La carte du jour",
+        text: "Entrées fraîches, plats de la maison et desserts préparés sur place.",
+      },
+    },
+    {
+      id: "hours",
+      visible: true,
+      order: 3,
+      content: {
+        title: "Nos horaires",
+        Lundi: "11 h – 15 h",
+        Mardi: "11 h – 15 h",
+        Mercredi: "11 h – 15 h · 18 h – 22 h",
+        Jeudi: "11 h – 15 h · 18 h – 22 h",
+        Vendredi: "11 h – 15 h · 18 h – 23 h",
+        Samedi: "11 h – 23 h",
+      },
+    },
+    {
+      id: "contact",
+      visible: true,
+      order: 4,
+      content: { title: "Nous trouver" },
+    },
+    {
+      id: "order-cta",
+      visible: true,
+      order: 5,
+      content: {
+        title: "À emporter ou sur place ?",
+        text: "Appelez la maison : la carte en ligne arrive bientôt.",
+      },
+    },
+    { id: "featured", visible: false, order: 6 },
+    { id: "gallery", visible: false, order: 7 },
+  ],
+  featuredItemIds: ["jardin-plat-poulet", "jardin-plat-attieke"],
+  menu: { showPrices: true, showUnavailable: true },
+});
+
+const jardinDraft = parseSiteConfig({
+  ...jardinPublished,
+  hero: {
+    ...jardinPublished.hero,
+    accent: "version de travail",
+  },
+  theme: {
+    ...jardinPublished.theme,
+    themeId: "obsidian-champagne",
+    typographyId: "instrument-dm",
+    accentOverride: "#c7a66a",
+  },
+});
+
 export const devSiteConfigSeeds: readonly SiteConfigVersion[] = [
   {
     id: "site-version-rive-draft",
@@ -106,6 +219,24 @@ export const devSiteConfigSeeds: readonly SiteConfigVersion[] = [
     note: "Première composition",
     createdByUserId: "dev-owner-maquis",
     createdAt: "2026-12-09T09:15:00.000Z",
+  },
+  {
+    id: "site-version-jardin-draft",
+    siteConfigId: "site-tenant-jardin-dor",
+    document: jardinDraft,
+    status: "DRAFT",
+    note: "Test de personnalisation (thème sombre, Instrument Serif, accent or)",
+    createdByUserId: "dev-owner-jardin",
+    createdAt: "2026-12-12T07:00:00.000Z",
+  },
+  {
+    id: "site-version-jardin-published",
+    siteConfigId: "site-tenant-jardin-dor",
+    document: jardinPublished,
+    status: "PUBLISHED",
+    note: "Mise en ligne initiale",
+    createdByUserId: "dev-owner-jardin",
+    createdAt: "2026-12-11T18:00:00.000Z",
   },
 ];
 

@@ -21,6 +21,13 @@ export const devTenants: readonly TenantRecord[] = [
     monogram: "MP",
     mainEstablishmentId: "etab-maquis-port",
   },
+  {
+    tenantId: "tenant-jardin-dor",
+    slug: "jardin-dor",
+    name: "Le Jardin d'Or",
+    monogram: "JD",
+    mainEstablishmentId: "etab-jardin-dor",
+  },
 ];
 
 export function createDevTenantRepository(
