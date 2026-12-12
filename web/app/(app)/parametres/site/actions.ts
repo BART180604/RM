@@ -20,6 +20,7 @@ import {
   type ThemeId,
 } from "@/features/site-config/types/site-config.types";
 import { demoTenantBrand } from "@/features/tenants/services/tenant-brand";
+import { getTenantRepository } from "@/features/tenants/services/tenant-repository";
 
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -131,6 +132,12 @@ export async function saveSiteConfigAction(
       }
       await repository.saveDraft(tenantId, config, "Propriétaire");
       await repository.publish(tenantId, "Propriétaire", "Publication depuis les paramètres");
+      // Seul le site du restaurant concerné est invalidé.
+      const tenant = await getTenantRepository().findById(tenantId);
+      if (tenant) {
+        revalidatePath(`/r/${tenant.slug}`);
+        revalidatePath(`/r/${tenant.slug}/menu`);
+      }
       revalidatePath("/parametres/site");
       return { status: "published", message: "Site publié avec la configuration enregistrée." };
     }
