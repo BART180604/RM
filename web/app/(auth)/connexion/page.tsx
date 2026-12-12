@@ -7,7 +7,12 @@ export const metadata: Metadata = {
   title: "Connexion",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ suite?: string }>;
+}) {
+  const { suite } = await searchParams;
   return (
     <AuthPageShell
       title="Bon retour parmi nous"
@@ -19,7 +24,7 @@ export default function LoginPage() {
         </p>
       }
     >
-      <LoginForm />
+      <LoginForm nextPath={suite ?? null} />
     </AuthPageShell>
   );
 }

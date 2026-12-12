@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { safeRedirectPath } from "../services/redirect-rules";
 import { loginSession } from "../services/session-client";
 import {
   ArrowRightIcon,
@@ -36,7 +37,7 @@ function validate(values: LoginValues): FieldErrors {
   return errors;
 }
 
-export function LoginForm() {
+export function LoginForm({ nextPath }: { nextPath?: string | null }) {
   const router = useRouter();
   const summaryRef = useRef<HTMLDivElement>(null);
   const [values, setValues] = useState<LoginValues>({ email: "", password: "" });
@@ -85,7 +86,7 @@ export function LoginForm() {
       return;
     }
     startTransition(() => {
-      router.push("/tableau-de-bord");
+      router.push(safeRedirectPath(nextPath));
       router.refresh();
     });
   }

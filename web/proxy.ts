@@ -52,7 +52,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (!isPublic && !hasSessionCookie) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
-    url.search = "";
+    url.search = `?suite=${encodeURIComponent(`${pathname}${search}`)}`;
     return NextResponse.redirect(url);
   }
 
