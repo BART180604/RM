@@ -69,7 +69,7 @@ export function SiteBuilder({
   saveAction,
 }: {
   config: SiteConfig;
-  tenantSlug: string;
+  tenantSlug: string | null;
   versions: readonly SiteBuilderVersion[];
   hasPublished: boolean;
   readiness: { ready: boolean; issues: string[] };
@@ -272,18 +272,27 @@ export function SiteBuilder({
             </StatusBadge>
           </div>
           <div className="ledger-panel__body space-y-3 text-sm text-ink-soft">
-            <p>
-              <Link href={`/r/${tenantSlug}/apercu`} className="font-semibold text-brand hover:underline">
-                Aperçu privé du brouillon
-              </Link>{" "}
-              · protégé par session de gestion (redirige vers la connexion tant qu&apos;elle n&apos;existe pas).
-            </p>
-            <p>
-              <Link href={`/r/${tenantSlug}`} className="font-semibold text-brand hover:underline">
-                Version publique
-              </Link>{" "}
-              · ne sert que la dernière version publiée.
-            </p>
+            {tenantSlug ? (
+              <>
+                <p>
+                  <Link href={`/r/${tenantSlug}/apercu`} className="font-semibold text-brand hover:underline">
+                    Aperçu privé du brouillon
+                  </Link>{" "}
+                  · réservé à la session du restaurant.
+                </p>
+                <p>
+                  <Link href={`/r/${tenantSlug}`} className="font-semibold text-brand hover:underline">
+                    Version publique
+                  </Link>{" "}
+                  · ne sert que la dernière version publiée.
+                </p>
+              </>
+            ) : (
+              <p>
+                Ce compte n&apos;est pas encore relié à un site public dans cet aperçu : la
+                configuration reste modifiable, sans lien de prévisualisation.
+              </p>
+            )}
             <p>
               <Link href="/parametres/site/commandes" className="font-semibold text-brand hover:underline">
                 Commandes du site

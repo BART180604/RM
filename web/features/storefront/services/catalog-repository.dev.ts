@@ -16,15 +16,15 @@ import type { CatalogSource } from "../types/catalog.types";
 import type { CatalogRepository } from "./catalog-repository";
 
 const catalogs: Record<string, CatalogSource> = {
-  "tenant-rive-dore": {
+  "11111111-1111-4111-8111-111111111111": {
     categories: demoMenuCategories,
     items: demoMenuItems,
   },
-  "tenant-maquis-port": {
+  "22222222-2222-4222-8222-222222222222": {
     categories: demoMenuCategories,
     items: demoMenuItems.filter((item) => item.categoryId === "cat-boissons"),
   },
-  "tenant-jardin-dor": {
+  "33333333-3333-4333-8333-333333333333": {
     categories: jardinCategories,
     items: jardinItems,
   },

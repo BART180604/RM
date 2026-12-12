@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { readWebSession } from "@/features/identity/services/session";
-import {
-  demoTenantBrand,
-  tenantBrandFromSession,
-} from "@/features/tenants/services/tenant-brand";
+import { readSessionCookie, refreshCookieName } from "@/shared/lib/session-cookies";
+import { tenantBrandFromSession } from "@/features/tenants/services/tenant-brand";
 import { tenantThemeStyle } from "@/features/tenants/services/tenant-theme";
 import { AppShell } from "@/shared/components/app-shell";
 import { PlusIcon } from "@/shared/components/icons";
@@ -12,7 +12,15 @@ import { ModeSurface } from "@/shared/components/mode-surface";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await readWebSession();
-  const brand = session ? tenantBrandFromSession(session) : demoTenantBrand;
+  if (!session) {
+    const refreshToken = await readSessionCookie(refreshCookieName);
+    const pathname = (await headers()).get("x-pathname") ?? "/tableau-de-bord";
+    if (refreshToken && !pathname.includes("session=refresh")) {
+      redirect(`/api/session/refresh?next=${encodeURIComponent(pathname)}`);
+    }
+    redirect("/connexion");
+  }
+  const brand = tenantBrandFromSession(session);
 
   return (
     <div style={tenantThemeStyle(brand)}>

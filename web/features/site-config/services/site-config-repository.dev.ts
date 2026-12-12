@@ -13,8 +13,8 @@ import { parseSiteConfig } from "./site-config.schema";
 import type { SiteConfig, SiteConfigVersion } from "../types/site-config.types";
 
 const riveBase = createDefaultSiteConfig({
-  tenantId: "tenant-rive-dore",
-  establishmentId: "etab-rive-dore",
+  tenantId: "11111111-1111-4111-8111-111111111111",
+  establishmentId: "55555555-5555-4555-8555-555555555555",
   name: "Le Rive d'Or",
   monogram: "RD",
 });
@@ -52,8 +52,8 @@ const riveDraft = parseSiteConfig({
 });
 
 const maquisBase = createDefaultSiteConfig({
-  tenantId: "tenant-maquis-port",
-  establishmentId: "etab-maquis-port",
+  tenantId: "22222222-2222-4222-8222-222222222222",
+  establishmentId: "66666666-6666-4666-8666-666666666666",
   name: "Maquis du Port",
   monogram: "MP",
 });
@@ -81,8 +81,8 @@ const maquisDraft = parseSiteConfig({
 
 
 const jardinBase = createDefaultSiteConfig({
-  tenantId: "tenant-jardin-dor",
-  establishmentId: "etab-jardin-dor",
+  tenantId: "33333333-3333-4333-8333-333333333333",
+  establishmentId: "44444444-4444-4444-8444-444444444444",
   name: "Le Jardin d'Or",
   monogram: "JD",
 });
@@ -195,7 +195,7 @@ const jardinDraft = parseSiteConfig({
 export const devSiteConfigSeeds: readonly SiteConfigVersion[] = [
   {
     id: "site-version-rive-draft",
-    siteConfigId: "site-tenant-rive-dore",
+    siteConfigId: "site-11111111-1111-4111-8111-111111111111",
     document: riveDraft,
     status: "DRAFT",
     note: "Travail en cours sur le hero",
@@ -204,7 +204,7 @@ export const devSiteConfigSeeds: readonly SiteConfigVersion[] = [
   },
   {
     id: "site-version-rive-published",
-    siteConfigId: "site-tenant-rive-dore",
+    siteConfigId: "site-11111111-1111-4111-8111-111111111111",
     document: rivePublished,
     status: "PUBLISHED",
     note: "Mise en ligne initiale",
@@ -213,7 +213,7 @@ export const devSiteConfigSeeds: readonly SiteConfigVersion[] = [
   },
   {
     id: "site-version-maquis-draft",
-    siteConfigId: "site-tenant-maquis-port",
+    siteConfigId: "site-22222222-2222-4222-8222-222222222222",
     document: maquisDraft,
     status: "DRAFT",
     note: "Première composition",
@@ -222,7 +222,7 @@ export const devSiteConfigSeeds: readonly SiteConfigVersion[] = [
   },
   {
     id: "site-version-jardin-draft",
-    siteConfigId: "site-tenant-jardin-dor",
+    siteConfigId: "site-33333333-3333-4333-8333-333333333333",
     document: jardinDraft,
     status: "DRAFT",
     note: "Test de personnalisation (thème sombre, Instrument Serif, accent or)",
@@ -231,7 +231,7 @@ export const devSiteConfigSeeds: readonly SiteConfigVersion[] = [
   },
   {
     id: "site-version-jardin-published",
-    siteConfigId: "site-tenant-jardin-dor",
+    siteConfigId: "site-33333333-3333-4333-8333-333333333333",
     document: jardinPublished,
     status: "PUBLISHED",
     note: "Mise en ligne initiale",

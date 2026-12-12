@@ -49,7 +49,7 @@ export default async function SiteSettingsPage() {
       <SiteBuilder
         key={draft?.id ?? "initial"}
         config={config}
-        tenantSlug={tenant?.slug ?? "rive-dore"}
+        tenantSlug={tenant?.slug ?? null}
         hasPublished={published !== null}
         readiness={publishReadiness(config)}
         versions={versions.slice(0, 8).map((version) => ({

@@ -12,3 +12,4 @@ export async function readWebSession(): Promise<ApiSession | null> {
   }
   return apiMe(accessToken);
 }
+

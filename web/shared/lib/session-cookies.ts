@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
+import { accessCookieName, refreshCookieName } from "./session-constants";
 
-export const accessCookieName = "rm_access";
-export const refreshCookieName = "rm_refresh";
+export { accessCookieName, refreshCookieName };
 
 const accessMaxAge = 15 * 60;
 const refreshMaxAge = 7 * 24 * 3600;

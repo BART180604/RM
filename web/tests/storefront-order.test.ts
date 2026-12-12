@@ -188,13 +188,13 @@ describe("commande du storefront", () => {
       idempotencyKey: "commande-test-0001",
       createdAt,
     });
-    await repository.create("tenant-rive-dore", order);
+    await repository.create("11111111-1111-4111-8111-111111111111", order);
     assert.equal(
-      (await repository.findByTrackingToken("tenant-rive-dore", token))?.reference,
+      (await repository.findByTrackingToken("11111111-1111-4111-8111-111111111111", token))?.reference,
       order.reference,
     );
-    assert.equal(await repository.findByTrackingToken("tenant-maquis-port", token), null);
-    assert.equal(await repository.findByTrackingToken("tenant-rive-dore", "autre-jeton"), null);
+    assert.equal(await repository.findByTrackingToken("22222222-2222-4222-8222-222222222222", token), null);
+    assert.equal(await repository.findByTrackingToken("11111111-1111-4111-8111-111111111111", "autre-jeton"), null);
   });
 });
 
@@ -249,19 +249,19 @@ describe("cycle de vie de la commande", () => {
   it("met à jour la commande dans son tenant, invisible ailleurs", async () => {
     const repository = createDevOrderRepository();
     const order = existingOrder();
-    await repository.create("tenant-rive-dore", order);
+    await repository.create("11111111-1111-4111-8111-111111111111", order);
 
     const updated = await repository.updateStatus(
-      "tenant-rive-dore",
+      "11111111-1111-4111-8111-111111111111",
       order.reference,
       "EN_PREPARATION",
       { actor: "Propriétaire" },
     );
     assert.equal(updated.status, "EN_PREPARATION");
-    assert.equal((await repository.list("tenant-rive-dore"))[0].status, "EN_PREPARATION");
+    assert.equal((await repository.list("11111111-1111-4111-8111-111111111111"))[0].status, "EN_PREPARATION");
 
     await assert.rejects(() =>
-      repository.updateStatus("tenant-maquis-port", order.reference, "EN_PREPARATION", {
+      repository.updateStatus("22222222-2222-4222-8222-222222222222", order.reference, "EN_PREPARATION", {
         actor: "Propriétaire",
       }),
     );
@@ -279,13 +279,13 @@ describe("sécurité et durabilité de la commande", () => {
       idempotencyKey: "commande-test-0001",
       createdAt,
     });
-    const first = await repository.create("tenant-rive-dore", order);
-    const second = await repository.create("tenant-rive-dore", {
+    const first = await repository.create("11111111-1111-4111-8111-111111111111", order);
+    const second = await repository.create("11111111-1111-4111-8111-111111111111", {
       ...order,
       trackingToken: "223e4567-e89b-42d3-a456-426614174000",
     });
     assert.equal(first.trackingToken, second.trackingToken);
-    assert.equal((await repository.list("tenant-rive-dore")).length, 1);
+    assert.equal((await repository.list("11111111-1111-4111-8111-111111111111")).length, 1);
   });
 
   it("expire le lien de suivi au bout de la durée prévue", () => {

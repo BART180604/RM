@@ -45,8 +45,8 @@ describe("catalogue public", () => {
 
   it("isole les catalogues par restaurant dans l'adaptateur de développement", async () => {
     const repository = createDevCatalogRepository();
-    const rive = await repository.load("tenant-rive-dore");
-    const maquis = await repository.load("tenant-maquis-port");
+    const rive = await repository.load("11111111-1111-4111-8111-111111111111");
+    const maquis = await repository.load("22222222-2222-4222-8222-222222222222");
     const inconnu = await repository.load("tenant-inconnu");
     assert.ok(rive.items.length > maquis.items.length);
     assert.equal(maquis.items.every((item) => item.categoryId === "cat-boissons"), true);
@@ -68,8 +68,8 @@ describe("catalogue public", () => {
 
   it("sert le catalogue du nouveau restaurant sans mélanger les tenants", async () => {
     const repository = createDevCatalogRepository();
-    const jardin = await repository.load("tenant-jardin-dor");
-    const rive = await repository.load("tenant-rive-dore");
+    const jardin = await repository.load("33333333-3333-4333-8333-333333333333");
+    const rive = await repository.load("11111111-1111-4111-8111-111111111111");
     assert.ok(jardin.items.every((item) => item.id.startsWith("jardin-")));
     assert.ok(rive.items.every((item) => !item.id.startsWith("jardin-")));
 

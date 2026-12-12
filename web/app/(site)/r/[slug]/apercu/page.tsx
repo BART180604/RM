@@ -5,10 +5,8 @@ import { SiteRenderer } from "@/features/site-templates/components/site-renderer
 import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
 import { SiteSurface } from "@/features/site-themes/components/site-surface";
 import { resolveSiteTheme } from "@/features/site-themes/services/site-theme";
-import {
-  canManageTenant,
-  readManagementSession,
-} from "@/features/tenants/services/management-session";
+import { readWebSession } from "@/features/identity/services/session";
+import { canManageTenant } from "@/features/identity/services/session-rules";
 import { resolveTenantBySlug } from "@/features/tenants/services/tenants.service";
 
 type SiteParams = { params: Promise<{ slug: string }> };
@@ -30,7 +28,7 @@ export default async function SitePreviewPage({ params }: SiteParams) {
     notFound();
   }
 
-  const session = await readManagementSession();
+  const session = await readWebSession();
   if (!canManageTenant(session, tenant.tenantId)) {
     redirect(`/connexion?suite=${encodeURIComponent(`/r/${slug}/apercu`)}`);
   }

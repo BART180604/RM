@@ -9,8 +9,8 @@ import {
 describe("dépôt de configuration du site", () => {
   it("sert la version publiée et la version de travail séparément", async () => {
     const repository = createDevSiteConfigRepository(devSiteConfigSeeds);
-    const published = await repository.getPublished("tenant-rive-dore");
-    const draft = await repository.getDraft("tenant-rive-dore");
+    const published = await repository.getPublished("11111111-1111-4111-8111-111111111111");
+    const draft = await repository.getDraft("11111111-1111-4111-8111-111111111111");
     assert.ok(published);
     assert.ok(draft);
     assert.equal(published?.status, "PUBLISHED");
@@ -19,8 +19,8 @@ describe("dépôt de configuration du site", () => {
 
   it("sert un site personnalisé avec brouillon et version publiée distincts", async () => {
     const repository = createDevSiteConfigRepository(devSiteConfigSeeds);
-    const published = await repository.getPublished("tenant-jardin-dor");
-    const draft = await repository.getDraft("tenant-jardin-dor");
+    const published = await repository.getPublished("33333333-3333-4333-8333-333333333333");
+    const draft = await repository.getDraft("33333333-3333-4333-8333-333333333333");
     assert.equal(published?.document.identity.name, "Le Jardin d'Or");
     assert.equal(published?.document.theme.themeId, "pure-white-gold");
     assert.equal(published?.document.theme.accentOverride, "#2f6b4f");
@@ -31,8 +31,8 @@ describe("dépôt de configuration du site", () => {
 
   it("permet un brouillon sans aucune version publiée", async () => {
     const repository = createDevSiteConfigRepository(devSiteConfigSeeds);
-    assert.equal(await repository.getPublished("tenant-maquis-port"), null);
-    const draft = await repository.getDraft("tenant-maquis-port");
+    assert.equal(await repository.getPublished("22222222-2222-4222-8222-222222222222"), null);
+    const draft = await repository.getDraft("22222222-2222-4222-8222-222222222222");
     assert.ok(draft);
     assert.equal(draft?.status, "DRAFT");
   });
@@ -40,14 +40,14 @@ describe("dépôt de configuration du site", () => {
   it("isole les versions entre restaurants", async () => {
     const repository = createDevSiteConfigRepository(devSiteConfigSeeds);
     assert.equal(
-      (await repository.getPublished("tenant-rive-dore"))?.document.tenantId,
-      "tenant-rive-dore",
+      (await repository.getPublished("11111111-1111-4111-8111-111111111111"))?.document.tenantId,
+      "11111111-1111-4111-8111-111111111111",
     );
-    assert.equal(await repository.getPublished("tenant-maquis-port"), null);
-    const versions = await repository.listVersions("tenant-maquis-port");
+    assert.equal(await repository.getPublished("22222222-2222-4222-8222-222222222222"), null);
+    const versions = await repository.listVersions("22222222-2222-4222-8222-222222222222");
     assert.ok(versions.length > 0);
     assert.equal(
-      versions.every((version) => version.document.tenantId === "tenant-maquis-port"),
+      versions.every((version) => version.document.tenantId === "22222222-2222-4222-8222-222222222222"),
       true,
     );
   });
@@ -60,8 +60,8 @@ describe("dépôt de configuration du site", () => {
       name: "Test",
       monogram: "T",
     });
-    const saved = await repository.saveDraft("tenant-rive-dore", config, "dev-owner");
-    assert.equal(saved.document.tenantId, "tenant-rive-dore");
+    const saved = await repository.saveDraft("11111111-1111-4111-8111-111111111111", config, "dev-owner");
+    assert.equal(saved.document.tenantId, "11111111-1111-4111-8111-111111111111");
     assert.equal(await repository.getDraft("tenant-etranger"), null);
   });
 
@@ -87,7 +87,7 @@ describe("dépôt de configuration du site", () => {
     const repository = createDevSiteConfigRepository(devSiteConfigSeeds);
     await assert.rejects(() => repository.publish("tenant-inconnu", "owner", ""));
     await assert.rejects(() =>
-      repository.restore("tenant-maquis-port", "site-version-rive-published", "owner"),
+      repository.restore("22222222-2222-4222-8222-222222222222", "site-version-rive-published", "owner"),
     );
   });
 });
