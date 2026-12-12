@@ -47,6 +47,7 @@ export type OrderHistoryEntry = {
  */
 export type PublicOrder = {
   reference: string;
+  idempotencyKey: string;
   tenantSlug: string;
   trackingToken: string;
   status: OrderStatus;
@@ -58,6 +59,7 @@ export type PublicOrder = {
   lines: readonly CartLine[];
   total: Money;
   createdAt: string;
+  trackingExpiresAt: string;
   history: readonly OrderHistoryEntry[];
 };
 

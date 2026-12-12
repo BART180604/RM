@@ -14,9 +14,11 @@ import {
 export function CheckoutForm({
   slug,
   action,
+  idempotencyKey,
 }: {
   slug: string;
   action: (state: OrderActionState, formData: FormData) => Promise<OrderActionState>;
+  idempotencyKey: string;
 }) {
   const lines = useCart(slug);
   const [state, formAction, pending] = useActionState(action, { error: "" });
@@ -42,6 +44,7 @@ export function CheckoutForm({
   return (
     <form action={formAction} className="site-checkout">
       <input type="hidden" name="lines" value={JSON.stringify(submitted)} />
+      <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
 
       <div className="site-checkout__grid">
         <label className="site-checkout__field">

@@ -14,7 +14,15 @@ export function createDevOrderRepository(): OrderRepository {
   return {
     async create(tenantId, order) {
       const orders = ordersByTenant.get(tenantId) ?? [];
+      // Une répétition de requête ne crée pas une seconde commande.
+      const existing = orders.find(
+        (candidate) => candidate.idempotencyKey === order.idempotencyKey,
+      );
+      if (existing) {
+        return existing;
+      }
       ordersByTenant.set(tenantId, [...orders, order]);
+      return order;
     },
     async findByTrackingToken(tenantId, token) {
       const orders = ordersByTenant.get(tenantId) ?? [];

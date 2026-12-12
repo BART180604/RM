@@ -114,15 +114,29 @@ export function rebuildLines(
   });
 }
 
+export const trackingValidityDays = 30;
+
+export function trackingExpiry(createdAt: string): string {
+  return new Date(new Date(createdAt).getTime() + trackingValidityDays * 86_400_000).toISOString();
+}
+
+export function isTrackingExpired(order: { trackingExpiresAt: string }, now = new Date()): boolean {
+  return new Date(order.trackingExpiresAt).getTime() <= now.getTime();
+}
+
 export function buildOrder(input: {
   tenantSlug: string;
   lines: readonly CartLine[];
   checkout: CheckoutInput;
   trackingToken: string;
+  idempotencyKey: string;
   createdAt: string;
 }): PublicOrder {
   if (input.lines.length === 0) {
     throw new Error("Le panier est vide.");
+  }
+  if (input.idempotencyKey.trim().length < 8) {
+    throw new Error("Clé d'idempotence requise.");
   }
   if (!trackingTokenPattern.test(input.trackingToken)) {
     throw new Error("Jeton de suivi invalide.");
@@ -134,6 +148,7 @@ export function buildOrder(input: {
 
   return {
     reference: orderReference(input.createdAt, input.trackingToken),
+    idempotencyKey: input.idempotencyKey.trim(),
     tenantSlug: input.tenantSlug,
     trackingToken: input.trackingToken,
     status: "RECUE",
@@ -145,6 +160,7 @@ export function buildOrder(input: {
     lines: input.lines,
     total: cartTotals(input.lines),
     createdAt: input.createdAt,
+    trackingExpiresAt: trackingExpiry(input.createdAt),
     history: [
       {
         at: input.createdAt,

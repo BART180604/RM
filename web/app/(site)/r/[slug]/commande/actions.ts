@@ -67,15 +67,20 @@ export async function createOrderAction(
     if (Object.keys(errors).length > 0) {
       return { error: Object.values(errors)[0] };
     }
+    const idempotencyKey = text(formData, "idempotencyKey");
+    if (idempotencyKey.length < 8) {
+      return { error: "Formulaire expiré : rechargez la page avant d'envoyer." };
+    }
     const order = buildOrder({
       tenantSlug: slug,
       lines,
       checkout,
       trackingToken: createTrackingToken(),
+      idempotencyKey,
       createdAt: new Date().toISOString(),
     });
-    await getOrderRepository().create(resolved.tenant.tenantId, order);
-    trackingToken = order.trackingToken;
+    const saved = await getOrderRepository().create(resolved.tenant.tenantId, order);
+    trackingToken = saved.trackingToken;
   } catch (caught) {
     return {
       error:

@@ -7,7 +7,7 @@ import type { PublicOrder } from "../types/order.types";
  * commande seul, et toujours dans le périmètre du tenant résolu.
  */
 export interface OrderRepository {
-  create(tenantId: string, order: PublicOrder): Promise<void>;
+  create(tenantId: string, order: PublicOrder): Promise<PublicOrder>;
   findByTrackingToken(tenantId: string, token: string): Promise<PublicOrder | null>;
   list(tenantId: string): Promise<PublicOrder[]>;
   updateStatus(

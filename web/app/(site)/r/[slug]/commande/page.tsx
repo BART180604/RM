@@ -31,7 +31,7 @@ export default async function SiteCheckoutRoute({ params }: SiteParams) {
       <SiteFrame config={resolved.site.config} slug={slug}>
         <div className="site-cart">
           <h1 className="site-cart__title">Finaliser la commande</h1>
-          <CheckoutForm slug={slug} action={action} />
+          <CheckoutForm slug={slug} action={action} idempotencyKey={crypto.randomUUID()} />
         </div>
       </SiteFrame>
     </SiteSurface>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
+import { SiteNotice } from "@/features/site-config/components/site-notice";
 import { SiteFrame } from "@/features/site-templates/components/site-frame";
 import { SiteTracking } from "@/features/storefront/components/site-tracking";
 import { getOrderRepository } from "@/features/storefront/services/order-repository";
+import { isTrackingExpired } from "@/features/storefront/services/order-rules";
 import { resolveSiteTheme } from "@/features/site-themes/services/site-theme";
 import { SiteSurface } from "@/features/site-themes/components/site-surface";
 import { resolveTenantBySlug } from "@/features/tenants/services/tenants.service";
@@ -35,6 +37,18 @@ export default async function SiteTrackingRoute({ params }: TrackingParams) {
   const theme = config
     ? resolveSiteTheme(config.theme.themeId, config.theme.typographyId, config.theme.accentOverride)
     : resolveSiteTheme("pure-white-gold", "instrument-dm");
+
+  if (isTrackingExpired(order)) {
+    return (
+      <SiteSurface theme={theme}>
+        <SiteNotice
+          eyebrow="Suivi de commande"
+          title="Ce lien de suivi a expiré."
+          text="Pour des raisons de confidentialité, un lien de suivi ne reste valable qu'un temps limité. Demandez un nouveau lien à la maison."
+        />
+      </SiteSurface>
+    );
+  }
 
   return (
     <SiteSurface theme={theme}>

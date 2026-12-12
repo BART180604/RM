@@ -20,6 +20,7 @@ import {
   nextOrderStatuses,
   parseSubmittedLines,
   rebuildLines,
+  isTrackingExpired,
   trackingTokenPattern,
   transitionOrder,
   validateCheckout,
@@ -156,6 +157,7 @@ describe("commande du storefront", () => {
       lines: [lineFor()],
       checkout,
       trackingToken: token,
+      idempotencyKey: "commande-test-0001",
       createdAt,
     });
     assert.match(order.reference, /^CMD-20261210-[0-9A-F]{6}$/);
@@ -177,6 +179,7 @@ describe("commande du storefront", () => {
       lines: [lineFor()],
       checkout,
       trackingToken: token,
+      idempotencyKey: "commande-test-0001",
       createdAt,
     });
     await repository.create("tenant-rive-dore", order);
@@ -196,6 +199,7 @@ describe("cycle de vie de la commande", () => {
       lines: [lineFor()],
       checkout,
       trackingToken: token,
+      idempotencyKey: "commande-test-0001",
       createdAt,
     });
   }
@@ -253,6 +257,57 @@ describe("cycle de vie de la commande", () => {
     await assert.rejects(() =>
       repository.updateStatus("tenant-maquis-port", order.reference, "EN_PREPARATION", {
         actor: "Propriétaire",
+      }),
+    );
+  });
+});
+
+describe("sécurité et durabilité de la commande", () => {
+  it("dedouble une répétition de requête par clé d'idempotence", async () => {
+    const repository = createDevOrderRepository();
+    const order = buildOrder({
+      tenantSlug: "rive-dore",
+      lines: [lineFor()],
+      checkout,
+      trackingToken: token,
+      idempotencyKey: "commande-test-0001",
+      createdAt,
+    });
+    const first = await repository.create("tenant-rive-dore", order);
+    const second = await repository.create("tenant-rive-dore", {
+      ...order,
+      trackingToken: "223e4567-e89b-42d3-a456-426614174000",
+    });
+    assert.equal(first.trackingToken, second.trackingToken);
+    assert.equal((await repository.list("tenant-rive-dore")).length, 1);
+  });
+
+  it("expire le lien de suivi au bout de la durée prévue", () => {
+    const order = buildOrder({
+      tenantSlug: "rive-dore",
+      lines: [lineFor()],
+      checkout,
+      trackingToken: token,
+      idempotencyKey: "commande-test-0001",
+      createdAt,
+    });
+    assert.equal(
+      new Date(order.trackingExpiresAt).getTime() - new Date(order.createdAt).getTime(),
+      30 * 86_400_000,
+    );
+    assert.equal(isTrackingExpired(order, new Date("2026-12-20T00:00:00.000Z")), false);
+    assert.equal(isTrackingExpired(order, new Date("2027-02-01T00:00:00.000Z")), true);
+  });
+
+  it("exige une clé d'idempotence à la création", () => {
+    assert.throws(() =>
+      buildOrder({
+        tenantSlug: "rive-dore",
+        lines: [lineFor()],
+        checkout,
+        trackingToken: token,
+        idempotencyKey: "court",
+        createdAt,
       }),
     );
   });

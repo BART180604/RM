@@ -5,7 +5,7 @@ import { formatMoney } from "../services/money";
 import type { PublicCatalogItem } from "../types/catalog.types";
 import { SiteAvailability } from "./site-catalog-page";
 import { DishOrderForm } from "./dish-order-form";
-import { SiteImage } from "./site-image";
+import { SiteDishGallery } from "./site-dish-gallery";
 
 function initials(name: string): string {
   return name
@@ -34,11 +34,10 @@ export function SiteDishDetail({
 
       <div className="site-dish__layout">
         <div className="site-dish__media">
-          <SiteImage
-            path={item.imagePath}
-            alt={`Photo de ${item.name}`}
+          <SiteDishGallery
+            images={item.gallery}
+            name={item.name}
             monogram={initials(item.name)}
-            className="site-dish__image"
           />
         </div>
 
