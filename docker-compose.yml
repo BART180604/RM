@@ -58,6 +58,8 @@ services:
       - .env
     environment:
       PORT: 3000
+      # Depuis le conteneur, l'API est joignable par son nom de service.
+      API_INTERNAL_URL: http://api:4000
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
       NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:4000}
     ports:

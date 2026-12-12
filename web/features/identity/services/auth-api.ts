@@ -50,7 +50,7 @@ async function postAuth(path: string, body: unknown): Promise<AuthResult> {
     return {
       ok: false,
       status: 503,
-      message: "Le service est injoignable. Vérifiez la connexion puis réessayez.",
+      message: "Le service ne répond pas pour l'instant. Réessayez dans un instant.",
     };
   }
 }

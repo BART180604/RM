@@ -21,7 +21,7 @@ async function post(path: string, body: unknown): Promise<SessionActionResult> {
   } catch {
     return {
       ok: false,
-      message: "Le service est injoignable. Vérifiez la connexion puis réessayez.",
+      message: "Le service ne répond pas pour l'instant. Réessayez dans un instant.",
     };
   }
 }
