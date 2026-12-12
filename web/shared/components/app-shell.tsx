@@ -200,10 +200,12 @@ export function AppShell({
   brand,
   children,
   primaryAction,
+  accountEmail,
 }: {
   brand: TenantBrand;
   children: ReactNode;
   primaryAction?: ReactNode;
+  accountEmail?: string | null;
 }) {
   const pathname = usePathname();
   // La barre garde le même état sur toutes les pages. Elle est ouverte par défaut,
@@ -413,7 +415,7 @@ export function AppShell({
           <div className="ml-auto flex items-center gap-2">
             <ConnectionStatus online={online} />
             <ActivityBell />
-            <ProfileMenu />
+            <ProfileMenu accountEmail={accountEmail} />
           </div>
         </header>
 

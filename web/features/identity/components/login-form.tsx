@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { loginSession } from "../services/session-client";
 import {
   ArrowRightIcon,
   EyeIcon,
@@ -43,6 +44,8 @@ export function LoginForm() {
   const [submitted, setSubmitted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -60,25 +63,46 @@ export function LoginForm() {
     setErrors((current) => ({ ...current, [field]: nextErrors[field] }));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setServerError("");
     const nextErrors = validate(values);
     setErrors(nextErrors);
     setSubmitted(true);
-
-    if (Object.keys(nextErrors).length === 0) {
-      startTransition(() => {
-        router.push("/onboarding");
-      });
+    if (Object.keys(nextErrors).length > 0) {
+      return;
     }
+
+    setIsSending(true);
+    const result = await loginSession({
+      email: values.email.trim(),
+      password: values.password,
+    });
+    setIsSending(false);
+
+    if (!result.ok) {
+      setServerError(result.message);
+      return;
+    }
+    startTransition(() => {
+      router.push("/tableau-de-bord");
+      router.refresh();
+    });
   }
 
   const hasErrors = Object.keys(errors).length > 0;
+  const pending = isSending || isPending;
   const canSubmit =
-    values.email.trim().length > 0 && values.password.length > 0 && !isPending;
+    values.email.trim().length > 0 && values.password.length > 0 && !pending;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="login-card">
+      {serverError ? (
+        <div role="alert" className="login-error-summary">
+          <p className="font-semibold">{serverError}</p>
+        </div>
+      ) : null}
+
       {hasErrors ? (
         <div ref={summaryRef} role="alert" tabIndex={-1} className="login-error-summary">
           <p className="font-semibold">Vérifiez les champs signalés.</p>
@@ -180,7 +204,7 @@ export function LoginForm() {
       ) : null}
 
       <button type="submit" disabled={!canSubmit} className="login-submit">
-        {isPending ? "Connexion…" : "Se connecter"}
+        {pending ? "Connexion…" : "Se connecter"}
         <ArrowRightIcon className="h-4 w-4" />
       </button>
     </form>

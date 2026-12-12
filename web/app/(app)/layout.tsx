@@ -1,16 +1,24 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { demoTenantBrand } from "@/features/tenants/services/tenant-brand";
+import { readWebSession } from "@/features/identity/services/session";
+import {
+  demoTenantBrand,
+  tenantBrandFromSession,
+} from "@/features/tenants/services/tenant-brand";
 import { tenantThemeStyle } from "@/features/tenants/services/tenant-theme";
 import { AppShell } from "@/shared/components/app-shell";
 import { PlusIcon } from "@/shared/components/icons";
 import { ModeSurface } from "@/shared/components/mode-surface";
 
-export default function AppLayout({ children }: { children: ReactNode }) {
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const session = await readWebSession();
+  const brand = session ? tenantBrandFromSession(session) : demoTenantBrand;
+
   return (
-    <div style={tenantThemeStyle(demoTenantBrand)}>
+    <div style={tenantThemeStyle(brand)}>
       <AppShell
-        brand={demoTenantBrand}
+        brand={brand}
+        accountEmail={session?.email ?? null}
         primaryAction={
           <Link
             href="/commandes/nouvelle"

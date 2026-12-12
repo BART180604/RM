@@ -11,7 +11,7 @@ import {
   LockIcon,
   MailIcon,
 } from "@/shared/components/icons";
-import { registerAccount } from "../services/identity-client";
+import { registerSession } from "../services/session-client";
 import {
   validateSignup,
   type SignupErrors,
@@ -59,7 +59,7 @@ export function SignupForm() {
     }
 
     setIsSending(true);
-    const result = await registerAccount({
+    const result = await registerSession({
       restaurantName: values.restaurantName.trim(),
       email: values.email.trim(),
       password: values.password,
@@ -70,7 +70,10 @@ export function SignupForm() {
       setServerError(result.message);
       return;
     }
-    startTransition(() => router.push("/onboarding"));
+    startTransition(() => {
+      router.push("/onboarding");
+      router.refresh();
+    });
   }
 
   const hasErrors = Object.keys(errors).length > 0;

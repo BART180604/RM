@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { useThemePreference } from "../hooks/use-theme";
+import { logoutSession } from "@/features/identity/services/session-client";
 import { saveThemePreference, type ThemePreference } from "../lib/theme";
 import {
   ArrowRightIcon,
@@ -60,7 +61,10 @@ export function LogoutAction({ onDone }: { onDone?: () => void }) {
         type="button"
         onClick={() => {
           onDone?.();
-          router.push("/connexion");
+          void logoutSession().then(() => {
+            router.push("/connexion");
+            router.refresh();
+          });
         }}
         className="flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-sm font-semibold text-ink transition-colors hover:bg-sage-pale"
       >
@@ -74,7 +78,7 @@ export function LogoutAction({ onDone }: { onDone?: () => void }) {
   );
 }
 
-export function ProfileMenu() {
+export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -125,6 +129,11 @@ export function ProfileMenu() {
             aria-label="Profil"
             className="profile-menu absolute right-0 top-[calc(100%+0.6rem)] z-50 w-72 border-2 border-ink bg-canvas p-3 shadow-[6px_6px_0_var(--sun-soft)]"
           >
+            {accountEmail ? (
+              <p className="mb-2 truncate text-xs font-semibold text-ink-soft" title={accountEmail}>
+                {accountEmail}
+              </p>
+            ) : null}
             <p className="eyebrow text-ink-soft">Apparence</p>
             <div className="mt-2">
               <ThemeControl />

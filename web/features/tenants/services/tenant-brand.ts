@@ -55,3 +55,24 @@ export const demoTenantBrand: TenantBrand = {
 export function tenantBrandFromPreset(brand: TenantBrand) {
   return tenantBrandPresets[brand.preset];
 }
+
+export function tenantBrandFromSession(session: {
+  tenantId: string;
+  tenantName: string | null;
+}): TenantBrand {
+  const displayName = session.tenantName ?? "Mon restaurant";
+  const monogram =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toLocaleUpperCase("fr-FR") ?? "")
+      .join("") || "RM";
+  return {
+    tenantId: session.tenantId,
+    displayName,
+    monogram,
+    logoUrl: null,
+    preset: "maison",
+  };
+}
