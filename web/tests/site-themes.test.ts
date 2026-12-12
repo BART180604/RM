@@ -31,7 +31,7 @@ describe("thèmes du site", () => {
       themeRegistry["pure-white-gold"],
       typographyRegistry["instrument-dm"],
     );
-    assert.equal(variables["--site-canvas"], "#f8f7f3");
+    assert.equal(variables["--site-canvas"], "#ffffff");
     assert.equal(variables["--site-ink"], "#202020");
     assert.equal(variables["--site-accent"], "#c7a66a");
     assert.match(variables["--site-font-display"], /instrument-serif/i);

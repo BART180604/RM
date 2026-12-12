@@ -103,16 +103,19 @@ describe("design system", () => {
     }
   });
 
-  it("sépare les surfaces (aucune surface identique au fond)", () => {
+  it("sépare les surfaces, par la couleur ou par la bordure", () => {
+    // La table du cahier donne canvas et cartes blancs en thème clair :
+    // §18.2 exige alors une délimitation perceptible (bordure ou ombre).
     for (const [theme, tokens] of [["clair", light], ["sombre", dark]] as const) {
       const canvas = resolve(tokens, "--canvas");
-      assert.notEqual(resolve(tokens, "--surface-primary"), canvas, `${theme} : surface = fond`);
-      assert.notEqual(resolve(tokens, "--surface-secondary"), canvas, `${theme} : surface secondaire = fond`);
-      assert.notEqual(
-        resolve(tokens, "--surface-elevated"),
-        canvas,
-        `${theme} : surface flottante = fond`,
-      );
+      const border = resolve(tokens, "--border-subtle");
+      for (const surface of ["--surface-primary", "--surface-secondary", "--surface-elevated"]) {
+        const value = resolve(tokens, surface);
+        assert.ok(
+          value !== canvas || border !== canvas,
+          `${theme} : ${surface} se confond avec le fond sans bordure distincte`,
+        );
+      }
     }
   });
 

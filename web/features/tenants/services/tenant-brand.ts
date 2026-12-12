@@ -13,7 +13,7 @@ export const tenantBrandPresets: Record<TenantBrandPreset, TenantBrandTokens> = 
   maison: {
     accent: "#8a6a2f",
     accentStrong: "#6f5322",
-    accentSoft: "#f3ead7",
+    accentSoft: "#eee9df",
     secondary: "#202020",
     secondarySoft: "#eee9df",
     label: "Maison",

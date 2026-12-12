@@ -5,7 +5,7 @@
   /* Couche 1 : palette primitive. Jamais consommée par les composants.  */
   /* ------------------------------------------------------------------ */
   --palette-white: #ffffff;
-  --palette-ivory: #f8f7f3;
+  --palette-ivory: #ffffff;
   --palette-ink: #202020;
   --palette-champagne: #c7a66a;
   --palette-beige: #eee9df;
@@ -28,7 +28,7 @@
   /* ------------------------------------------------------------------ */
   --canvas: var(--palette-ivory);
   --surface-primary: var(--palette-white);
-  --surface-secondary: var(--palette-beige);
+  --surface-secondary: #f8f7f3;
   --surface-elevated: var(--palette-white);
   --surface-inverse: var(--palette-ink);
   --text-primary: var(--palette-text-primary);
@@ -44,7 +44,7 @@
   --accent-strong: #6f5322;
   --accent-soft: #f3ead7;
   --accent-decorative: var(--palette-champagne);
-  --border-subtle: #e9e3d6;
+  --border-subtle: #eee9df;
   --border-strong: #cfc5b0;
   --focus-ring: var(--accent-primary);
   --success: #2f6b4f;
@@ -76,7 +76,7 @@
   --lavender-ink: #4b3c6b;
   --border: var(--border-subtle);
   --focus: var(--focus-ring);
-  --inset-surface: var(--surface-secondary);
+  --inset-surface: #f8f7f3;
   --panel-wash: color-mix(in srgb, var(--surface-primary) 58%, transparent);
   --line-soft: color-mix(in srgb, var(--border-subtle) 80%, transparent);
   --warning-surface: var(--warning-soft);
@@ -5148,22 +5148,22 @@ html[data-theme="dark"] {
   --palette-sand: #333333;
   --palette-gold-soft: #e4d2ad;
   --palette-text-primary: #faf9f6;
-  --palette-text-secondary: #c9c3b8;
+  --palette-text-secondary: #b5b0a6;
   --palette-text-muted: #8f8a80;
   --palette-text-light: #faf9f6;
 
   /* Ajustements sémantiques propres au thème sombre. */
-  --surface-primary: #1d1d1d;
-  --surface-secondary: #222222;
-  --surface-elevated: #262626;
+  --surface-primary: #222222;
+  --surface-secondary: #2a2926;
+  --surface-elevated: #2a2926;
   --surface-inverse: #c6a56b;
   --text-on-inverse: #151515;
   --text-on-inverse-muted: color-mix(in srgb, #151515 72%, transparent);
   --accent-primary: #c6a56b;
   --accent-strong: #e4d2ad;
   --accent-soft: #2e2a22;
-  --border-subtle: #2c2c2c;
-  --border-strong: #3f3f3f;
+  --border-subtle: #383630;
+  --border-strong: #4a4740;
   --focus-ring: var(--accent-strong);
   --success: #7fbf9b;
   --success-soft: #1f3a2c;
