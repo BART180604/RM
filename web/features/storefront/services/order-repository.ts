@@ -1,4 +1,5 @@
 import { createDevOrderRepository } from "./order-repository.dev";
+import { devOrderSeeds, devOrderSeedTenantId } from "./dev-order-seeds";
 import type { PublicOrder } from "../types/order.types";
 
 /**
@@ -21,6 +22,8 @@ export interface OrderRepository {
 let repository: OrderRepository | null = null;
 
 export function getOrderRepository(): OrderRepository {
-  repository ??= createDevOrderRepository();
+  repository ??= createDevOrderRepository(
+    devOrderSeeds.map((order) => ({ tenantId: devOrderSeedTenantId, order })),
+  );
   return repository;
 }

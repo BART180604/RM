@@ -99,6 +99,7 @@ export default async function SiteOrdersPage({
                           {line.selections.length > 0
                             ? ` · ${line.selections.map((selection) => selection.choiceLabel).join(", ")}`
                             : ""}
+                          {line.instruction ? ` · ${line.instruction}` : ""}
                         </span>
                         <span className="tabular-nums">{formatMoney(line.lineTotal)}</span>
                       </li>
@@ -111,6 +112,12 @@ export default async function SiteOrdersPage({
                       className="inline-flex min-h-11 items-center rounded-pill border border-border px-4 text-xs font-semibold text-forest-text transition-colors hover:bg-sage-pale"
                     >
                       Ouvrir le suivi client
+                    </Link>
+                    <Link
+                      href={`/parametres/site/commandes/${order.reference}`}
+                      className="inline-flex min-h-11 items-center rounded-pill border border-border px-4 text-xs font-semibold text-forest-text transition-colors hover:bg-sage-pale"
+                    >
+                      Ticket de préparation
                     </Link>
 
                     {next.length === 0 ? (

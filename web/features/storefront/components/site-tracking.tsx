@@ -52,6 +52,7 @@ export function SiteTracking({ order, slug }: { order: PublicOrder; slug: string
               {line.selections.length > 0
                 ? ` · ${line.selections.map((selection) => selection.choiceLabel).join(", ")}`
                 : ""}
+              {line.instruction ? ` · ${line.instruction}` : ""}
             </span>
             <span>{formatMoney(line.lineTotal)}</span>
           </li>

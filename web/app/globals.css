@@ -7569,3 +7569,27 @@ html[data-theme="dark"] .border-ink {
     color: var(--text-primary);
   }
 }
+
+@media print {
+  .app-shell-sidebar,
+  .app-shell-header,
+  .app-shell-mobile-nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .app-shell-main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .ticket-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}

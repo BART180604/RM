@@ -8,8 +8,16 @@ import type { PublicOrder } from "../types/order.types";
 import type { OrderRepository } from "./order-repository";
 import { transitionOrder } from "./order-rules";
 
-export function createDevOrderRepository(): OrderRepository {
+export function createDevOrderRepository(
+  seeds: readonly { tenantId: string; order: PublicOrder }[] = [],
+): OrderRepository {
   const ordersByTenant = new Map<string, PublicOrder[]>();
+  for (const seed of seeds) {
+    ordersByTenant.set(seed.tenantId, [
+      ...(ordersByTenant.get(seed.tenantId) ?? []),
+      seed.order,
+    ]);
+  }
 
   return {
     async create(tenantId, order) {
