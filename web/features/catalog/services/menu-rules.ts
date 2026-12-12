@@ -311,6 +311,7 @@ export function createMenuItem(
     optionGroups: cloneOptionGroups(input.optionGroups),
     prepMinutes: input.prepMinutes,
     availability: "DISPONIBLE",
+    publicVisible: input.publicVisible !== false,
     availabilityReason: "",
     availabilityHistory: [
       {
@@ -350,6 +351,7 @@ export function updateMenuItem(
     unitPriceCents: input.unitPriceCents,
     optionGroups: cloneOptionGroups(input.optionGroups),
     prepMinutes: input.prepMinutes,
+    publicVisible: input.publicVisible !== false,
     imagePath: input.imagePath.trim(),
     galleryImagePaths: (input.galleryImagePaths ?? []).map((path) => path.trim()).filter(Boolean),
     ingredients: normalizeCatalogList(input.ingredients),
@@ -362,6 +364,7 @@ export function updateMenuItem(
 export function menuItemToDraft(item: CatalogItem): CatalogItemDraft {
   return {
     name: item.name,
+    publicVisible: item.publicVisible !== false,
     description: item.description,
     categoryId: item.categoryId,
     unitPriceCents: item.unitPriceCents,

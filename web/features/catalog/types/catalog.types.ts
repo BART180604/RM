@@ -49,6 +49,8 @@ export type CatalogItem = {
   optionGroups: CatalogOptionGroup[];
   prepMinutes: number;
   availability: CatalogAvailability;
+  /** Absent sur les anciennes saisies = visible. */
+  publicVisible?: boolean;
   availabilityReason: string;
   availabilityHistory: CatalogAvailabilityEntry[];
   imagePath: string;
@@ -90,6 +92,7 @@ export type CatalogItemDraft = {
   ingredients?: string[];
   allergens?: string[];
   dietaryTags?: string[];
+  publicVisible: boolean;
   optionGroups: CatalogOptionGroup[];
 };
 

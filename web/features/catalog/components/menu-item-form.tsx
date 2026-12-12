@@ -58,6 +58,7 @@ const emptyDraft: CatalogItemDraft = {
   categoryId: "",
   unitPriceCents: 0,
   prepMinutes: 15,
+  publicVisible: true,
   imagePath: "",
   galleryImagePaths: [],
   ingredients: [],
@@ -421,6 +422,15 @@ export function MenuItemForm({ item }: { item?: CatalogItem }) {
                   error={errors.prepMinutes}
                   hint="0 pour un plat servi immédiatement."
                 />
+                <label className="flex min-h-12 items-center gap-2 text-sm font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={draft.publicVisible}
+                    onChange={(event) => update("publicVisible", event.target.checked)}
+                    className="h-4 w-4 accent-[var(--accent-primary)]"
+                  />
+                  Visible sur le site public
+                </label>
               </div>
               <div className="mt-5">
                 <TextAreaField

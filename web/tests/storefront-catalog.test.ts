@@ -53,6 +53,19 @@ describe("catalogue public", () => {
     assert.deepEqual(inconnu, { categories: [], items: [] });
   });
 
+  it("n'expose jamais un plat masqué publiquement, même disponible", () => {
+    const visibleItem = demoMenuItems.find(
+      (item) => item.categoryId === "cat-plats" && item.availability === "DISPONIBLE",
+    );
+    assert.ok(visibleItem);
+    const catalog = buildPublicCatalog(
+      { categories: demoMenuCategories, items: [{ ...visibleItem, publicVisible: false }] },
+      { showUnavailable: true },
+    );
+    assert.equal(catalog.itemCount, 0);
+    assert.equal(catalog.categories.length, 0);
+  });
+
   it("renvoie un catalogue vide sans catégorie ouverte", () => {
     const catalog = buildPublicCatalog(
       { categories: demoMenuCategories.map((category) => ({ ...category, active: false })), items: demoMenuItems },

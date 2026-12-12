@@ -263,6 +263,26 @@ describe("fiche plat et options", () => {
     assert.equal(item.unitPriceCents, riz.unitPriceCents);
   });
 
+  it("conserve la visibilité publique sur une création et une modification", () => {
+    const draft = { ...menuItemToDraft(riz), publicVisible: false };
+    const created = createMenuItem(
+      { ...draft, name: "Plat masqué publiquement" },
+      {
+        id: "PLAT-MASQUE",
+        createdAt: "2026-12-12T09:00:00.000Z",
+        categories: demoMenuCategories,
+        existing: demoMenuItems,
+      },
+    );
+    assert.equal(created.publicVisible, false);
+
+    const updated = updateMenuItem(riz, { ...menuItemToDraft(riz), publicVisible: true }, {
+      categories: demoMenuCategories,
+      updatedAt: "2026-12-12T10:00:00.000Z",
+    });
+    assert.equal(updated.publicVisible, true);
+  });
+
   it("conserve la galerie et les repères alimentaires sur une création et une modification", () => {
     const item = createMenuItem(
       {

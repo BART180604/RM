@@ -46,6 +46,7 @@ export function buildPublicCatalog(
   const items = source.items.filter(
     (item) =>
       openIds.has(item.categoryId) &&
+      item.publicVisible !== false &&
       (options.showUnavailable || item.availability === "DISPONIBLE"),
   );
 

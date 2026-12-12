@@ -111,6 +111,7 @@ export function OnboardingMenuForm() {
           unitPriceCents: price,
           prepMinutes: 15,
           imagePath: "",
+          publicVisible: true,
           optionGroups: [],
         },
         {
