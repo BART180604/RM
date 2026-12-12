@@ -1,10 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons";
-import { Button, TextField } from "../../../shared/components/ui";
+import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  ArrowRightIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  MailIcon,
+} from "@/shared/components/icons";
 
 type LoginValues = {
   email: string;
@@ -38,6 +42,8 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     if (submitted && Object.keys(errors).length > 0) {
@@ -61,80 +67,122 @@ export function LoginForm() {
     setSubmitted(true);
 
     if (Object.keys(nextErrors).length === 0) {
-      router.push("/onboarding");
+      startTransition(() => {
+        router.push("/onboarding");
+      });
     }
   }
 
   const hasErrors = Object.keys(errors).length > 0;
+  const canSubmit =
+    values.email.trim().length > 0 && values.password.length > 0 && !isPending;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="login-card">
       {hasErrors ? (
-        <div
-          ref={summaryRef}
-          role="alert"
-          tabIndex={-1}
-          aria-labelledby="login-error-title"
-          className="rounded-2xl border border-danger bg-danger-surface px-4 py-3"
-        >
-          <h2 id="login-error-title" className="text-sm font-bold text-danger-ink">
-            Corrigez les champs ci-dessous
-          </h2>
-          <ul className="mt-2 space-y-1 text-sm text-danger-ink">
-            {errors.email ? <li><a href="#login-email">{errors.email}</a></li> : null}
-            {errors.password ? <li><a href="#login-password">{errors.password}</a></li> : null}
+        <div ref={summaryRef} role="alert" tabIndex={-1} className="login-error-summary">
+          <p className="font-semibold">Vérifiez les champs signalés.</p>
+          <ul>
+            {errors.email ? (
+              <li>
+                <a href="#login-email">{errors.email}</a>
+              </li>
+            ) : null}
+            {errors.password ? (
+              <li>
+                <a href="#login-password">{errors.password}</a>
+              </li>
+            ) : null}
           </ul>
         </div>
       ) : null}
 
-      <TextField
-        id="login-email"
-        label="Adresse e-mail"
-        type="email"
-        autoComplete="email"
-        placeholder="vous@exemple.fr"
-        value={values.email}
-        error={errors.email}
-        onChange={(event) => updateField("email", event.target.value)}
-        onBlur={() => validateOnBlur("email")}
-      />
+      <div>
+        <label htmlFor="login-email" className="sr-only">
+          Adresse e-mail
+        </label>
+        <div className="login-field">
+          <MailIcon className="login-field__icon" />
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="Adresse e-mail"
+            value={values.email}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "login-email-error" : undefined}
+            onChange={(event) => updateField("email", event.target.value)}
+            onBlur={() => validateOnBlur("email")}
+            className="login-field__input"
+          />
+        </div>
+        {errors.email ? (
+          <p id="login-email-error" className="login-field__error">
+            {errors.email}
+          </p>
+        ) : null}
+      </div>
 
-      <TextField
-        id="login-password"
-        label="Mot de passe"
-        type={showPassword ? "text" : "password"}
-        autoComplete="current-password"
-        placeholder="Au moins 8 caractères"
-        value={values.password}
-        error={errors.password}
-        onChange={(event) => updateField("password", event.target.value)}
-        onBlur={() => validateOnBlur("password")}
-        trailing={
+      <div>
+        <label htmlFor="login-password" className="sr-only">
+          Mot de passe
+        </label>
+        <div className="login-field">
+          <LockIcon className="login-field__icon" />
+          <input
+            id="login-password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            placeholder="Mot de passe"
+            value={values.password}
+            aria-invalid={errors.password ? true : undefined}
+            aria-describedby={errors.password ? "login-password-error" : undefined}
+            onChange={(event) => updateField("password", event.target.value)}
+            onBlur={() => validateOnBlur("password")}
+            className="login-field__input login-field__input--action"
+          />
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-surface-muted hover:text-forest-text"
+            className="login-field__toggle"
             aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            aria-pressed={showPassword}
           >
-            {showPassword ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+            {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
           </button>
-        }
-      />
-
-      <div className="flex items-center justify-end">
-        <Link href="#recuperation" className="text-sm font-semibold text-forest-text underline decoration-sage underline-offset-4">
-          Mot de passe oublié ?
-        </Link>
+        </div>
+        {errors.password ? (
+          <p id="login-password-error" className="login-field__error">
+            {errors.password}
+          </p>
+        ) : null}
       </div>
 
-      <Button type="submit" size="lg" fullWidth>
-        Se connecter
-      </Button>
+      <div className="login-row">
+        <button
+          type="button"
+          onClick={() => setRecoveryOpen((value) => !value)}
+          aria-expanded={recoveryOpen}
+          aria-controls="login-recovery"
+          className="login-link"
+        >
+          Mot de passe oublié&nbsp;?
+        </button>
+      </div>
 
-      <p id="recuperation" className="rounded-2xl bg-surface-muted px-4 py-3 text-xs leading-5 text-ink-soft">
-        Aucun compte n&apos;est vérifié à cette étape et vos identifiants ne sont pas transmis.
-        La récupération du mot de passe n&apos;est pas disponible.
-      </p>
+      {recoveryOpen ? (
+        <p id="login-recovery" role="status" className="login-recovery">
+          La récupération en ligne n&apos;est pas encore ouverte. Contactez la maison pour
+          retrouver votre accès.
+        </p>
+      ) : null}
+
+      <button type="submit" disabled={!canSubmit} className="login-submit">
+        {isPending ? "Connexion…" : "Se connecter"}
+        <ArrowRightIcon className="h-4 w-4" />
+      </button>
     </form>
   );
 }
