@@ -17,9 +17,11 @@ import {
   buildOrder,
   createTrackingToken,
   maskPhone,
+  nextOrderStatuses,
   parseSubmittedLines,
   rebuildLines,
   trackingTokenPattern,
+  transitionOrder,
   validateCheckout,
 } from "../features/storefront/services/order-rules";
 import { createDevOrderRepository } from "../features/storefront/services/order-repository.dev";
@@ -184,5 +186,74 @@ describe("commande du storefront", () => {
     );
     assert.equal(await repository.findByTrackingToken("tenant-maquis-port", token), null);
     assert.equal(await repository.findByTrackingToken("tenant-rive-dore", "autre-jeton"), null);
+  });
+});
+
+describe("cycle de vie de la commande", () => {
+  function existingOrder() {
+    return buildOrder({
+      tenantSlug: "rive-dore",
+      lines: [lineFor()],
+      checkout,
+      trackingToken: token,
+      createdAt,
+    });
+  }
+
+  it("avance dans l'ordre et horodate chaque étape", () => {
+    const preparing = transitionOrder(existingOrder(), "EN_PREPARATION", {
+      actor: "Propriétaire",
+      now: "2026-12-10T12:10:00.000Z",
+    });
+    assert.equal(preparing.status, "EN_PREPARATION");
+    assert.equal(preparing.history.length, 2);
+    assert.match(preparing.history[1].label, /Propriétaire/);
+    assert.equal(preparing.history[1].at, "2026-12-10T12:10:00.000Z");
+
+    const ready = transitionOrder(preparing, "PRETE", { actor: "Cuisine" });
+    assert.equal(ready.status, "PRETE");
+  });
+
+  it("refuse un saut d'état et toute réécriture d'un état terminal", () => {
+    assert.throws(() => transitionOrder(existingOrder(), "SERVIE", { actor: "Propriétaire" }));
+    const served = ["EN_PREPARATION", "PRETE", "SERVIE"].reduce(
+      (order, status) => transitionOrder(order, status as never, { actor: "Propriétaire" }),
+      existingOrder(),
+    );
+    assert.deepEqual(nextOrderStatuses(served.status), []);
+    assert.throws(() =>
+      transitionOrder(served, "ANNULEE", { actor: "Propriétaire", reason: "erreur" }),
+    );
+  });
+
+  it("exige un motif pour annuler", () => {
+    assert.throws(() => transitionOrder(existingOrder(), "ANNULEE", { actor: "Propriétaire" }));
+    const cancelled = transitionOrder(existingOrder(), "ANNULEE", {
+      actor: "Propriétaire",
+      reason: "Client injoignable",
+    });
+    assert.equal(cancelled.status, "ANNULEE");
+    assert.match(cancelled.history[1].label, /Client injoignable/);
+  });
+
+  it("met à jour la commande dans son tenant, invisible ailleurs", async () => {
+    const repository = createDevOrderRepository();
+    const order = existingOrder();
+    await repository.create("tenant-rive-dore", order);
+
+    const updated = await repository.updateStatus(
+      "tenant-rive-dore",
+      order.reference,
+      "EN_PREPARATION",
+      { actor: "Propriétaire" },
+    );
+    assert.equal(updated.status, "EN_PREPARATION");
+    assert.equal((await repository.list("tenant-rive-dore"))[0].status, "EN_PREPARATION");
+
+    await assert.rejects(() =>
+      repository.updateStatus("tenant-maquis-port", order.reference, "EN_PREPARATION", {
+        actor: "Propriétaire",
+      }),
+    );
   });
 });

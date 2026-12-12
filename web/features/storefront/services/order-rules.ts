@@ -5,7 +5,9 @@ import type { PublicCatalog } from "../types/catalog.types";
 import {
   orderChannels,
   orderChannelLabels,
+  orderStatusLabels,
   type CheckoutInput,
+  type OrderStatus,
   type PublicOrder,
 } from "../types/order.types";
 
@@ -159,4 +161,52 @@ export function maskPhone(phone: string): string {
     return "••••";
   }
   return `${"•".repeat(digits.length - 4)}${digits.slice(-4)}`;
+}
+
+/**
+ * Cycle de vie d'une commande du site : aucune dimension n'est fusionnée,
+ * et un état terminal ne se réécrit pas.
+ */
+export const orderTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
+  RECUE: ["EN_PREPARATION", "ANNULEE"],
+  EN_PREPARATION: ["PRETE", "ANNULEE"],
+  PRETE: ["SERVIE"],
+  SERVIE: [],
+  ANNULEE: [],
+};
+
+export function nextOrderStatuses(status: OrderStatus): readonly OrderStatus[] {
+  return orderTransitions[status] ?? [];
+}
+
+export function transitionOrder(
+  order: PublicOrder,
+  to: OrderStatus,
+  input: { actor: string; reason?: string; now?: string },
+): PublicOrder {
+  if (!orderTransitions[order.status].includes(to)) {
+    throw new Error(
+      `Transition refusée : ${orderStatusLabels[order.status]} ne peut pas devenir ${orderStatusLabels[to]}.`,
+    );
+  }
+  const reason = (input.reason ?? "").trim();
+  if (to === "ANNULEE" && reason.length < 3) {
+    throw new Error("Indiquez un motif d'annulation (3 caractères minimum).");
+  }
+  const actor = input.actor.trim();
+  if (actor.length < 2) {
+    throw new Error("Indiquez l'auteur du changement.");
+  }
+  const at = input.now ?? new Date().toISOString();
+  return {
+    ...order,
+    status: to,
+    history: [
+      ...order.history,
+      {
+        at,
+        label: `${orderStatusLabels[to]}${reason ? ` · ${reason}` : ""} (${actor})`,
+      },
+    ],
+  };
 }

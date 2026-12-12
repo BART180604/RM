@@ -261,6 +261,12 @@ export function SiteBuilder({
               </Link>{" "}
               · ne sert que la dernière version publiée.
             </p>
+            <p>
+              <Link href="/parametres/site/commandes" className="font-semibold text-brand hover:underline">
+                Commandes du site
+              </Link>{" "}
+              · suivre et faire avancer les commandes reçues.
+            </p>
           </div>
         </section>
 

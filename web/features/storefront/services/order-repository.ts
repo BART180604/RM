@@ -9,6 +9,13 @@ import type { PublicOrder } from "../types/order.types";
 export interface OrderRepository {
   create(tenantId: string, order: PublicOrder): Promise<void>;
   findByTrackingToken(tenantId: string, token: string): Promise<PublicOrder | null>;
+  list(tenantId: string): Promise<PublicOrder[]>;
+  updateStatus(
+    tenantId: string,
+    reference: string,
+    to: PublicOrder["status"],
+    input: { actor: string; reason?: string },
+  ): Promise<PublicOrder>;
 }
 
 let repository: OrderRepository | null = null;

@@ -6,6 +6,7 @@
  */
 import type { PublicOrder } from "../types/order.types";
 import type { OrderRepository } from "./order-repository";
+import { transitionOrder } from "./order-rules";
 
 export function createDevOrderRepository(): OrderRepository {
   const ordersByTenant = new Map<string, PublicOrder[]>();
@@ -18,6 +19,22 @@ export function createDevOrderRepository(): OrderRepository {
     async findByTrackingToken(tenantId, token) {
       const orders = ordersByTenant.get(tenantId) ?? [];
       return orders.find((order) => order.trackingToken === token) ?? null;
+    },
+    async list(tenantId) {
+      return [...(ordersByTenant.get(tenantId) ?? [])];
+    },
+    async updateStatus(tenantId, reference, to, input) {
+      const orders = ordersByTenant.get(tenantId) ?? [];
+      const index = orders.findIndex((order) => order.reference === reference);
+      if (index < 0) {
+        throw new Error("Commande introuvable pour ce restaurant");
+      }
+      const updated = transitionOrder(orders[index], to, input);
+      ordersByTenant.set(
+        tenantId,
+        orders.map((order, position) => (position === index ? updated : order)),
+      );
+      return updated;
     },
   };
 }
