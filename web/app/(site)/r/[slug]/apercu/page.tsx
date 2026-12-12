@@ -52,7 +52,7 @@ export default async function SitePreviewPage({ params }: SiteParams) {
   }
 
   const config = draft.document;
-  const siteTheme = resolveSiteTheme(config.theme.themeId, config.theme.typographyId);
+  const siteTheme = resolveSiteTheme(config.theme.themeId, config.theme.typographyId, config.theme.accentOverride);
 
   return (
     <SiteSurface theme={siteTheme}>

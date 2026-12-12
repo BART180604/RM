@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { CatalogItem } from "../types/catalog.types";
-import { useResolvedMenuImage } from "../hooks/use-resolved-menu-image";
+import { useResolvedMenuImage } from "@/shared/hooks/use-resolved-menu-image";
 
 function initials(name: string): string {
   return name

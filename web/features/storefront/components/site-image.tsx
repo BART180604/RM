@@ -1,6 +1,6 @@
 "use client";
 
-import { useResolvedMenuImage } from "@/features/catalog/hooks/use-resolved-menu-image";
+import { useResolvedMenuImage } from "@/shared/hooks/use-resolved-menu-image";
 
 /**
  * Média du site public : photo du restaurant (chemin public ou image locale),

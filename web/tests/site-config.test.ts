@@ -56,6 +56,17 @@ describe("configuration du site", () => {
     );
   });
 
+  it("refuse un accent qui n'est pas une couleur hexadécimale", () => {
+    assert.throws(() =>
+      parseSiteConfig({ ...base, theme: { ...base.theme, accentOverride: "rouge" } }),
+    );
+    assert.equal(
+      parseSiteConfig({ ...base, theme: { ...base.theme, accentOverride: "#123456" } }).theme
+        .accentOverride,
+      "#123456",
+    );
+  });
+
   it("refuse un identifiant vide ou un établissement non renseigné", () => {
     assert.throws(() => parseSiteConfig({ ...base, tenantId: "" }));
     assert.throws(() => parseSiteConfig({ ...base, establishmentId: undefined }));

@@ -45,6 +45,7 @@ export function createDefaultSiteConfig(input: {
       darkThemeId: "obsidian-champagne",
       followSystem: true,
       typographyId: "instrument-dm",
+      accentOverride: null,
     },
     sections: defaultSectionOrder.map((id, index) => ({
       id,

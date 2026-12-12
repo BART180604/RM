@@ -31,4 +31,5 @@ export type TypographyDefinition = {
 export type SiteTheme = {
   theme: ThemeDefinition;
   typography: TypographyDefinition;
+  accentOverride: string | null;
 };

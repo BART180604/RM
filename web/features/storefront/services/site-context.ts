@@ -28,7 +28,7 @@ export async function resolvePublishedSite(slug: string): Promise<ResolvedSite |
     tenant,
     site: {
       config,
-      theme: resolveSiteTheme(config.theme.themeId, config.theme.typographyId),
+      theme: resolveSiteTheme(config.theme.themeId, config.theme.typographyId, config.theme.accentOverride),
     },
   };
 }

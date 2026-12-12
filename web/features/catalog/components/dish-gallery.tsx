@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
-import { useResolvedMenuImage } from "../hooks/use-resolved-menu-image";
+import { useResolvedMenuImage } from "@/shared/hooks/use-resolved-menu-image";
 
 type DishGalleryProps = {
   dishName: string;

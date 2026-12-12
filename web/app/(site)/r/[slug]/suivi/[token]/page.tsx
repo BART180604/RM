@@ -33,7 +33,7 @@ export default async function SiteTrackingRoute({ params }: TrackingParams) {
   const published = await getSiteConfigRepository().getPublished(tenant.tenantId);
   const config = published?.document ?? null;
   const theme = config
-    ? resolveSiteTheme(config.theme.themeId, config.theme.typographyId)
+    ? resolveSiteTheme(config.theme.themeId, config.theme.typographyId, config.theme.accentOverride)
     : resolveSiteTheme("pure-white-gold", "instrument-dm");
 
   return (

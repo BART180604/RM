@@ -67,6 +67,8 @@ export type SiteThemeSelection = {
   darkThemeId: ThemeId | null;
   followSystem: boolean;
   typographyId: TypographyId;
+  /** Accent propre au restaurant, en complément du thème. */
+  accentOverride: string | null;
 };
 
 export type SiteMenuDisplay = {

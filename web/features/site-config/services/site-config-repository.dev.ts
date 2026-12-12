@@ -75,6 +75,7 @@ const maquisDraft = parseSiteConfig({
     darkThemeId: null,
     followSystem: false,
     typographyId: "georgia-dm",
+    accentOverride: null,
   },
 });
 

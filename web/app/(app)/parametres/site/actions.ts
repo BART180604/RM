@@ -90,6 +90,10 @@ export async function saveSiteConfigAction(
           text(formData, "typographyId"),
           current.document.theme.typographyId,
         ),
+        accentOverride:
+          formData.get("useCustomAccent") === "on"
+            ? text(formData, "accentColor")
+            : null,
       },
       templateId: oneOf(siteTemplateIds, text(formData, "templateId"), current.document.templateId),
       menu: {

@@ -68,6 +68,10 @@ const themeSchema = z
     darkThemeId: z.enum(siteThemeIds).nullable(),
     followSystem: z.boolean(),
     typographyId: z.enum(typographyIds),
+    accentOverride: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/, "Couleur attendue au format #RRGGBB")
+      .nullable(),
   })
   .strict();
 

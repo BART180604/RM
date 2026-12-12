@@ -14,7 +14,7 @@ import { SiteRenderer } from "./site-renderer";
  */
 export function SitePreviewPanel({ config, slug }: { config: SiteConfig; slug: string }) {
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
-  const siteTheme = resolveSiteTheme(config.theme.themeId, config.theme.typographyId);
+  const siteTheme = resolveSiteTheme(config.theme.themeId, config.theme.typographyId, config.theme.accentOverride);
 
   return (
     <section className="ledger-panel" aria-labelledby="site-preview-title">

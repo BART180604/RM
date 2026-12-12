@@ -9,6 +9,7 @@ import {
   CheckIcon,
   SparkIcon,
 } from "@/shared/components/icons";
+import { SiteImageField } from "./site-image-field";
 import {
   SelectField,
   StatusBadge,
@@ -107,7 +108,7 @@ export function SiteBuilder({
           <div className="ledger-panel__body grid gap-4 sm:grid-cols-2">
             <TextField id="site-name" name="name" label="Nom du restaurant" defaultValue={config.identity.name} required />
             <TextField id="site-tagline" name="tagline" label="Accroche" defaultValue={config.identity.tagline} maxLength={160} />
-            <TextField id="site-logo" name="logoPath" label="Logo (chemin ou URL)" defaultValue={config.identity.logoPath ?? ""} />
+            <SiteImageField id="site-logo" name="logoPath" label="Logo" hint="Image carrée conseillée." defaultValue={config.identity.logoPath ?? ""} />
             <TextField id="site-city" name="city" label="Ville" defaultValue={config.identity.contact.city ?? ""} />
             <TextField id="site-phone" name="phone" label="Téléphone" defaultValue={config.identity.contact.phone ?? ""} inputMode="tel" />
             <TextField id="site-email" name="email" label="E-mail" defaultValue={config.identity.contact.email ?? ""} type="email" />
@@ -133,7 +134,9 @@ export function SiteBuilder({
             <TextField id="hero-title" name="heroTitle" label="Titre" defaultValue={config.hero.title} required className="sm:col-span-2" />
             <TextField id="hero-cta-label" name="heroCtaLabel" label="Libellé du bouton" defaultValue={config.hero.ctaLabel} />
             <TextField id="hero-cta-href" name="heroCtaHref" label="Lien du bouton" defaultValue={config.hero.ctaHref} />
-            <TextField id="hero-image" name="heroImagePath" label="Photo du hero (chemin ou URL)" defaultValue={config.hero.imagePath ?? ""} className="sm:col-span-2" />
+            <div className="sm:col-span-2">
+              <SiteImageField id="hero-image" name="heroImagePath" label="Photo du hero" hint="Paysage ou carré, affichée en cercle sur le site." defaultValue={config.hero.imagePath ?? ""} />
+            </div>
             <div className="sm:col-span-2">
               <TextAreaField id="hero-description" name="heroDescription" label="Description du hero" defaultValue={config.hero.description} rows={2} />
             </div>
@@ -154,6 +157,26 @@ export function SiteBuilder({
               <input type="checkbox" name="followSystem" defaultChecked={config.theme.followSystem} className="h-4 w-4 accent-[var(--accent-primary)]" />
               Suivre la préférence de l&apos;appareil
             </label>
+            <div className="flex flex-wrap items-end gap-3 sm:col-span-2">
+              <label className="flex flex-col gap-1 text-sm font-bold text-ink">
+                Accent du restaurant
+                <input
+                  type="color"
+                  name="accentColor"
+                  defaultValue={config.theme.accentOverride ?? "#c7a66a"}
+                  className="h-11 w-16 cursor-pointer rounded-lg border border-border bg-surface p-1"
+                />
+              </label>
+              <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-ink">
+                <input
+                  type="checkbox"
+                  name="useCustomAccent"
+                  defaultChecked={config.theme.accentOverride !== null}
+                  className="h-4 w-4 accent-[var(--accent-primary)]"
+                />
+                Utiliser cet accent au lieu de celui du thème
+              </label>
+            </div>
           </div>
         </section>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLocalMenu } from "../hooks/use-local-menu";
-import { useResolvedMenuImage } from "../hooks/use-resolved-menu-image";
+import { useResolvedMenuImage } from "@/shared/hooks/use-resolved-menu-image";
 import { assertMenuItemCapacity, saveMenuItem } from "../services/local-menu";
 import {
   isLocalMenuImagePath,

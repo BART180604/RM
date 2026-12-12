@@ -46,6 +46,23 @@ describe("thèmes du site", () => {
     assert.match(dark["--site-font-display"], /Georgia/);
   });
 
+  it("applique l'accent du restaurant en complément du thème", () => {
+    const base = themeToCssVariables(
+      themeRegistry["pure-white-gold"],
+      typographyRegistry["instrument-dm"],
+    );
+    assert.equal(base["--site-accent"], "#c7a66a");
+
+    const custom = themeToCssVariables(
+      themeRegistry["pure-white-gold"],
+      typographyRegistry["instrument-dm"],
+      "#123456",
+    );
+    assert.equal(custom["--site-accent"], "#123456");
+    assert.match(custom["--site-accent-strong"], /#123456/);
+    assert.match(custom["--site-accent-soft"], /#123456/);
+  });
+
   it("retombe sur le thème et la typographie par défaut", () => {
     const fallback = resolveSiteTheme("inconnu" as never, "inconnu" as never);
     assert.equal(fallback.theme.id, "pure-white-gold");
