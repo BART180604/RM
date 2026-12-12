@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useOnlineStatus } from "@/shared/hooks/use-online-status";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import { navItems, navigationSections, type NavItem } from "@/shared/lib/navigation";
 import { ActivityBell } from "./activity-bell";
@@ -37,20 +38,7 @@ const mobileItems = navItems.filter((item) => mobilePrimaryHrefs.includes(item.h
 
 const compactNavItems = navItems.filter((item) => compactNavHrefs.includes(item.href));
 
-function ConnectionStatus() {
-  const [online, setOnline] = useState(true);
-
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    update();
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-
+function ConnectionStatus({ online }: { online: boolean }) {
   return (
     <div
       className="inline-flex min-h-8 items-center gap-1.5 rounded-[0.35rem] border border-ink/20 bg-surface px-2.5 py-1 text-xs font-bold text-ink-soft"
@@ -220,6 +208,7 @@ export function AppShell({
   const pathname = usePathname();
   // La barre garde le même état sur toutes les pages. Elle est ouverte par défaut,
   // se replie sur demande et s'ouvre temporairement au survol sur ordinateur.
+  const online = useOnlineStatus();
   const [collapsed, setCollapsed] = useState(false);
   const [peeking, setPeeking] = useState(false);
   // L'état est mémorisé avec le chemin qui l'a ouvert : une navigation le referme
@@ -422,7 +411,7 @@ export function AppShell({
           </button>
 
           <div className="ml-auto flex items-center gap-2">
-            <ConnectionStatus />
+            <ConnectionStatus online={online} />
             <ActivityBell />
             <ProfileMenu />
           </div>
@@ -432,6 +421,15 @@ export function AppShell({
           id="contenu"
           className="app-shell-main mx-auto w-full max-w-7xl px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-12"
         >
+          {!online ? (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-warning bg-warning-surface px-4 py-2.5 text-xs font-semibold text-warning-ink"
+            >
+              <span>Hors ligne · vos saisies restent sur cet appareil et ne seront pas envoyées.</span>
+              <span className="font-normal">Les pages déjà ouvertes restent consultables.</span>
+            </div>
+          ) : null}
           {children}
         </main>
       </div>
