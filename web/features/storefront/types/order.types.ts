@@ -32,6 +32,7 @@ export type CheckoutInput = {
   customerPhone: string;
   channel: OrderChannel;
   tableLabel: string;
+  deliveryAddress: string;
   note: string;
 };
 
@@ -55,6 +56,7 @@ export type PublicOrder = {
   customerPhone: string;
   channel: OrderChannel;
   tableLabel: string;
+  deliveryAddress: string;
   note: string;
   lines: readonly CartLine[];
   total: Money;

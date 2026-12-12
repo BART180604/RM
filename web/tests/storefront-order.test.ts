@@ -43,6 +43,7 @@ const checkout: CheckoutInput = {
   customerPhone: "+229 01 02 03 04",
   channel: "A_EMPORTER",
   tableLabel: "",
+  deliveryAddress: "",
   note: "",
 };
 
@@ -112,6 +113,11 @@ describe("commande du storefront", () => {
     assert.equal(validateCheckout({ ...checkout, customerName: " " }).customerName !== undefined, true);
     assert.equal(validateCheckout({ ...checkout, customerPhone: "abc" }).customerPhone !== undefined, true);
     assert.equal(validateCheckout({ ...checkout, channel: "SUR_PLACE" }).tableLabel !== undefined, true);
+    assert.equal(
+      validateCheckout({ ...checkout, channel: "LIVRAISON" }).deliveryAddress !== undefined,
+      true,
+    );
+    assert.deepEqual(validateCheckout({ ...checkout, channel: "LIVRAISON", deliveryAddress: "Rue 12, Cotonou" }), {});
   });
 
   it("génère un jeton de suivi aléatoire, jamais un identifiant de commande", () => {

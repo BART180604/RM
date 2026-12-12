@@ -61,6 +61,7 @@ export async function createOrderAction(
       customerPhone: text(formData, "customerPhone"),
       channel: channelOf(text(formData, "channel")),
       tableLabel: text(formData, "tableLabel"),
+      deliveryAddress: text(formData, "deliveryAddress"),
       note: text(formData, "note"),
     };
     const errors = validateCheckout(checkout);

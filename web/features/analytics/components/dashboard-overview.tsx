@@ -58,6 +58,8 @@ function KpiCard({
   label,
   value,
   detail,
+  period,
+  href,
   badge,
   tone,
   kind,
@@ -67,20 +69,25 @@ function KpiCard({
   label: string;
   value: string;
   detail: string;
+  period: string;
+  href: string;
   badge: string;
   tone: Tone;
   kind: KpiKind;
   Icon: ComponentType<{ className?: string }>;
 }) {
   return (
-    <article className={`dashboard-kpi-card dashboard-kpi-card--${kind} min-w-0`}>
+    <Link href={href} className={`dashboard-kpi-card dashboard-kpi-card--${kind} min-w-0`}>
       <p className="dashboard-kpi-card__label">
         <span className="dashboard-kpi-card__index" aria-hidden="true">
           {String(index).padStart(2, "0")}
         </span>
         {label}
       </p>
-      <p className="dashboard-kpi-card__value">{value}</p>
+      <p className="dashboard-kpi-card__value">
+        {value}
+        <span className="dashboard-kpi-card__period">{period}</span>
+      </p>
       <span className="dashboard-kpi-card__icon">
         <Icon className="h-5 w-5" />
       </span>
@@ -88,7 +95,7 @@ function KpiCard({
         <p className="dashboard-kpi-card__detail">{detail}</p>
         <StatusBadge tone={tone}>{badge}</StatusBadge>
       </div>
-    </article>
+    </Link>
   );
 }
 
@@ -317,6 +324,8 @@ export function DashboardOverview() {
         <div className="dashboard-kpi-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard
             index={1}
+            period="Toutes périodes · appareil"
+            href="/commandes"
             label="Commandes à traiter"
             value={String(snapshot.orders.toHandle)}
             detail={`${plural(snapshot.orders.drafts, "brouillon")} · ${snapshot.orders.toPrepare} à préparer`}
@@ -327,6 +336,8 @@ export function DashboardOverview() {
           />
           <KpiCard
             index={2}
+            period="Toutes périodes · appareil"
+            href="/production"
             label="Portions préparées"
             value={String(snapshot.production.preparedQuantity)}
             detail={`${snapshot.production.remainingQuantity} restantes · ${snapshot.production.lostQuantity} perdues`}
@@ -337,6 +348,8 @@ export function DashboardOverview() {
           />
           <KpiCard
             index={3}
+            period="Toutes périodes · appareil"
+            href="/finances"
             label="Encaissements confirmés"
             value={formatFrancs(snapshot.payments.confirmedCents)}
             detail={`${formatFrancs(snapshot.payments.pendingCents)} en attente`}
@@ -347,6 +360,8 @@ export function DashboardOverview() {
           />
           <KpiCard
             index={4}
+            period="Toutes périodes · appareil"
+            href="/rapports"
             label="Alertes"
             value={String(snapshot.alerts.length)}
             detail={snapshot.alerts[0]?.label ?? "Rien à signaler"}

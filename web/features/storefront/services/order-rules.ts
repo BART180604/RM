@@ -31,6 +31,9 @@ export function validateCheckout(input: CheckoutInput): Record<string, string> {
   if (input.channel === "SUR_PLACE" && input.tableLabel.trim().length === 0) {
     errors.tableLabel = "Indiquez votre table ou votre zone.";
   }
+  if (input.channel === "LIVRAISON" && input.deliveryAddress.trim().length < 5) {
+    errors.deliveryAddress = "Indiquez l'adresse de livraison.";
+  }
   if (input.note.trim().length > 500) {
     errors.note = "La note est limitée à 500 caractères.";
   }
@@ -156,6 +159,7 @@ export function buildOrder(input: {
     customerPhone: input.checkout.customerPhone.trim(),
     channel: input.checkout.channel,
     tableLabel: input.checkout.tableLabel.trim(),
+    deliveryAddress: input.checkout.deliveryAddress.trim(),
     note: input.checkout.note.trim().slice(0, 500),
     lines: input.lines,
     total: cartTotals(input.lines),

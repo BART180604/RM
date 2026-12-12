@@ -69,6 +69,10 @@ export function CheckoutForm({
           Table ou zone (si sur place)
           <input name="tableLabel" maxLength={40} />
         </label>
+        <label className="site-checkout__field">
+          Adresse de livraison (si livraison)
+          <input name="deliveryAddress" maxLength={300} autoComplete="street-address" />
+        </label>
         <label className="site-checkout__field site-checkout__field--wide">
           Note pour la maison
           <textarea name="note" rows={2} maxLength={500} />
