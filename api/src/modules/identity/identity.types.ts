@@ -3,6 +3,12 @@ export interface Credentials {
   password: string
 }
 
+export interface RegisterInput {
+  email: string
+  password: string
+  restaurantName: string
+}
+
 export interface RefreshRequest {
   refreshToken: string
 }
@@ -11,6 +17,7 @@ export interface UserMembership {
   tenantId: string
   establishmentId: string | null
   roles: readonly string[]
+  tenantName?: string
 }
 
 export interface AuthenticatedUser {
@@ -28,6 +35,16 @@ export interface RefreshSessionRecord {
   refreshTokenHash: string
   expiresAt: Date
   revokedAt: Date | null
+}
+
+export interface NewUserInput {
+  id: string
+  email: string
+  passwordHash: string
+  tenantId: string
+  tenantName: string
+  establishmentId: string | null
+  roles: readonly string[]
 }
 
 export interface NewSessionInput {
@@ -66,6 +83,7 @@ export interface TokenPair {
 export interface AuthRepository {
   findUserByEmail(email: string): Promise<AuthenticatedUser | null>
   findUserById(id: string): Promise<AuthenticatedUser | null>
+  createUser(input: NewUserInput): Promise<AuthenticatedUser>
   createSession(input: NewSessionInput): Promise<void>
   findSessionByRefreshHash(hash: string): Promise<RefreshSessionRecord | null>
   revokeSession(sessionId: string, revokedAt: Date): Promise<void>
@@ -81,6 +99,7 @@ export interface IdentityDependencies {
   repository: AuthRepository
   tokens: TokenIssuer
   verifyPassword(password: string, hash: string): Promise<boolean>
+  hashPassword(password: string): Promise<string>
   hashRefreshToken(token: string): Promise<string>
   now?: () => Date
   newId?: () => string

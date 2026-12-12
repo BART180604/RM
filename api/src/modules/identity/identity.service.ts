@@ -7,12 +7,14 @@ import type {
   IdentityDependencies,
   RefreshRequest,
   RefreshSessionRecord,
+  RegisterInput,
   TokenPair,
   UserMembership
 } from './identity.types'
 
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60
 export const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60
+export const MINIMUM_PASSWORD_LENGTH = 12
 
 export function selectSingleMembership(user: AuthenticatedUser): UserMembership {
   if (user.isDisabled || user.memberships.length === 0) {
@@ -30,30 +32,15 @@ export function assertSessionActive(session: RefreshSessionRecord, now: Date): v
   }
 }
 
-async function issueTokens(
+/**
+ * Une session n'émet qu'un seul jeton de rafraîchissement : celui qui est
+ * enregistré est exactement celui qui est renvoyé au client.
+ */
+async function startSession(
   deps: IdentityDependencies,
   user: AuthenticatedUser,
-  membership: UserMembership,
-  sessionId: string
+  now: Date
 ): Promise<TokenPair> {
-  const accessInput: AccessTokenInput = {
-    sessionId,
-    userId: user.id,
-    tenantId: membership.tenantId,
-    establishmentId: membership.establishmentId,
-    roles: membership.roles
-  }
-  const accessToken = await deps.tokens.signAccess(accessInput)
-  const refreshToken = await deps.tokens.signRefresh({ sessionId, userId: user.id })
-  return { accessToken, refreshToken, expiresIn: ACCESS_TOKEN_TTL_SECONDS }
-}
-
-export async function login(credentials: Credentials, deps: IdentityDependencies): Promise<TokenPair> {
-  const now = (deps.now ?? (() => new Date()))()
-  const user = await deps.repository.findUserByEmail(credentials.email)
-  if (!user || !(await deps.verifyPassword(credentials.password, user.passwordHash))) {
-    throw fail.unauthorized()
-  }
   const membership = selectSingleMembership(user)
   const sessionId = (deps.newId ?? (() => randomUUID()))()
   const refreshToken = await deps.tokens.signRefresh({ sessionId, userId: user.id })
@@ -64,7 +51,53 @@ export async function login(credentials: Credentials, deps: IdentityDependencies
     refreshTokenHash,
     expiresAt: new Date(now.getTime() + REFRESH_TOKEN_TTL_SECONDS * 1000)
   })
-  return issueTokens(deps, user, membership, sessionId)
+  const accessInput: AccessTokenInput = {
+    sessionId,
+    userId: user.id,
+    tenantId: membership.tenantId,
+    establishmentId: membership.establishmentId,
+    roles: membership.roles
+  }
+  const accessToken = await deps.tokens.signAccess(accessInput)
+  return { accessToken, refreshToken, expiresIn: ACCESS_TOKEN_TTL_SECONDS }
+}
+
+export async function register(
+  input: RegisterInput,
+  deps: IdentityDependencies
+): Promise<TokenPair> {
+  const now = (deps.now ?? (() => new Date()))()
+  const email = input.email.trim().toLowerCase()
+  const restaurantName = input.restaurantName.trim()
+  if (restaurantName.length < 2) {
+    throw fail.validation('Nom du restaurant requis (2 caractères minimum)')
+  }
+  if (input.password.length < MINIMUM_PASSWORD_LENGTH) {
+    throw fail.validation(`Mot de passe : ${MINIMUM_PASSWORD_LENGTH} caractères minimum`)
+  }
+  if (await deps.repository.findUserByEmail(email)) {
+    throw fail.conflict('Un compte utilise déjà cet e-mail')
+  }
+  const newId = deps.newId ?? (() => randomUUID())
+  const user = await deps.repository.createUser({
+    id: newId(),
+    email,
+    passwordHash: await deps.hashPassword(input.password),
+    tenantId: newId(),
+    tenantName: restaurantName,
+    establishmentId: null,
+    roles: ['OWNER']
+  })
+  return startSession(deps, user, now)
+}
+
+export async function login(credentials: Credentials, deps: IdentityDependencies): Promise<TokenPair> {
+  const now = (deps.now ?? (() => new Date()))()
+  const user = await deps.repository.findUserByEmail(credentials.email)
+  if (!user || !(await deps.verifyPassword(credentials.password, user.passwordHash))) {
+    throw fail.unauthorized()
+  }
+  return startSession(deps, user, now)
 }
 
 export async function refresh(request: RefreshRequest, deps: IdentityDependencies): Promise<TokenPair> {

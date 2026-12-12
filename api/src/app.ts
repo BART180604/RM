@@ -1,12 +1,50 @@
+import { createHash } from 'node:crypto'
+import fastifyCors from '@fastify/cors'
+import fastifyJwt from '@fastify/jwt'
+import bcrypt from 'bcrypt'
 import Fastify from 'fastify'
 import { env } from './config/env'
 import { prisma } from './infrastructure/database/prisma'
+import {
+  createInMemoryAuthRepository,
+  previewOwnerSeed
+} from './infrastructure/identity/in-memory-auth-repository'
+import { createJwtTokenIssuer } from './infrastructure/identity/jwt-token-issuer'
+import { identityRoutes } from './modules/identity/identity.routes'
+import {
+  login as loginUser,
+  logout as logoutUser,
+  refresh as refreshSession,
+  register as registerAccount
+} from './modules/identity/identity.service'
+import type { IdentityDependencies } from './modules/identity/identity.types'
 import { AppError } from './shared/errors/app-error'
 
 export async function buildApp() {
   const app = Fastify({
     logger: { level: env.NODE_ENV === 'production' ? 'warn' : 'info' },
     trustProxy: true
+  })
+
+  await app.register(fastifyJwt, { secret: env.JWT_SECRET })
+  await app.register(fastifyCors, { origin: env.WEB_URL, credentials: true })
+
+  // Adaptateur en mémoire : comptes et sessions ne survivent pas au redémarrage.
+  const authRepository = createInMemoryAuthRepository(
+    await previewOwnerSeed(env.PREVIEW_OWNER_EMAIL, env.PREVIEW_OWNER_PASSWORD)
+  )
+  const identityDependencies: IdentityDependencies = {
+    repository: authRepository,
+    tokens: createJwtTokenIssuer(app),
+    verifyPassword: (password, hash) => bcrypt.compare(password, hash),
+    hashPassword: (password) => bcrypt.hash(password, 10),
+    hashRefreshToken: async (token) => createHash('sha256').update(token).digest('hex')
+  }
+  await app.register(identityRoutes, {
+    register: (input) => registerAccount(input, identityDependencies),
+    login: (credentials) => loginUser(credentials, identityDependencies),
+    refresh: (request) => refreshSession(request, identityDependencies),
+    logout: (request) => logoutUser(request, identityDependencies)
   })
 
   app.setErrorHandler((error, request, reply) => {
