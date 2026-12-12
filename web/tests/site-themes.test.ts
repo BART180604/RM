@@ -4,6 +4,7 @@ import {
   resolveSiteTheme,
   themeToCssVariables,
 } from "../features/site-themes/services/site-theme";
+import { parseSiteAppearance } from "../features/site-themes/services/site-appearance";
 import { themeRegistry } from "../features/site-themes/services/theme-registry";
 import { typographyRegistry } from "../features/site-themes/services/typography-registry";
 import {
@@ -61,6 +62,13 @@ describe("thèmes du site", () => {
     assert.equal(custom["--site-accent"], "#123456");
     assert.match(custom["--site-accent-strong"], /#123456/);
     assert.match(custom["--site-accent-soft"], /#123456/);
+  });
+
+  it("garde l'apparence choisie par le visiteur ou retombe sur le thème", () => {
+    assert.equal(parseSiteAppearance("dark", "light"), "dark");
+    assert.equal(parseSiteAppearance("light", "dark"), "light");
+    assert.equal(parseSiteAppearance(null, "light"), "light");
+    assert.equal(parseSiteAppearance("sepia", "dark"), "dark");
   });
 
   it("retombe sur le thème et la typographie par défaut", () => {

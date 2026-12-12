@@ -157,6 +157,12 @@ export const localDataStores: LocalDataStore[] = [
     personal: false,
   },
   {
+    key: "restaumanager.site-appearance",
+    label: "Apparence du site client",
+    purpose: "Thème clair ou sombre choisi par le visiteur du site public.",
+    personal: false,
+  },
+  {
     key: "restaumanager.theme",
     label: "Apparence",
     purpose: "Thème choisi (clair, sombre ou système) sur cet appareil.",

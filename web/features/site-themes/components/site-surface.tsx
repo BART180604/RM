@@ -15,6 +15,7 @@ export function SiteSurface({
 }) {
   return (
     <div
+      data-site-root
       data-site-theme={theme.theme.mode}
       style={themeToCssVariables(theme.theme, theme.typography, theme.accentOverride) as CSSProperties}
       className="site-surface min-h-screen bg-[var(--site-canvas)] text-[var(--site-ink)]"

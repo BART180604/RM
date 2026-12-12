@@ -17,6 +17,7 @@ export function LuxuryNavigation({
   links,
   ctaHref,
   ctaLabel,
+  themeControl,
 }: SiteNavigationProps) {
   const scrolled = useSyncExternalStore(
     subscribe,
@@ -42,6 +43,7 @@ export function LuxuryNavigation({
           ))}
         </nav>
 
+        {themeControl}
         <a href={ctaHref} className="site-luxury-nav__cta">
           {ctaLabel}
         </a>

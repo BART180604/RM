@@ -7132,3 +7132,24 @@ html[data-theme="dark"] .border-ink {
     color: var(--text-muted);
   }
 }
+
+@layer components {
+  .site-luxury-nav__theme {
+    display: grid;
+    width: 2.6rem;
+    height: 2.6rem;
+    flex: none;
+    place-items: center;
+    border: 1px solid var(--site-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--site-ink);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .site-luxury-nav__theme:hover {
+    background: var(--site-accent-soft);
+  }
+}

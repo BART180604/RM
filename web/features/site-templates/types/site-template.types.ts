@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type {
   SiteConfig,
   SiteHero,
@@ -24,6 +24,7 @@ export type SiteNavigationProps = {
   links: readonly SiteNavigationLink[];
   ctaHref: string;
   ctaLabel: string;
+  themeControl?: ReactNode;
 };
 
 export type SiteSectionProps = {
