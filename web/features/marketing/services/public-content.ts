@@ -1,10 +1,15 @@
 import type {
   CapabilityState,
+  PublicBuilderPoint,
   PublicCapability,
   PublicCapabilityGroup,
+  PublicFaqItem,
   PublicLink,
   PublicLimit,
   PublicPrinciple,
+  PublicProblem,
+  PublicProfile,
+  PublicSolution,
   PublicStep,
 } from "../types/public.types";
 
@@ -496,6 +501,21 @@ export function publicCopyIssues(copy: string): string[] {
 
 export function publicPageCopy(): string {
   const parts: string[] = [];
+  for (const problem of publicProblems) {
+    parts.push(problem.title, problem.detail);
+  }
+  for (const solution of publicSolutions) {
+    parts.push(solution.title, solution.detail);
+  }
+  for (const profile of publicProfiles) {
+    parts.push(profile.label, profile.detail);
+  }
+  for (const point of publicBuilderPoints) {
+    parts.push(point.title, point.detail);
+  }
+  for (const item of publicFaqItems) {
+    parts.push(item.question, item.answer);
+  }
   for (const principle of publicPrinciples) {
     parts.push(principle.title, principle.detail);
   }
@@ -518,3 +538,140 @@ export function publicPageCopy(): string {
   );
   return parts.join(" ");
 }
+
+export const publicProblems: PublicProblem[] = [
+  {
+    id: "dispersion",
+    title: "Tout est éparpillé",
+    detail:
+      "Un carnet pour les commandes, un tableur pour la caisse, un groupe de messages pour la cuisine. Le service avance, mais personne ne voit la même journée.",
+  },
+  {
+    id: "etats",
+    title: "Les états se confondent",
+    detail:
+      "Une commande servie mais pas encore payée passe pour une erreur. Un plat prêt qui attend sa table devient introuvable.",
+  },
+  {
+    id: "montants",
+    title: "Les montants dérivent",
+    detail:
+      "Des décimales inventées, des totaux recopiés à la main, un encaissement en attente compté comme reçu.",
+  },
+  {
+    id: "invendu",
+    title: "L'invendu décide tout seul",
+    detail:
+      "Un reste est revendu ou jeté sans que l'exploitant ait tranché. Le stock théorique devient une vérité qu'il n'est pas.",
+  },
+];
+
+export const publicSolutions: PublicSolution[] = [
+  {
+    id: "un-poste",
+    title: "Un seul poste de travail",
+    detail:
+      "Commandes, production, stocks, livraisons, caisse et rapports partagent les mêmes écritures.",
+  },
+  {
+    id: "etats-separes",
+    title: "Quatre états séparés",
+    detail:
+      "Commande, préparation, service et paiement avancent chacun à leur rythme, sans se mélanger.",
+  },
+  {
+    id: "trace",
+    title: "Chaque correction laisse une trace",
+    detail:
+      "On annule, on contre-passe, on rembourse. On n'efface pas une ligne déjà écrite.",
+  },
+  {
+    id: "decision",
+    title: "L'exploitant tranche",
+    detail:
+      "Les suggestions se corrigent. Un invendu attend une décision, pas une revente automatique.",
+  },
+];
+
+export const publicProfiles: PublicProfile[] = [
+  {
+    id: "restaurant",
+    label: "Restaurant",
+    detail: "Salle, réservations, additions et carte à tenir.",
+  },
+  {
+    id: "maquis",
+    label: "Maquis & bar",
+    detail: "Des commandes rapides, une caisse suivie et une petite équipe.",
+  },
+  {
+    id: "chef",
+    label: "Chef indépendant",
+    detail: "Une carte courte, une production maîtrisée et un site à son nom.",
+  },
+  {
+    id: "emporter",
+    label: "À emporter & livraison",
+    detail: "Des tournées suivies sans perdre le fil de la cuisine.",
+  },
+];
+
+export const publicBuilderPoints: PublicBuilderPoint[] = [
+  {
+    id: "template",
+    title: "Un modèle pour la composition",
+    detail:
+      "Luxury Dining aujourd'hui, d'autres univers ensuite. Changer de modèle ne fait pas perdre les contenus compatibles.",
+  },
+  {
+    id: "theme",
+    title: "Un thème pour l'apparence",
+    detail:
+      "Couleurs, typographies et surfaces se choisissent séparément. On peut changer d'apparence sans changer de composition.",
+  },
+  {
+    id: "configuration",
+    title: "Une configuration par restaurant",
+    detail:
+      "Nom, logo, textes, photos, sections, coordonnées : tout est propre à la maison, jamais écrit dans le moteur.",
+  },
+];
+
+export const publicFaqItems: PublicFaqItem[] = [
+  {
+    id: "donnees",
+    question: "Où sont conservées mes données ?",
+    answer:
+      "Sur cet appareil dans la version d'aperçu. Aucune saisie n'est envoyée à un service en ligne.",
+  },
+  {
+    id: "paiement",
+    question: "Un paiement mobile money peut-il apparaître « payé » tout de suite ?",
+    answer:
+      "Non. Un paiement électronique reste en attente tant que le prestataire ne l'a pas confirmé. Aucun bouton ne simule cette confirmation.",
+  },
+  {
+    id: "reservations",
+    question: "Faut-il utiliser les réservations et le plan de salle ?",
+    answer:
+      "Non. Ce sont des modules facultatifs : une activité de livraison ou à emporter peut fonctionner sans aucune table.",
+  },
+  {
+    id: "correction",
+    question: "Comment corriger une erreur de commande ou de caisse ?",
+    answer:
+      "Par une correction tracée : annulation, contre-écriture, remboursement ou mouvement inverse. Aucune transaction confirmée n'est supprimée.",
+  },
+  {
+    id: "site",
+    question: "Mon restaurant aura-t-il son propre site ?",
+    answer:
+      "Oui. Chaque établissement dispose de son espace public avec sa propre identité, son menu et ses informations, généré à partir des mêmes modèles que les autres.",
+  },
+  {
+    id: "hors-ligne",
+    question: "Cela fonctionne-t-il sans connexion ?",
+    answer:
+      "L'application s'installe sur le téléphone et garde les pages déjà ouvertes. Les saisies restent sur l'appareil et une confirmation du prestataire n'est jamais inventée hors ligne.",
+  },
+];

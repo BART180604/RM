@@ -8,6 +8,16 @@ import {
   publicPrinciples,
   publicSteps,
 } from "../services/public-content";
+import {
+  PublicBuilder,
+  PublicDemo,
+  PublicFaq,
+  PublicPricing,
+  PublicProblems,
+  PublicProfiles,
+  PublicSolutions,
+  PublicVoices,
+} from "./public-platform-sections";
 import { PublicShell } from "./public-shell";
 
 export function PublicHome() {
@@ -105,6 +115,9 @@ export function PublicHome() {
       </div>
 
       <div className="mx-auto w-full max-w-7xl space-y-14 px-4 py-14 sm:px-6 sm:space-y-20 lg:px-8 lg:py-20">
+        <PublicProblems />
+        <PublicSolutions />
+
         <LedgerSection
           eyebrow="Les règles"
           title="Quatre règles. Pas de mauvaise surprise."
@@ -170,6 +183,10 @@ export function PublicHome() {
           </div>
         </LedgerSection>
 
+        <PublicProfiles />
+        <PublicDemo />
+        <PublicBuilder />
+
         <LedgerSection
           eyebrow="Le parcours"
           title="Trois temps. Pas dix écrans."
@@ -205,6 +222,10 @@ export function PublicHome() {
             ))}
           </ul>
         </LedgerSection>
+
+        <PublicPricing />
+        <PublicVoices />
+        <PublicFaq />
       </div>
 
       <section className="border-t-[3px] border-ink bg-forest text-white">

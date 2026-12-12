@@ -58,3 +58,34 @@ export type PublicLink = {
   href: string;
   label: string;
 };
+
+export type PublicProblem = {
+  id: string;
+  title: string;
+  detail: string;
+};
+
+export type PublicSolution = {
+  id: string;
+  title: string;
+  detail: string;
+  href?: string;
+};
+
+export type PublicProfile = {
+  id: string;
+  label: string;
+  detail: string;
+};
+
+export type PublicBuilderPoint = {
+  id: string;
+  title: string;
+  detail: string;
+};
+
+export type PublicFaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
