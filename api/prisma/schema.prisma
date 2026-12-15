@@ -157,6 +157,22 @@ enum OutboxStatus {
   FAILED
 }
 
+enum SiteConfigStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum DomainKind {
+  SUBDOMAIN
+  CUSTOM
+}
+
+enum OrderSource {
+  INTERNAL
+  PUBLIC_SITE
+}
+
 model Tenant {
   id                 String              @id @default(uuid())
   name               String
@@ -193,42 +209,48 @@ model Tenant {
   outboxEvents       OutboxEvent[]
   notifications      Notification[]
   idempotencyRecords IdempotencyRecord[]
+  siteConfigs        SiteConfig[]
+  tenantDomains      TenantDomain[]
+  mediaAssets        MediaAsset[]
 
   @@index([slug])
 }
 
 model Establishment {
-  id                String            @id @default(uuid())
-  tenantId          String
-  tenant            Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  name              String
-  address           String?
-  phone             String?
-  logoUrl           String?
-  openingHours      Json?
-  taxRateBps        Int               @default(0)
-  isActive          Boolean           @default(true)
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  memberships       Membership[]
-  categories        Category[]
-  products          Product[]
-  customers         Customer[]
-  orders            Order[]
-  productionPlans   ProductionPlan[]
-  productionBatches ProductionBatch[]
-  wasteRecords      WasteRecord[]
-  stockMovements    StockMovement[]
-  kitchenStations   KitchenStation[]
-  kitchenTickets    KitchenTicket[]
-  deliveries        Delivery[]
-  cashSessions      CashSession[]
-  expenses          Expense[]
-  receipts          Receipt[]
-  reservations      Reservation[]
-  zones             Zone[]
-  diningTables      DiningTable[]
+  id                 String              @id @default(uuid())
+  tenantId           String
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  name               String
+  address            String?
+  phone              String?
+  logoUrl            String?
+  openingHours       Json?
+  taxRateBps         Int                 @default(0)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  memberships        Membership[]
+  categories         Category[]
+  products           Product[]
+  customers          Customer[]
+  orders             Order[]
+  productionPlans    ProductionPlan[]
+  productionBatches  ProductionBatch[]
+  wasteRecords       WasteRecord[]
+  stockMovements     StockMovement[]
+  kitchenStations    KitchenStation[]
+  kitchenTickets     KitchenTicket[]
+  deliveries         Delivery[]
+  cashSessions       CashSession[]
+  expenses           Expense[]
+  receipts           Receipt[]
+  reservations       Reservation[]
+  zones              Zone[]
+  diningTables       DiningTable[]
+  siteConfigs        SiteConfig[]
+  idempotencyRecords IdempotencyRecord[]
 
+  @@unique([tenantId, name])
   @@index([tenantId])
 }
 
@@ -259,16 +281,18 @@ model User {
   deliveryEvents      DeliveryEvent[]
   auditLogs           AuditLog[]
   notifications       Notification[]
+  siteConfigVersions  SiteConfigVersion[]  @relation("SiteConfigVersionCreatedBy")
+  mediaAssets         MediaAsset[]         @relation("MediaAssetCreatedBy")
 }
 
 model Membership {
   id              String           @id @default(uuid())
   tenantId        String
-  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String?
   establishment   Establishment?   @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
   userId          String
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Restrict)
   roleId          String
   role            Role             @relation(fields: [roleId], references: [id])
   status          MembershipStatus @default(ACTIVE)
@@ -282,7 +306,7 @@ model Membership {
 model Role {
   id              String           @id @default(uuid())
   tenantId        String
-  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   name            String
   description     String?
   isSystem        Boolean          @default(false)
@@ -325,9 +349,9 @@ model Session {
 model Category {
   id              String        @id @default(uuid())
   tenantId        String
-  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   name            String
   sortOrder       Int           @default(0)
   products        Product[]
@@ -337,31 +361,32 @@ model Category {
 }
 
 model Product {
-  id              String            @id @default(uuid())
-  tenantId        String
-  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  establishmentId String
-  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
-  categoryId      String
-  category        Category          @relation(fields: [categoryId], references: [id])
-  name            String
-  description     String?
-  photoUrl        String?
-  priceCents      Int
-  costCents       Int?
-  prepTimeMinutes Int?
-  allergens       String?
-  isAvailable     Boolean           @default(true)
-  disabledReason  String?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  variants        Variant[]
-  modifierGroups  ModifierGroup[]
-  recipe          Recipe?
-  orderItems      OrderItem[]
-  productionPlans ProductionPlan[]
-  batches         ProductionBatch[]
-  wasteRecords    WasteRecord[]
+  id                String            @id @default(uuid())
+  tenantId          String
+  tenant            Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  establishmentId   String
+  establishment     Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  categoryId        String
+  category          Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name              String
+  description       String?
+  photoUrl          String?
+  priceCents        Int
+  costCents         Int?
+  prepTimeMinutes   Int?
+  allergens         String?
+  isAvailable       Boolean           @default(true)
+  isPubliclyVisible Boolean           @default(true)
+  disabledReason    String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  variants          Variant[]
+  modifierGroups    ModifierGroup[]
+  recipe            Recipe?
+  orderItems        OrderItem[]
+  productionPlans   ProductionPlan[]
+  batches           ProductionBatch[]
+  wasteRecords      WasteRecord[]
 
   @@index([tenantId, establishmentId])
 }
@@ -370,7 +395,7 @@ model Variant {
   id              String  @id @default(uuid())
   tenantId        String
   productId       String
-  product         Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product         Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   name            String
   priceDeltaCents Int     @default(0)
   isAvailable     Boolean @default(true)
@@ -383,7 +408,7 @@ model ModifierGroup {
   id            String           @id @default(uuid())
   tenantId      String
   productId     String
-  product       Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product       Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
   name          String
   isRequired    Boolean          @default(false)
   minSelections Int              @default(0)
@@ -399,7 +424,7 @@ model ModifierOption {
   id              String        @id @default(uuid())
   tenantId        String
   groupId         String
-  group           ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  group           ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
   name            String
   priceDeltaCents Int           @default(0)
   isAvailable     Boolean       @default(true)
@@ -411,7 +436,7 @@ model ModifierOption {
 model Customer {
   id              String            @id @default(uuid())
   tenantId        String
-  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String?
   establishment   Establishment?    @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
   name            String?
@@ -431,7 +456,7 @@ model CustomerAddress {
   id           String   @id @default(uuid())
   tenantId     String
   customerId   String
-  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
   label        String?
   line1        String
   landmark     String?
@@ -445,39 +470,47 @@ model CustomerAddress {
 }
 
 model Order {
-  id               String               @id @default(uuid())
-  tenantId         String
-  tenant           Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  establishmentId  String
-  establishment    Establishment        @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
-  customerId       String?
-  customer         Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  createdByUserId  String
-  createdBy        User                 @relation("OrderCreatedBy", fields: [createdByUserId], references: [id])
-  number           Int
-  channel          OrderChannel
-  requestedFor     DateTime?
-  notes            String?
-  orderState       OrderState           @default(DRAFT)
-  preparationState PreparationState     @default(TO_PREPARE)
-  fulfilmentState  FulfilmentState      @default(TO_HAND_OVER)
-  paymentState     PaymentState         @default(UNPAID)
-  subtotalCents    Int                  @default(0)
-  discountCents    Int                  @default(0)
-  taxCents         Int                  @default(0)
-  tipCents         Int                  @default(0)
-  totalCents       Int                  @default(0)
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
-  items            OrderItem[]
-  statusHistory    OrderStatusHistory[]
-  payments         Payment[]
-  refunds          Refund[]
-  receipts         Receipt[]
-  deliveries       Delivery[]
-  kitchenTickets   KitchenTicket[]
+  id                String               @id @default(uuid())
+  tenantId          String
+  tenant            Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  establishmentId   String
+  establishment     Establishment        @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  customerId        String?
+  customer          Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdByUserId   String?
+  createdBy         User?                @relation("OrderCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  number            Int
+  publicReference   String?
+  source            OrderSource          @default(INTERNAL)
+  trackingTokenHash String?
+  trackingExpiresAt DateTime?
+  idempotencyKey    String?
+  channel           OrderChannel
+  requestedFor      DateTime?
+  notes             String?
+  orderState        OrderState           @default(DRAFT)
+  preparationState  PreparationState     @default(TO_PREPARE)
+  fulfilmentState   FulfilmentState      @default(TO_HAND_OVER)
+  paymentState      PaymentState         @default(UNPAID)
+  subtotalCents     Int                  @default(0)
+  discountCents     Int                  @default(0)
+  taxCents          Int                  @default(0)
+  tipCents          Int                  @default(0)
+  totalCents        Int                  @default(0)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  items             OrderItem[]
+  statusHistory     OrderStatusHistory[]
+  payments          Payment[]
+  refunds           Refund[]
+  receipts          Receipt[]
+  deliveries        Delivery[]
+  kitchenTickets    KitchenTicket[]
 
   @@unique([tenantId, establishmentId, number])
+  @@unique([tenantId, publicReference])
+  @@unique([tenantId, trackingTokenHash])
+  @@unique([tenantId, establishmentId, idempotencyKey])
   @@index([tenantId, establishmentId, createdAt])
 }
 
@@ -485,7 +518,7 @@ model OrderItem {
   id                  String            @id @default(uuid())
   tenantId            String
   orderId             String
-  order               Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order               Order             @relation(fields: [orderId], references: [id], onDelete: Restrict)
   productId           String?
   product             Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
   productNameSnapshot String
@@ -506,7 +539,7 @@ model OrderItemOption {
   id                 String    @id @default(uuid())
   tenantId           String
   orderItemId        String
-  orderItem          OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  orderItem          OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
   groupNameSnapshot  String
   optionNameSnapshot String
   priceDeltaCents    Int       @default(0)
@@ -518,7 +551,7 @@ model OrderStatusHistory {
   id        String          @id @default(uuid())
   tenantId  String
   orderId   String
-  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
   dimension StatusDimension
   fromState String?
   toState   String
@@ -533,9 +566,9 @@ model OrderStatusHistory {
 model ProductionPlan {
   id                String            @id @default(uuid())
   tenantId          String
-  tenant            Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant            Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId   String
-  establishment     Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment     Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   productId         String
   product           Product           @relation(fields: [productId], references: [id])
   serviceDate       DateTime
@@ -557,9 +590,9 @@ model ProductionPlan {
 model ProductionBatch {
   id               String           @id @default(uuid())
   tenantId         String
-  tenant           Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant           Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId  String
-  establishment    Establishment    @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment    Establishment    @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   planId           String?
   plan             ProductionPlan?  @relation(fields: [planId], references: [id], onDelete: SetNull)
   productId        String
@@ -581,7 +614,7 @@ model ProductionItem {
   id               String          @id @default(uuid())
   tenantId         String
   batchId          String
-  batch            ProductionBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  batch            ProductionBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
   orderItemId      String?
   orderItem        OrderItem?      @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
   reservedQuantity Int             @default(0)
@@ -594,9 +627,9 @@ model ProductionItem {
 model WasteRecord {
   id                  String           @id @default(uuid())
   tenantId            String
-  tenant              Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant              Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId     String
-  establishment       Establishment    @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment       Establishment    @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   productId           String
   product             Product          @relation(fields: [productId], references: [id])
   batchId             String?
@@ -614,7 +647,7 @@ model WasteRecord {
 model Ingredient {
   id               String          @id @default(uuid())
   tenantId         String
-  tenant           Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant           Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   name             String
   unit             String
   quantityOnHand   Int             @default(0)
@@ -633,7 +666,7 @@ model Recipe {
   id            String       @id @default(uuid())
   tenantId      String
   productId     String       @unique
-  product       Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product       Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
   yieldQuantity Int          @default(1)
   items         RecipeItem[]
 
@@ -653,9 +686,9 @@ model RecipeItem {
 model StockMovement {
   id              String            @id @default(uuid())
   tenantId        String
-  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   ingredientId    String
   ingredient      Ingredient        @relation(fields: [ingredientId], references: [id])
   type            StockMovementType
@@ -672,7 +705,7 @@ model StockMovement {
 model Supplier {
   id        String   @id @default(uuid())
   tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   name      String
   phone     String?
   email     String?
@@ -684,9 +717,9 @@ model Supplier {
 model KitchenStation {
   id              String          @id @default(uuid())
   tenantId        String
-  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   name            String
   tickets         KitchenTicket[]
 
@@ -696,11 +729,11 @@ model KitchenStation {
 model KitchenTicket {
   id              String              @id @default(uuid())
   tenantId        String
-  tenant          Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment       @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment       @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   orderId         String
-  order           Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order           Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   stationId       String
   station         KitchenStation      @relation(fields: [stationId], references: [id])
   status          KitchenTicketStatus @default(OPEN)
@@ -716,9 +749,9 @@ model TicketItem {
   id          String        @id @default(uuid())
   tenantId    String
   ticketId    String
-  ticket      KitchenTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticket      KitchenTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
   orderItemId String
-  orderItem   OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  orderItem   OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
   quantity    Int
 
   @@index([tenantId, ticketId])
@@ -727,11 +760,11 @@ model TicketItem {
 model Delivery {
   id              String              @id @default(uuid())
   tenantId        String
-  tenant          Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment       @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment       @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   orderId         String
-  order           Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order           Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   state           DeliveryState       @default(TO_ASSIGN)
   windowStart     DateTime?
   windowEnd       DateTime?
@@ -751,7 +784,7 @@ model DeliveryStop {
   id           String    @id @default(uuid())
   tenantId     String
   deliveryId   String
-  delivery     Delivery  @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  delivery     Delivery  @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
   sequence     Int
   destination  String
   phone        String?
@@ -769,7 +802,7 @@ model CourierAssignment {
   id         String    @id @default(uuid())
   tenantId   String
   deliveryId String
-  delivery   Delivery  @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  delivery   Delivery  @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
   userId     String
   user       User      @relation(fields: [userId], references: [id])
   assignedAt DateTime  @default(now())
@@ -782,7 +815,7 @@ model DeliveryEvent {
   id         String            @id @default(uuid())
   tenantId   String
   deliveryId String
-  delivery   Delivery          @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  delivery   Delivery          @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
   type       DeliveryEventType
   note       String?
   actorId    String
@@ -795,9 +828,9 @@ model DeliveryEvent {
 model CashSession {
   id                  String        @id @default(uuid())
   tenantId            String
-  tenant              Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant              Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId     String
-  establishment       Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment       Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   openedById          String
   openedBy            User          @relation("CashSessionOpenedBy", fields: [openedById], references: [id])
   openingAmountCents  Int
@@ -815,49 +848,54 @@ model CashSession {
 model Payment {
   id                String        @id @default(uuid())
   tenantId          String
-  tenant            Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant            Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   orderId           String
-  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
   cashSessionId     String?
   cashSession       CashSession?  @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
   method            PaymentMethod
   amountCents       Int
   status            PaymentStatus @default(PENDING)
   providerReference String?
+  idempotencyKey    String?
   confirmedAt       DateTime?
   createdById       String
-  createdBy         User          @relation("PaymentCreatedBy", fields: [createdById], references: [id])
+  createdBy         User          @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   createdAt         DateTime      @default(now())
   refunds           Refund[]
 
   @@unique([tenantId, providerReference])
+  @@unique([tenantId, idempotencyKey])
   @@index([tenantId, orderId])
 }
 
 model Refund {
-  id          String       @id @default(uuid())
-  tenantId    String
-  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  paymentId   String
-  payment     Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
-  orderId     String
-  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  amountCents Int
-  reason      String
-  status      RefundStatus @default(PENDING)
-  createdById String
-  createdBy   User         @relation("RefundCreatedBy", fields: [createdById], references: [id])
-  createdAt   DateTime     @default(now())
+  id                String       @id @default(uuid())
+  tenantId          String
+  tenant            Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  paymentId         String
+  payment           Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  orderId           String
+  order             Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  amountCents       Int
+  reason            String
+  status            RefundStatus @default(PENDING)
+  providerReference String?
+  idempotencyKey    String?
+  createdById       String
+  createdBy         User         @relation("RefundCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt         DateTime     @default(now())
 
+  @@unique([tenantId, idempotencyKey])
   @@index([tenantId, paymentId])
 }
 
 model Expense {
   id              String          @id @default(uuid())
   tenantId        String
-  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   category        ExpenseCategory
   amountCents     Int
   spentAt         DateTime
@@ -873,11 +911,11 @@ model Expense {
 model Receipt {
   id              String        @id @default(uuid())
   tenantId        String
-  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   orderId         String
-  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
   number          Int
   issuedAt        DateTime      @default(now())
   payload         Json?
@@ -889,9 +927,9 @@ model Receipt {
 model Reservation {
   id              String            @id @default(uuid())
   tenantId        String
-  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   customerId      String?
   customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
   clientName      String
@@ -914,9 +952,9 @@ model Reservation {
 model Zone {
   id              String        @id @default(uuid())
   tenantId        String
-  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   name            String
   tables          DiningTable[]
   reservations    Reservation[]
@@ -927,9 +965,9 @@ model Zone {
 model DiningTable {
   id              String        @id @default(uuid())
   tenantId        String
-  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   zoneId          String?
   zone            Zone?         @relation(fields: [zoneId], references: [id], onDelete: SetNull)
   number          String
@@ -979,7 +1017,7 @@ model OutboxEvent {
 model Notification {
   id        String              @id @default(uuid())
   tenantId  String
-  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   userId    String?
   user      User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
   channel   NotificationChannel
@@ -994,13 +1032,83 @@ model Notification {
 }
 
 model IdempotencyRecord {
-  id          String   @id @default(uuid())
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  key         String   @unique
-  commandType String
-  result      Json?
-  createdAt   DateTime @default(now())
+  id              String         @id @default(uuid())
+  tenantId        String
+  tenant          Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  establishmentId String?
+  establishment   Establishment? @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  key             String
+  commandType     String
+  requestHash     String?
+  result          Json?
+  expiresAt       DateTime?
+  createdAt       DateTime       @default(now())
 
-  @@index([tenantId, commandType])
+  @@unique([tenantId, establishmentId, commandType, key])
+  @@index([tenantId, commandType, createdAt])
+}
+
+model SiteConfig {
+  id                 String              @id @default(uuid())
+  tenantId           String
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  establishmentId    String?
+  establishment      Establishment?      @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  draftVersionId     String?             @unique
+  publishedVersionId String?             @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  versions           SiteConfigVersion[] @relation("SiteConfigVersions")
+  draftVersion       SiteConfigVersion?  @relation("DraftVersion", fields: [draftVersionId], references: [id], onDelete: SetNull)
+  publishedVersion   SiteConfigVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, establishmentId])
+  @@index([tenantId])
+}
+
+model SiteConfigVersion {
+  id              String           @id @default(uuid())
+  siteConfigId    String
+  siteConfig      SiteConfig       @relation("SiteConfigVersions", fields: [siteConfigId], references: [id], onDelete: Restrict)
+  document        Json
+  templateId      String
+  themeId         String
+  status          SiteConfigStatus @default(DRAFT)
+  note            String           @default("")
+  createdByUserId String?
+  createdBy       User?            @relation("SiteConfigVersionCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt       DateTime         @default(now())
+  draftFor        SiteConfig?      @relation("DraftVersion")
+  publishedFor    SiteConfig?      @relation("PublishedVersion")
+
+  @@index([siteConfigId, status, createdAt])
+}
+
+model TenantDomain {
+  id         String     @id @default(uuid())
+  tenantId   String
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  host       String     @unique
+  kind       DomainKind
+  verifiedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([tenantId])
+}
+
+model MediaAsset {
+  id              String    @id @default(uuid())
+  tenantId        String
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  storageKey      String    @unique
+  mimeType        String
+  sizeBytes       Int
+  checksum        String
+  purpose         String?
+  createdByUserId String?
+  createdBy       User?     @relation("MediaAssetCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([tenantId, createdAt])
 }
