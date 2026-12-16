@@ -110,9 +110,9 @@ export interface UserProfileUpdate {
 
 export interface UserPersistencePort {
   invite(draft: UserInvitationDraft): Promise<{ id: string }>
-  updateProfile(userId: string, update: UserProfileUpdate): Promise<void>
-  suspendMembership(membershipId: string, suspension: MembershipSuspension): Promise<void>
-  reactivateMembership(membershipId: string, reactivation: MembershipReactivation): Promise<void>
-  revokeMembership(membershipId: string, revocation: MembershipRevocation): Promise<void>
-  changeMembershipRole(membershipId: string, change: MembershipRoleChange): Promise<void>
+  updateProfile(tenantId: string, userId: string, update: UserProfileUpdate): Promise<void>
+  suspendMembership(tenantId: string, membershipId: string, suspension: MembershipSuspension): Promise<void>
+  reactivateMembership(tenantId: string, membershipId: string, reactivation: MembershipReactivation): Promise<void>
+  revokeMembership(tenantId: string, membershipId: string, revocation: MembershipRevocation): Promise<void>
+  changeMembershipRole(tenantId: string, membershipId: string, change: MembershipRoleChange): Promise<void>
 }

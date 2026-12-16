@@ -6,6 +6,25 @@ import Fastify from 'fastify'
 import { env } from './config/env'
 import { getPrismaClient } from './infrastructure/database/prisma-client'
 import { prisma } from './infrastructure/database/prisma'
+import { createPrismaTenantRepository } from './infrastructure/tenants/prisma-tenant-repository'
+import { createPrismaUserRepository } from './infrastructure/users/prisma-user-repository'
+import { userRoutes } from './modules/users/users.routes'
+import {
+  assertUniqueUserIdentity,
+  buildUserInvitation,
+  changeMembershipRole,
+  reactivateMembership,
+  revokeMembership,
+  suspendMembership,
+  updateUserProfile
+} from './modules/users/users.service'
+import { tenantRoutes } from './modules/tenants/tenants.routes'
+import {
+  assertUniqueSlug,
+  buildTenantDraft,
+  reactivateTenant,
+  suspendTenant
+} from './modules/tenants/tenants.service'
 import {
   createInMemoryAuthRepository,
   previewOwnerSeed
@@ -21,7 +40,7 @@ import {
   register as registerAccount
 } from './modules/identity/identity.service'
 import type { IdentityDependencies } from './modules/identity/identity.types'
-import { AppError } from './shared/errors/app-error'
+import { AppError, fail } from './shared/errors/app-error'
 
 function shouldUsePrismaAuth(): boolean {
   if (process.env.AUTH_DRIVER === 'memory') return false
@@ -61,6 +80,81 @@ export async function buildApp() {
     refresh: (request) => refreshSession(request, identityDependencies),
     logout: (request) => logoutUser(request, identityDependencies)
   })
+
+  if (shouldUsePrismaAuth()) {
+    const db = getPrismaClient()
+    const tenantRepo = createPrismaTenantRepository(db)
+    const userRepo = createPrismaUserRepository(db)
+
+    await app.register(tenantRoutes, {
+      createTenant: async (input, context) => {
+        const draft = buildTenantDraft(input, context)
+        const existingBySlug = await tenantRepo.findBySlug(draft.slug)
+        assertUniqueSlug(draft.slug, existingBySlug ? [existingBySlug.slug] : [])
+        return tenantRepo.create(draft)
+      },
+      suspendTenant: async (tenantId, input, context) => {
+        const tenant = await tenantRepo.findById(tenantId)
+        if (!tenant || tenant.id !== context.tenantId) throw fail.tenantMismatch()
+        const suspension = suspendTenant(tenant, input, context.userId)
+        await tenantRepo.suspend(tenantId, suspension)
+      },
+      reactivateTenant: async (tenantId, context) => {
+        const tenant = await tenantRepo.findById(tenantId)
+        if (!tenant || tenant.id !== context.tenantId) throw fail.tenantMismatch()
+        const reactivation = reactivateTenant(tenant, context.userId)
+        await tenantRepo.reactivate(tenantId, reactivation)
+      }
+    })
+
+    await app.register(userRoutes, {
+      inviteUser: async (input, context) => {
+        const draft = buildUserInvitation(input, context)
+        if (draft.establishmentId) {
+          const establishment = await db.establishment.findFirst({ where: { id: draft.establishmentId, tenantId: context.tenantId }, select: { id: true } })
+          if (!establishment) throw fail.tenantMismatch()
+        }
+        const existing = await userRepo.listUserIdentities(context.tenantId)
+        assertUniqueUserIdentity(draft, existing)
+        return userRepo.invite(draft)
+      },
+      updateUserProfile: async (userId, input, context) => {
+        const current = await userRepo.findUserIdentityById(context.tenantId, userId)
+        if (!current) throw fail.tenantMismatch()
+        const identities = (await userRepo.listUserIdentities(context.tenantId)).filter((u) => u.email !== current.email || u.phone !== current.phone)
+        const update = updateUserProfile(current, input)
+        assertUniqueUserIdentity({ email: update.email, phone: update.phone }, identities)
+        await userRepo.updateProfile(context.tenantId, userId, update)
+      },
+      suspendMembership: async (membershipId, input, context) => {
+        const membership = await userRepo.findMembershipById(context.tenantId, membershipId)
+        if (!membership) throw fail.tenantMismatch()
+        const activeOwnerCount = await userRepo.countActiveOwners(context.tenantId)
+        const suspension = suspendMembership(membership, input, context.userId, activeOwnerCount)
+        await userRepo.suspendMembership(context.tenantId, membershipId, suspension)
+      },
+      reactivateMembership: async (membershipId, context) => {
+        const membership = await userRepo.findMembershipById(context.tenantId, membershipId)
+        if (!membership) throw fail.tenantMismatch()
+        const reactivation = reactivateMembership(membership, context.userId)
+        await userRepo.reactivateMembership(context.tenantId, membershipId, reactivation)
+      },
+      revokeMembership: async (membershipId, input, context) => {
+        const membership = await userRepo.findMembershipById(context.tenantId, membershipId)
+        if (!membership) throw fail.tenantMismatch()
+        const activeOwnerCount = await userRepo.countActiveOwners(context.tenantId)
+        const revocation = revokeMembership(membership, input, context.userId, activeOwnerCount)
+        await userRepo.revokeMembership(context.tenantId, membershipId, revocation)
+      },
+      changeMembershipRole: async (membershipId, input, context) => {
+        const membership = await userRepo.findMembershipById(context.tenantId, membershipId)
+        if (!membership) throw fail.tenantMismatch()
+        const activeOwnerCount = await userRepo.countActiveOwners(context.tenantId)
+        const change = changeMembershipRole(membership, input, context.userId, activeOwnerCount)
+        await userRepo.changeMembershipRole(context.tenantId, membershipId, change)
+      }
+    })
+  }
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof AppError) {
