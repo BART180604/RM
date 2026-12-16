@@ -8,6 +8,7 @@ import { createPrismaEstablishmentRepository } from '../src/infrastructure/estab
 import { createPrismaCatalogRepository } from '../src/infrastructure/catalog/prisma-catalog-repository'
 import { createPrismaOrderRepository } from '../src/infrastructure/orders/prisma-order-repository'
 import { createPrismaPaymentRepository } from '../src/infrastructure/payments/prisma-payment-repository'
+import { createPrismaCashRepository } from '../src/infrastructure/cash/prisma-cash-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
@@ -566,6 +567,121 @@ test('intégration DB (rollback): paiement idempotent + confirmation cash + éta
 
       // isolation tenant
       const cross = await paymentRepo.findPaymentById('00000000-0000-0000-0000-00000000dead', p1.id)
+      assert.equal(cross, null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): caisse ouverture/clôture + rattachement paiement espèces + isolation', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const orderRepo = createPrismaOrderRepository(tdb)
+      const paymentRepo = createPrismaPaymentRepository(tdb)
+      const cashRepo = createPrismaCashRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Cash', slug: `cash-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Cash User', email: `cash-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+
+      const session = await cashRepo.openSession({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        openedByUserId: user.id,
+        openingAmountCents: 10000,
+        status: 'OPEN',
+        openedAt: new Date(Date.now() - 60_000)
+      })
+
+      // garde doublon session ouverte
+      await assert.rejects(
+        cashRepo.openSession({ tenantId: tenant.id, establishmentId: est.id, openedByUserId: user.id, openingAmountCents: 5000, status: 'OPEN', openedAt: new Date() }),
+        (e: unknown) => (e as { message?: string }).message?.includes('déjà ouverte') === true
+      )
+
+      const order = await orderRepo.create({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        createdByUserId: user.id,
+        channel: 'ON_SITE',
+        requestedFor: null,
+        notes: null,
+        currency: 'XOF',
+        idempotencyKey: 'order-cash-1',
+        lines: [{ productId: null, productNameSnapshot: 'Café', variantNameSnapshot: null, unitPriceCents: 500, quantity: 1, instruction: null, options: [], lineTotalCents: 500 }],
+        subtotalCents: 500, discountCents: 0, taxCents: 0, tipCents: 0, totalCents: 500,
+        states: { orderState: 'DRAFT', preparationState: 'TO_PREPARE', fulfilmentState: 'TO_HAND_OVER', paymentState: 'UNPAID' }
+      })
+
+      const payment = await paymentRepo.createPayment({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        orderId: order.id,
+        cashSessionId: null,
+        method: 'CASH',
+        amountCents: 500,
+        status: 'PENDING',
+        providerReference: null,
+        confirmedAt: null,
+        createdByUserId: user.id,
+        createdAt: new Date(),
+        idempotencyKey: 'cash-pay-1'
+      })
+      await paymentRepo.confirmPayment(tenant.id, est.id, payment.id, {
+        status: 'CONFIRMED', providerReference: null, confirmedAt: new Date(), confirmedByUserId: user.id
+      })
+      const payRow = await tdb.payment.findUnique({ where: { id: payment.id }, select: { cashSessionId: true } })
+      assert.equal(payRow?.cashSessionId, session.id)
+
+      const found = await cashRepo.findSessionById(tenant.id, est.id, session.id)
+      assert.ok(found)
+      const flow = await cashRepo.getCashFlow(tenant.id, est.id, found!)
+      assert.equal(flow.openingAmountCents, 10000)
+      assert.equal(flow.confirmedCashPaymentsCents, 500)
+
+      await cashRepo.closeSession(tenant.id, est.id, session.id, {
+        expectedAmountCents: 10500,
+        countedAmountCents: 10500,
+        varianceCents: 0,
+        varianceReason: null,
+        status: 'CLOSED',
+        closedAt: new Date(),
+        closedByUserId: user.id
+      })
+      const closed = await cashRepo.findSessionById(tenant.id, est.id, session.id)
+      assert.equal(closed?.status, 'CLOSED')
+
+      // isolation tenant
+      const cross = await cashRepo.findSessionById('00000000-0000-0000-0000-00000000dead', est.id, session.id)
       assert.equal(cross, null)
 
       throw new Rollback('rollback')

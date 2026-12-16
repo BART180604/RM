@@ -113,11 +113,20 @@ export function createPrismaPaymentRepository(db: Db): PaymentRepository {
           const order = await tx.order.findFirst({ where: { id: draft.orderId, tenantId: draft.tenantId, establishmentId: draft.establishmentId }, select: { id: true } })
           if (!order) throw fail.tenantMismatch()
 
+          let cashSessionId: string | null = draft.cashSessionId
+          if (draft.method === 'CASH') {
+            const openSession = await tx.cashSession.findFirst({
+              where: { tenantId: draft.tenantId, establishmentId: draft.establishmentId, closedAt: null },
+              select: { id: true }
+            })
+            cashSessionId = openSession?.id ?? null
+          }
+
           const payment = await tx.payment.create({
             data: {
               tenantId: draft.tenantId,
               orderId: draft.orderId,
-              cashSessionId: draft.cashSessionId,
+              cashSessionId,
               method: draft.method,
               amountCents: draft.amountCents,
               status: 'PENDING',

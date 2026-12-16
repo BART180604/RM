@@ -15,7 +15,15 @@ import { orderRoutes } from './modules/orders/orders.routes'
 import { applyTransition as applyOrderTransition, buildOrderDraft } from './modules/orders/orders.service'
 
 import { createPrismaPaymentRepository } from './infrastructure/payments/prisma-payment-repository'
+import { createPrismaCashRepository } from './infrastructure/cash/prisma-cash-repository'
 import { paymentRoutes } from './modules/payments/payments.routes'
+import { cashRoutes } from './modules/cash/cash.routes'
+import {
+  assertNoOpenSession,
+  buildCashSessionDraft,
+  closeCashSession as closeCashSessionRule,
+  computeExpectedCashCents
+} from './modules/cash/cash.service'
 import {
   assertPaymentAllocation,
   buildPaymentDraft,
@@ -121,6 +129,7 @@ export async function buildApp() {
     const catalogRepo = createPrismaCatalogRepository(db)
     const orderRepo = createPrismaOrderRepository(db)
     const paymentRepo = createPrismaPaymentRepository(db)
+    const cashRepo = createPrismaCashRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -188,6 +197,24 @@ export async function buildApp() {
           context.userId
         )
         await orderRepo.applyTransition(context.tenantId, context.establishmentId, orderId, transition)
+      }
+    })
+
+    await app.register(cashRoutes, {
+      openSession: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la caisse')
+        const draft = buildCashSessionDraft(input, context)
+        assertNoOpenSession(await cashRepo.listSessionsByEstablishment(context.tenantId, context.establishmentId))
+        return cashRepo.openSession(draft)
+      },
+      closeSession: async (sessionId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la caisse')
+        const session = await cashRepo.findSessionById(context.tenantId, context.establishmentId, sessionId)
+        if (!session) throw fail.notFound('Session de caisse introuvable')
+        const flow = await cashRepo.getCashFlow(context.tenantId, context.establishmentId, session)
+        const expected = computeExpectedCashCents(flow)
+        const closure = closeCashSessionRule(session, expected, input, context.userId)
+        await cashRepo.closeSession(context.tenantId, context.establishmentId, sessionId, closure)
       }
     })
 
