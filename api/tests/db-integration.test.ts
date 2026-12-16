@@ -4,6 +4,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../generated/prisma/client'
 import { createPrismaTenantRepository } from '../src/infrastructure/tenants/prisma-tenant-repository'
 import { createPrismaUserRepository } from '../src/infrastructure/users/prisma-user-repository'
+import { createPrismaEstablishmentRepository } from '../src/infrastructure/establishments/prisma-establishment-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
@@ -154,15 +155,15 @@ test('intégration DB (rollback): membership rôles/suspension/révocation + pro
       const { suspendMembership, revokeMembership, changeMembershipRole } = await import('../src/modules/users/users.service')
       assert.throws(
         () => suspendMembership(ownerRow!, { reason: 'test' }, owner.id, activeOwners),
-        (e: unknown) => (e as { message?: string }).message?.includes('dernier proprietaire') === true
+        (e: unknown) => (e as { message?: string }).message?.includes('dernier propriétaire') === true
       )
       assert.throws(
         () => revokeMembership(ownerRow!, { reason: 'test' }, owner.id, activeOwners),
-        (e: unknown) => (e as { message?: string }).message?.includes('dernier proprietaire') === true
+        (e: unknown) => (e as { message?: string }).message?.includes('dernier propriétaire') === true
       )
       assert.throws(
         () => changeMembershipRole(ownerRow!, { role: 'MANAGER', reason: 'test' }, owner.id, activeOwners),
-        (e: unknown) => (e as { message?: string }).message?.includes('dernier proprietaire') === true
+        (e: unknown) => (e as { message?: string }).message?.includes('dernier propriétaire') === true
       )
 
       const ownerAfter = await userRepo.findMembershipById(tenant.id, ownerMembership.id)
@@ -172,6 +173,82 @@ test('intégration DB (rollback): membership rôles/suspension/révocation + pro
       // isolation tenant sur lecture
       const cross = await userRepo.findMembershipById('00000000-0000-0000-0000-00000000dead', ownerMembership.id)
       assert.equal(cross, null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): établissement isolation tenant + désactivation protégée', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+
+      const draft = buildTenantDraft(
+        { name: 'Tenant Etab', slug: `etab-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      )
+      const tenant = await tenantRepo.create(draft)
+
+      const a = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'A',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const b = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'B',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+
+      assert.equal(await estRepo.countActive(tenant.id), 2)
+      await estRepo.deactivate(tenant.id, a.id, {
+        establishmentId: a.id,
+        isActive: false,
+        reason: 'fermeture',
+        deactivatedAt: new Date(),
+        deactivatedByUserId: '00000000-0000-0000-0000-000000000001'
+      })
+      const aRow = await estRepo.findById(tenant.id, a.id)
+      assert.equal(aRow?.isActive, false)
+
+      // isolation tenant
+      const cross = await estRepo.findById('00000000-0000-0000-0000-00000000dead', b.id)
+      assert.equal(cross, null)
+
+      // protection dernier actif (règle service) - DB still has b active
+      const activeCount = await estRepo.countActive(tenant.id)
+      assert.equal(activeCount, 1)
+      const bRow = await estRepo.findById(tenant.id, b.id)
+      assert.ok(bRow)
+      const { deactivateEstablishment } = await import('../src/modules/establishments/establishments.service')
+      assert.throws(() => deactivateEstablishment(bRow!, activeCount, { reason: 'test' }, '00000000-0000-0000-0000-000000000001'))
 
       throw new Rollback('rollback')
     })

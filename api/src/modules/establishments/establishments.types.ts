@@ -69,6 +69,6 @@ export interface EstablishmentReactivation {
 
 export interface EstablishmentPersistencePort {
   create(draft: EstablishmentDraft): Promise<{ id: string }>
-  deactivate(establishmentId: string, deactivation: EstablishmentDeactivation): Promise<void>
-  reactivate(establishmentId: string, reactivation: EstablishmentReactivation): Promise<void>
+  deactivate(tenantId: string, establishmentId: string, deactivation: EstablishmentDeactivation): Promise<void>
+  reactivate(tenantId: string, establishmentId: string, reactivation: EstablishmentReactivation): Promise<void>
 }

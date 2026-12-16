@@ -8,6 +8,14 @@ import { getPrismaClient } from './infrastructure/database/prisma-client'
 import { prisma } from './infrastructure/database/prisma'
 import { createPrismaTenantRepository } from './infrastructure/tenants/prisma-tenant-repository'
 import { createPrismaUserRepository } from './infrastructure/users/prisma-user-repository'
+import { createPrismaEstablishmentRepository } from './infrastructure/establishments/prisma-establishment-repository'
+import { establishmentRoutes } from './modules/establishments/establishments.routes'
+import {
+  assertUniqueEstablishmentName,
+  buildEstablishmentDraft,
+  deactivateEstablishment,
+  reactivateEstablishment
+} from './modules/establishments/establishments.service'
 import { userRoutes } from './modules/users/users.routes'
 import {
   assertUniqueUserIdentity,
@@ -85,6 +93,7 @@ export async function buildApp() {
     const db = getPrismaClient()
     const tenantRepo = createPrismaTenantRepository(db)
     const userRepo = createPrismaUserRepository(db)
+    const establishmentRepo = createPrismaEstablishmentRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -104,6 +113,28 @@ export async function buildApp() {
         if (!tenant || tenant.id !== context.tenantId) throw fail.tenantMismatch()
         const reactivation = reactivateTenant(tenant, context.userId)
         await tenantRepo.reactivate(tenantId, reactivation)
+      }
+    })
+
+    await app.register(establishmentRoutes, {
+      createEstablishment: async (input, context) => {
+        const draft = buildEstablishmentDraft(input, context)
+        const names = await establishmentRepo.listNames(context.tenantId)
+        assertUniqueEstablishmentName(draft.name, names)
+        return establishmentRepo.create(draft)
+      },
+      deactivateEstablishment: async (establishmentId, input, context) => {
+        const establishment = await establishmentRepo.findById(context.tenantId, establishmentId)
+        if (!establishment) throw fail.tenantMismatch()
+        const activeCount = await establishmentRepo.countActive(context.tenantId)
+        const deactivation = deactivateEstablishment(establishment, activeCount, input, context.userId)
+        await establishmentRepo.deactivate(context.tenantId, establishmentId, deactivation)
+      },
+      reactivateEstablishment: async (establishmentId, context) => {
+        const establishment = await establishmentRepo.findById(context.tenantId, establishmentId)
+        if (!establishment) throw fail.tenantMismatch()
+        const reactivation = reactivateEstablishment(establishment, context.userId)
+        await establishmentRepo.reactivate(context.tenantId, establishmentId, reactivation)
       }
     })
 
