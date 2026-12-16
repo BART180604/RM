@@ -10,6 +10,9 @@ import { createPrismaTenantRepository } from './infrastructure/tenants/prisma-te
 import { createPrismaUserRepository } from './infrastructure/users/prisma-user-repository'
 import { createPrismaEstablishmentRepository } from './infrastructure/establishments/prisma-establishment-repository'
 import { createPrismaCatalogRepository } from './infrastructure/catalog/prisma-catalog-repository'
+import { createPrismaOrderRepository } from './infrastructure/orders/prisma-order-repository'
+import { orderRoutes } from './modules/orders/orders.routes'
+import { applyTransition as applyOrderTransition, buildOrderDraft } from './modules/orders/orders.service'
 import { catalogRoutes } from './modules/catalog/catalog.routes'
 import {
   applyAvailabilityChange,
@@ -105,6 +108,7 @@ export async function buildApp() {
     const userRepo = createPrismaUserRepository(db)
     const establishmentRepo = createPrismaEstablishmentRepository(db)
     const catalogRepo = createPrismaCatalogRepository(db)
+    const orderRepo = createPrismaOrderRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -146,6 +150,32 @@ export async function buildApp() {
         if (!establishment) throw fail.tenantMismatch()
         const reactivation = reactivateEstablishment(establishment, context.userId)
         await establishmentRepo.reactivate(context.tenantId, establishmentId, reactivation)
+      }
+    })
+
+    await app.register(orderRoutes, {
+      createOrder: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la commande')
+        const tenant = await db.tenant.findFirst({ where: { id: context.tenantId }, select: { currency: true } })
+        const currency = tenant?.currency === 'EUR' || tenant?.currency === 'USD' ? tenant.currency : 'XOF'
+        const draft = buildOrderDraft(input, context, currency)
+        return orderRepo.create(draft)
+      },
+      transitionOrder: async (orderId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la commande')
+        const order = await orderRepo.findById(context.tenantId, context.establishmentId, orderId)
+        if (!order) throw fail.tenantMismatch()
+        const transition = applyOrderTransition(
+          {
+            orderState: order.orderState as 'DRAFT' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED',
+            preparationState: order.preparationState as 'TO_PREPARE' | 'PREPARING' | 'PARTIALLY_READY' | 'READY',
+            fulfilmentState: order.fulfilmentState as 'TO_HAND_OVER' | 'HANDED_OVER' | 'TO_ASSIGN' | 'EN_ROUTE' | 'DELIVERED' | 'INCIDENT',
+            paymentState: order.paymentState as 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'PARTIALLY_REFUNDED' | 'REFUNDED'
+          },
+          input,
+          context.userId
+        )
+        await orderRepo.applyTransition(context.tenantId, context.establishmentId, orderId, transition)
       }
     })
 

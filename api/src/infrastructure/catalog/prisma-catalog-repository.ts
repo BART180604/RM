@@ -4,6 +4,7 @@ import { fail } from '../../shared/errors/app-error'
 import type {
   CatalogPersistencePort,
   CategoryClosure,
+  CategoryDraft,
   CategoryState,
   ProductAvailabilityChange,
   ProductAvailabilityState,
@@ -25,6 +26,27 @@ export interface CatalogRepository extends CatalogPersistencePort {
 
 export function createPrismaCatalogRepository(db: Db): CatalogRepository {
   return {
+    async createCategory(draft: CategoryDraft) {
+      try {
+        const category = await db.category.create({
+          data: {
+            tenantId: draft.tenantId,
+            establishmentId: draft.establishmentId,
+            name: draft.name,
+            sortOrder: draft.sortOrder,
+            isOpen: true
+          },
+          select: { id: true }
+        })
+        return category
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          throw fail.conflict('Une catégorie porte déjà ce nom')
+        }
+        throw error
+      }
+    },
+
     async findCategoryById(tenantId, establishmentId, categoryId) {
       const row = await db.category.findFirst({
         where: { id: categoryId, tenantId, establishmentId },

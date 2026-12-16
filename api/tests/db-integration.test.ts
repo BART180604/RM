@@ -6,6 +6,7 @@ import { createPrismaTenantRepository } from '../src/infrastructure/tenants/pris
 import { createPrismaUserRepository } from '../src/infrastructure/users/prisma-user-repository'
 import { createPrismaEstablishmentRepository } from '../src/infrastructure/establishments/prisma-establishment-repository'
 import { createPrismaCatalogRepository } from '../src/infrastructure/catalog/prisma-catalog-repository'
+import { createPrismaOrderRepository } from '../src/infrastructure/orders/prisma-order-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
@@ -374,6 +375,103 @@ test('intégration DB (rollback): catalogue (catégorie/produit/modificateurs) i
 
       // isolation tenant
       const cross = await catalogRepo.findProductAvailability('00000000-0000-0000-0000-00000000dead', est.id, created.id)
+      assert.equal(cross, null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): commande snapshot + idempotence + transition isolation tenant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const orderRepo = createPrismaOrderRepository(tdb)
+
+      const draft = buildTenantDraft(
+        { name: 'Tenant Cmd', slug: `cmd-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      )
+      const tenant = await tenantRepo.create(draft)
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Cmd User', email: `cmd-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+
+      const orderDraft = {
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        createdByUserId: user.id,
+        channel: 'ON_SITE' as const,
+        requestedFor: null,
+        notes: null,
+        currency: 'XOF' as const,
+        idempotencyKey: 'order-key-1',
+        lines: [
+          {
+            productId: null,
+            productNameSnapshot: 'Poulet',
+            variantNameSnapshot: null,
+            unitPriceCents: 1500,
+            quantity: 2,
+            instruction: null,
+            options: [{ groupNameSnapshot: 'Sauce', optionNameSnapshot: 'Piment', priceDeltaCents: 100 }],
+            lineTotalCents: 3200
+          }
+        ],
+        subtotalCents: 3200,
+        discountCents: 0,
+        taxCents: 0,
+        tipCents: 0,
+        totalCents: 3200,
+        states: {
+          orderState: 'DRAFT' as const,
+          preparationState: 'TO_PREPARE' as const,
+          fulfilmentState: 'TO_HAND_OVER' as const,
+          paymentState: 'UNPAID' as const
+        }
+      }
+
+      const created = await orderRepo.create(orderDraft)
+      const again = await orderRepo.create(orderDraft)
+      assert.equal(again.id, created.id) // idempotence
+
+      const row = await tdb.order.findUnique({ where: { id: created.id }, include: { items: { include: { options: true } } } })
+      assert.equal(row?.items[0].productNameSnapshot, 'Poulet')
+      assert.equal(row?.items[0].options[0].optionNameSnapshot, 'Piment')
+      assert.equal(row?.totalCents, 3200)
+
+      await orderRepo.applyTransition(tenant.id, est.id, created.id, {
+        next: { orderState: 'CONFIRMED', preparationState: 'TO_PREPARE', fulfilmentState: 'TO_HAND_OVER', paymentState: 'UNPAID' },
+        history: { dimension: 'ORDER', fromState: 'DRAFT', toState: 'CONFIRMED', reason: 'Validation', actorId: user.id, createdAt: new Date() }
+      })
+      const after = await orderRepo.findById(tenant.id, est.id, created.id)
+      assert.equal(after?.orderState, 'CONFIRMED')
+
+      // isolation tenant
+      const cross = await orderRepo.findById('00000000-0000-0000-0000-00000000dead', est.id, created.id)
       assert.equal(cross, null)
 
       throw new Rollback('rollback')
