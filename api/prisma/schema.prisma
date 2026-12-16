@@ -364,6 +364,9 @@ model Category {
   establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   name            String
   sortOrder       Int           @default(0)
+  isOpen          Boolean       @default(true)
+  closedReason    String?
+  closedAt        DateTime?
   products        Product[]
 
   @@unique([tenantId, establishmentId, name])

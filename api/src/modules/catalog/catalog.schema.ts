@@ -44,6 +44,13 @@ export const productAvailabilityChangeSchema = z
   })
   .strict()
 
+export const createCategorySchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    sortOrder: z.number().int().min(0).max(10000).optional()
+  })
+  .strict()
+
 export const categoryClosureSchema = z
   .object({
     reason: reasonSchema

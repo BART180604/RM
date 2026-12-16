@@ -107,6 +107,38 @@ function buildModifierGroups(groups: readonly ModifierGroupInput[]): ModifierGro
   })
 }
 
+export function assertUniqueCategoryName(name: string, existingNames: readonly string[]): void {
+  const normalized = normalizeName(name)
+  if (existingNames.some((existing) => normalizeName(existing) === normalized)) {
+    throw fail.conflict('Une catégorie porte déjà ce nom')
+  }
+}
+
+export function buildCategoryDraft(
+  input: { name: string; sortOrder?: number },
+  context: CatalogContext,
+  now = new Date()
+) {
+  if (context.establishmentId === null) {
+    throw fail.validation('Établissement requis pour le catalogue')
+  }
+  const name = input.name.trim()
+  if (name.length === 0) {
+    throw fail.validation('Nom de catégorie requis')
+  }
+  const sortOrder = input.sortOrder ?? 0
+  assertNonNegativeInteger(sortOrder, 'Ordre de catégorie')
+  return {
+    tenantId: context.tenantId,
+    establishmentId: context.establishmentId,
+    name,
+    sortOrder,
+    isOpen: true as const,
+    createdByUserId: context.userId,
+    createdAt: now
+  }
+}
+
 export function assertUniqueProductName(name: string, existingNames: readonly string[]): void {
   const normalized = normalizeName(name)
   if (existingNames.some((existing) => normalizeName(existing) === normalized)) {

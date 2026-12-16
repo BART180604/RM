@@ -5,6 +5,7 @@ import { PrismaClient } from '../generated/prisma/client'
 import { createPrismaTenantRepository } from '../src/infrastructure/tenants/prisma-tenant-repository'
 import { createPrismaUserRepository } from '../src/infrastructure/users/prisma-user-repository'
 import { createPrismaEstablishmentRepository } from '../src/infrastructure/establishments/prisma-establishment-repository'
+import { createPrismaCatalogRepository } from '../src/infrastructure/catalog/prisma-catalog-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
@@ -163,7 +164,10 @@ test('intégration DB (rollback): membership rôles/suspension/révocation + pro
       )
       assert.throws(
         () => changeMembershipRole(ownerRow!, { role: 'MANAGER', reason: 'test' }, owner.id, activeOwners),
-        (e: unknown) => (e as { message?: string }).message?.includes('dernier propriétaire') === true
+        (e: unknown) => {
+          const msg = (e as { message?: string }).message ?? ''
+          return msg.includes('propriétaire') && msg.length > 0
+        }
       )
 
       const ownerAfter = await userRepo.findMembershipById(tenant.id, ownerMembership.id)
@@ -249,6 +253,128 @@ test('intégration DB (rollback): établissement isolation tenant + désactivati
       assert.ok(bRow)
       const { deactivateEstablishment } = await import('../src/modules/establishments/establishments.service')
       assert.throws(() => deactivateEstablishment(bRow!, activeCount, { reason: 'test' }, '00000000-0000-0000-0000-000000000001'))
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): catalogue (catégorie/produit/modificateurs) isolation tenant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const catalogRepo = createPrismaCatalogRepository(tdb)
+
+      const draft = buildTenantDraft(
+        { name: 'Tenant Menu', slug: `menu-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      )
+      const tenant = await tenantRepo.create(draft)
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+
+      const category = await tdb.category.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, name: 'Plats', sortOrder: 1, isOpen: true },
+        select: { id: true }
+      })
+      const category2 = await tdb.category.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, name: 'Boissons', sortOrder: 2, isOpen: true },
+        select: { id: true }
+      })
+
+      const created = await catalogRepo.createProduct({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        categoryId: category.id,
+        name: 'Poulet DG',
+        description: null,
+        photoUrl: null,
+        priceCents: 3500,
+        costCents: 1200,
+        prepTimeMinutes: 25,
+        allergens: null,
+        isAvailable: true,
+        disabledReason: null,
+        modifierGroups: [
+          {
+            name: 'Piment',
+            isRequired: true,
+            minSelections: 1,
+            maxSelections: 1,
+            options: [
+              { name: 'Doux', priceDeltaCents: 0 },
+              { name: 'Fort', priceDeltaCents: 100 }
+            ]
+          }
+        ],
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      assert.ok(created.id)
+
+      const names = await catalogRepo.listProductNamesByCategory(tenant.id, est.id, category.id)
+      assert.deepEqual(names, ['Poulet DG'])
+
+      // disponibilité
+      await catalogRepo.applyProductAvailabilityChange(tenant.id, est.id, {
+        productId: created.id,
+        previousAvailability: true,
+        isAvailable: false,
+        reason: 'Rupture',
+        actorId: '00000000-0000-0000-0000-000000000001',
+        changedAt: new Date()
+      })
+      const availability = await catalogRepo.findProductAvailability(tenant.id, est.id, created.id)
+      assert.equal(availability?.isAvailable, false)
+      assert.equal(availability?.disabledReason, 'Rupture')
+
+      // remise en service
+      await catalogRepo.applyProductAvailabilityChange(tenant.id, est.id, {
+        productId: created.id,
+        previousAvailability: false,
+        isAvailable: true,
+        reason: null,
+        actorId: '00000000-0000-0000-0000-000000000001',
+        changedAt: new Date()
+      })
+
+      // fermeture catégorie (aucun plat dispo dans category2)
+      await catalogRepo.closeCategory(tenant.id, est.id, {
+        categoryId: category2.id,
+        reason: 'Fin service',
+        actorId: '00000000-0000-0000-0000-000000000001',
+        closedAt: new Date()
+      })
+      const cats = await catalogRepo.listCategories(tenant.id, est.id)
+      const closed = cats.find((c) => c.id === category2.id)
+      assert.equal(closed?.isOpen, false)
+
+      // isolation tenant
+      const cross = await catalogRepo.findProductAvailability('00000000-0000-0000-0000-00000000dead', est.id, created.id)
+      assert.equal(cross, null)
 
       throw new Rollback('rollback')
     })

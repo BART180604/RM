@@ -102,6 +102,22 @@ export interface CategoryClosure {
   closedAt: Date
 }
 
+export interface CreateCategoryInput {
+  name: string
+  sortOrder?: number
+}
+
+export interface CategoryDraft {
+  tenantId: string
+  establishmentId: string
+  name: string
+  sortOrder: number
+  isOpen: true
+  createdByUserId: string
+  createdAt: Date
+}
+
 export interface CatalogPersistencePort {
+  createCategory(draft: CategoryDraft): Promise<{ id: string }>
   createProduct(draft: ProductDraft): Promise<{ id: string }>
 }

@@ -4,16 +4,19 @@ import { requireTenant, type TenantContext } from '../../shared/authorization/co
 import { idParamSchema, parseOrThrow } from '../../shared/validation/schemas'
 import {
   categoryClosureSchema,
+  createCategorySchema,
   createProductSchema,
   productAvailabilityChangeSchema
 } from './catalog.schema'
 import type {
   CategoryClosureInput,
+  CreateCategoryInput,
   CreateProductInput,
   ProductAvailabilityChangeInput
 } from './catalog.types'
 
 export interface CatalogRoutesDependencies {
+  createCategory(input: CreateCategoryInput, context: TenantContext): Promise<{ id: string }>
   createProduct(input: CreateProductInput, context: TenantContext): Promise<{ id: string }>
   changeProductAvailability(
     productId: string,
@@ -31,6 +34,17 @@ export async function catalogRoutes(
   app: FastifyInstance,
   deps: CatalogRoutesDependencies
 ): Promise<void> {
+  app.post(
+    '/catalog/categories',
+    { preHandler: [authenticate, requirePermissionFor('catalog:manage')] },
+    async (request, reply) => {
+      const context = requireTenant(request)
+      const body = parseOrThrow(createCategorySchema, request.body)
+      const result = await deps.createCategory(body, context)
+      return reply.code(201).send(result)
+    }
+  )
+
   app.post(
     '/catalog/products',
     { preHandler: [authenticate, requirePermissionFor('catalog:manage')] },

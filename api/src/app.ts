@@ -9,6 +9,16 @@ import { prisma } from './infrastructure/database/prisma'
 import { createPrismaTenantRepository } from './infrastructure/tenants/prisma-tenant-repository'
 import { createPrismaUserRepository } from './infrastructure/users/prisma-user-repository'
 import { createPrismaEstablishmentRepository } from './infrastructure/establishments/prisma-establishment-repository'
+import { createPrismaCatalogRepository } from './infrastructure/catalog/prisma-catalog-repository'
+import { catalogRoutes } from './modules/catalog/catalog.routes'
+import {
+  applyAvailabilityChange,
+  assertUniqueCategoryName,
+  assertUniqueProductName,
+  buildCategoryClosure,
+  buildCategoryDraft,
+  buildProductDraft
+} from './modules/catalog/catalog.service'
 import { establishmentRoutes } from './modules/establishments/establishments.routes'
 import {
   assertUniqueEstablishmentName,
@@ -94,6 +104,7 @@ export async function buildApp() {
     const tenantRepo = createPrismaTenantRepository(db)
     const userRepo = createPrismaUserRepository(db)
     const establishmentRepo = createPrismaEstablishmentRepository(db)
+    const catalogRepo = createPrismaCatalogRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -135,6 +146,38 @@ export async function buildApp() {
         if (!establishment) throw fail.tenantMismatch()
         const reactivation = reactivateEstablishment(establishment, context.userId)
         await establishmentRepo.reactivate(context.tenantId, establishmentId, reactivation)
+      }
+    })
+
+    await app.register(catalogRoutes, {
+      createCategory: async (input, context) => {
+        const draft = buildCategoryDraft(input, context)
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le catalogue')
+        const existing = await catalogRepo.listCategories(context.tenantId, context.establishmentId)
+        assertUniqueCategoryName(draft.name, existing.map((c) => c.name))
+        return catalogRepo.createCategory(draft)
+      },
+      createProduct: async (input, context) => {
+        const draft = buildProductDraft(input, context)
+        const names = await catalogRepo.listProductNamesByCategory(context.tenantId, draft.establishmentId, draft.categoryId)
+        assertUniqueProductName(draft.name, names)
+        return catalogRepo.createProduct(draft)
+      },
+      changeProductAvailability: async (productId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le catalogue')
+        const product = await catalogRepo.findProductAvailability(context.tenantId, context.establishmentId, productId)
+        if (!product) throw fail.tenantMismatch()
+        const change = applyAvailabilityChange(product, input, context.userId)
+        await catalogRepo.applyProductAvailabilityChange(context.tenantId, context.establishmentId, change)
+      },
+      closeCategory: async (categoryId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le catalogue')
+        const categories = await catalogRepo.listCategories(context.tenantId, context.establishmentId)
+        const products = await catalogRepo.listProductCategoryStates(context.tenantId, context.establishmentId)
+        const closure = buildCategoryClosure(categoryId, categories, products, input, context.userId)
+        const category = categories.find((c) => c.id === categoryId)
+        if (!category) throw fail.tenantMismatch()
+        await catalogRepo.closeCategory(context.tenantId, context.establishmentId, closure)
       }
     })
 

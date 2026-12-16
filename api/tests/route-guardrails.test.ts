@@ -498,6 +498,7 @@ test('une dépense exige un montant entier positif', async () => {
 test('la carte exige la permission de gestion et un prix entier', async () => {
   const app = await buildTestApp()
   await app.register(catalogRoutes, {
+    createCategory: async () => ({ id: RESOURCE_ID }),
     createProduct: async () => ({ id: RESOURCE_ID }),
     changeProductAvailability: async () => undefined,
     closeCategory: async () => undefined
