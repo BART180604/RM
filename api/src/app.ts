@@ -4,11 +4,13 @@ import fastifyJwt from '@fastify/jwt'
 import bcrypt from 'bcrypt'
 import Fastify from 'fastify'
 import { env } from './config/env'
+import { getPrismaClient } from './infrastructure/database/prisma-client'
 import { prisma } from './infrastructure/database/prisma'
 import {
   createInMemoryAuthRepository,
   previewOwnerSeed
 } from './infrastructure/identity/in-memory-auth-repository'
+import { createPrismaAuthRepository } from './infrastructure/identity/prisma-auth-repository'
 import { createJwtTokenIssuer } from './infrastructure/identity/jwt-token-issuer'
 import { identityRoutes } from './modules/identity/identity.routes'
 import {
@@ -21,6 +23,12 @@ import {
 import type { IdentityDependencies } from './modules/identity/identity.types'
 import { AppError } from './shared/errors/app-error'
 
+function shouldUsePrismaAuth(): boolean {
+  if (process.env.AUTH_DRIVER === 'memory') return false
+  if (process.env.AUTH_DRIVER === 'prisma') return true
+  return env.NODE_ENV !== 'test'
+}
+
 export async function buildApp() {
   const app = Fastify({
     logger: { level: env.NODE_ENV === 'production' ? 'warn' : 'info' },
@@ -30,10 +38,15 @@ export async function buildApp() {
   await app.register(fastifyJwt, { secret: env.JWT_SECRET })
   await app.register(fastifyCors, { origin: env.WEB_URL, credentials: true })
 
-  // Adaptateur en mémoire : comptes et sessions ne survivent pas au redémarrage.
-  const authRepository = createInMemoryAuthRepository(
-    await previewOwnerSeed(env.PREVIEW_OWNER_EMAIL, env.PREVIEW_OWNER_PASSWORD)
-  )
+  const authRepository = shouldUsePrismaAuth()
+    ? await (async () => {
+        const db = getPrismaClient()
+        const { ensurePreviewOwner } = await import('./infrastructure/identity/prisma-auth-repository')
+        await ensurePreviewOwner(db, env.PREVIEW_OWNER_EMAIL, env.PREVIEW_OWNER_PASSWORD, (password) => bcrypt.hash(password, 10))
+        return createPrismaAuthRepository(db)
+      })()
+    : createInMemoryAuthRepository(await previewOwnerSeed(env.PREVIEW_OWNER_EMAIL, env.PREVIEW_OWNER_PASSWORD))
+
   const identityDependencies: IdentityDependencies = {
     repository: authRepository,
     tokens: createJwtTokenIssuer(app),

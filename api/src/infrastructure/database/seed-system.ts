@@ -1,11 +1,13 @@
 import { PERMISSIONS, ROLE_PERMISSIONS } from '../../shared/authorization/permissions'
-import type { DatabaseClient } from './prisma-client'
+import type { Prisma, PrismaClient } from '../../../generated/prisma/client'
+
+type SeedDb = PrismaClient | Prisma.TransactionClient
 
 export const SYSTEM_ROLE_KEYS = ['OWNER', 'MANAGER', 'WAITER', 'COOK', 'COURIER', 'CASHIER'] as const
 export type SystemRoleKey = (typeof SYSTEM_ROLE_KEYS)[number]
 
 /** Idempotent : aligne le catalogue global de permissions. */
-export async function seedPermissions(db: DatabaseClient): Promise<void> {
+export async function seedPermissions(db: SeedDb): Promise<void> {
   for (const key of PERMISSIONS) {
     await db.permission.upsert({
       where: { key },
@@ -16,7 +18,8 @@ export async function seedPermissions(db: DatabaseClient): Promise<void> {
 }
 
 /** Idempotent : crée/alimente les rôles système d'un tenant. */
-export async function seedTenantSystemRoles(db: DatabaseClient, tenantId: string): Promise<void> {
+export async function seedTenantSystemRoles(db: SeedDb, tenantId: string): Promise<void> {
+  await seedPermissions(db)
   for (const roleKey of SYSTEM_ROLE_KEYS) {
     const role = await db.role.upsert({
       where: { tenantId_name: { tenantId, name: roleKey } },

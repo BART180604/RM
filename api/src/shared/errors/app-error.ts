@@ -36,5 +36,5 @@ export const fail = {
   idempotencyConflict: () => new AppError('IDEMPOTENCY_CONFLICT', 'Cette opération a déjà été traitée', 409),
   paymentNotConfirmed: () => new AppError('PAYMENT_NOT_CONFIRMED', 'Paiement non confirmé par le prestataire', 409),
   transition: (message: string) => new AppError('STATE_TRANSITION_FORBIDDEN', message, 409),
-  internal: () => new AppError('INTERNAL_ERROR', 'Erreur interne', 500)
+  internal: (message = 'Erreur interne') => new AppError('INTERNAL_ERROR', message, 500)
 }
