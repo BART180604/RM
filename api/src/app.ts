@@ -13,6 +13,17 @@ import { createPrismaCatalogRepository } from './infrastructure/catalog/prisma-c
 import { createPrismaOrderRepository } from './infrastructure/orders/prisma-order-repository'
 import { orderRoutes } from './modules/orders/orders.routes'
 import { applyTransition as applyOrderTransition, buildOrderDraft } from './modules/orders/orders.service'
+
+import { createPrismaPaymentRepository } from './infrastructure/payments/prisma-payment-repository'
+import { paymentRoutes } from './modules/payments/payments.routes'
+import {
+  assertPaymentAllocation,
+  buildPaymentDraft,
+  buildRefundDraft,
+  cancelPendingPayment,
+  confirmPayment as confirmPaymentRule,
+  confirmRefund as confirmRefundRule
+} from './modules/payments/payments.service'
 import { catalogRoutes } from './modules/catalog/catalog.routes'
 import {
   applyAvailabilityChange,
@@ -109,6 +120,7 @@ export async function buildApp() {
     const establishmentRepo = createPrismaEstablishmentRepository(db)
     const catalogRepo = createPrismaCatalogRepository(db)
     const orderRepo = createPrismaOrderRepository(db)
+    const paymentRepo = createPrismaPaymentRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -176,6 +188,50 @@ export async function buildApp() {
           context.userId
         )
         await orderRepo.applyTransition(context.tenantId, context.establishmentId, orderId, transition)
+      }
+    })
+
+    await app.register(paymentRoutes, {
+      recordPayment: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le paiement')
+        const draft = buildPaymentDraft(input, context)
+        const snapshot = await paymentRepo.getOrderPaymentSnapshot(context.tenantId, context.establishmentId, input.orderId)
+        if (!snapshot) throw fail.tenantMismatch()
+        assertPaymentAllocation(snapshot.totalCents, snapshot.confirmedCents, draft.amountCents)
+        return paymentRepo.createPayment(draft)
+      },
+      confirmPayment: async (paymentId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le paiement')
+        const payment = await paymentRepo.findPaymentById(context.tenantId, paymentId)
+        if (!payment) throw fail.tenantMismatch()
+        const confirmation = confirmPaymentRule(payment, input, context.userId)
+        await paymentRepo.confirmPayment(context.tenantId, context.establishmentId, paymentId, confirmation)
+      },
+      cancelPayment: async (paymentId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le paiement')
+        const payment = await paymentRepo.findPaymentById(context.tenantId, paymentId)
+        if (!payment) throw fail.tenantMismatch()
+        const cancellation = cancelPendingPayment(payment, input.reason, context.userId)
+        await paymentRepo.cancelPayment(context.tenantId, context.establishmentId, paymentId, cancellation)
+      },
+      refundPayment: async (paymentId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le paiement')
+        const found = await paymentRepo.getPaymentConfirmedAmount(context.tenantId, paymentId)
+        if (!found) throw fail.tenantMismatch()
+        // vérifie que le paiement appartient à l'établissement via la commande
+        const snapshot = await paymentRepo.getOrderPaymentSnapshot(context.tenantId, context.establishmentId, found.payment.orderId)
+        if (!snapshot) throw fail.tenantMismatch()
+        const draft = buildRefundDraft(found.payment, found.alreadyReservedCents, { ...input, paymentId }, context)
+        return paymentRepo.createRefund(draft)
+      },
+      confirmRefund: async (paymentId, refundId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour le paiement')
+        const payment = await paymentRepo.findPaymentById(context.tenantId, paymentId)
+        if (!payment) throw fail.tenantMismatch()
+        const refund = await paymentRepo.findRefundById(context.tenantId, refundId)
+        if (!refund || refund.paymentId !== paymentId) throw fail.tenantMismatch()
+        const confirmation = confirmRefundRule(refund, payment, input, context.userId)
+        await paymentRepo.confirmRefund(context.tenantId, context.establishmentId, refundId, confirmation)
       }
     })
 
