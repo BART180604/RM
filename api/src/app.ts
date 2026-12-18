@@ -25,6 +25,9 @@ import { createPrismaDeliveryRepository } from './infrastructure/deliveries/pris
 import { createPrismaExpenseRepository } from './infrastructure/expenses/prisma-expense-repository'
 import { createPrismaReservationRepository } from './infrastructure/reservations/prisma-reservation-repository'
 import { createPrismaCustomerRepository } from './infrastructure/customers/prisma-customer-repository'
+import { createPrismaServiceJournalReader } from './infrastructure/analytics/prisma-service-journal-reader'
+import { analyticsRoutes } from './modules/analytics/analytics.routes'
+import { buildServiceJournal } from './modules/analytics/analytics.service'
 import { customerRoutes } from './modules/customers/customers.routes'
 import { inventoryRoutes } from './modules/inventory/inventory.routes'
 import { productionRoutes } from './modules/production/production.routes'
@@ -183,6 +186,7 @@ export async function buildApp() {
     const expenseRepo = createPrismaExpenseRepository(db)
     const reservationRepo = createPrismaReservationRepository(db)
     const customerRepo = createPrismaCustomerRepository(db)
+    const serviceJournalReader = createPrismaServiceJournalReader(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -402,6 +406,23 @@ export async function buildApp() {
         return customers
           .filter((customer) => matchesCustomerQuery(customer, query.q))
           .slice(0, query.limit)
+      }
+    })
+
+    await app.register(analyticsRoutes, {
+      buildServiceJournal: async (day, context) => {
+        const tenant = await db.tenant.findFirst({
+          where: { id: context.tenantId },
+          select: { timezone: true }
+        })
+        if (!tenant) throw fail.tenantMismatch()
+        const input = await serviceJournalReader.read({
+          tenantId: context.tenantId,
+          establishmentId: context.establishmentId,
+          timeZone: tenant.timezone,
+          day
+        })
+        return buildServiceJournal(input, day)
       }
     })
 

@@ -15,6 +15,8 @@ import { createPrismaDeliveryRepository } from '../src/infrastructure/deliveries
 import { createPrismaExpenseRepository } from '../src/infrastructure/expenses/prisma-expense-repository'
 import { createPrismaReservationRepository } from '../src/infrastructure/reservations/prisma-reservation-repository'
 import { createPrismaCustomerRepository } from '../src/infrastructure/customers/prisma-customer-repository'
+import { createPrismaServiceJournalReader } from '../src/infrastructure/analytics/prisma-service-journal-reader'
+import { buildServiceJournal, serviceDay } from '../src/modules/analytics/analytics.service'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
 import { buildProductionPlan, confirmProductionPlan } from '../src/modules/production/production.service'
@@ -1307,6 +1309,163 @@ test('intégration DB (rollback): client créé, modifié, anonymisé sans suppr
 
       // isolation tenant
       assert.equal(await customerRepo.findCustomer('00000000-0000-0000-0000-00000000dead', second.id), null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): journal de service borné au tenant/établissement et au jour', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const orderRepo = createPrismaOrderRepository(tdb)
+      const reader = createPrismaServiceJournalReader(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Journal', slug: `jrn-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const annexe = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Annexe',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Journal User', email: `jrn-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const now = new Date()
+      const timeZone = 'Africa/Porto-Novo'
+      const day = serviceDay(now, timeZone)
+
+      const orderDraft = (establishmentId: string, key: string) => ({
+        tenantId: tenant.id,
+        establishmentId,
+        createdByUserId: user.id,
+        channel: 'DELIVERY' as const,
+        requestedFor: null,
+        notes: null,
+        currency: 'XOF' as const,
+        idempotencyKey: key,
+        lines: [{ productId: null, productNameSnapshot: 'Riz', variantNameSnapshot: null, unitPriceCents: 2500, quantity: 1, instruction: null, options: [], lineTotalCents: 2500 }],
+        subtotalCents: 2500,
+        discountCents: 0,
+        taxCents: 0,
+        tipCents: 0,
+        totalCents: 2500,
+        states: { orderState: 'CONFIRMED' as const, preparationState: 'TO_PREPARE' as const, fulfilmentState: 'TO_HAND_OVER' as const, paymentState: 'UNPAID' as const }
+      })
+      const order = await orderRepo.create(orderDraft(est.id, `jrn-order-${Date.now()}`))
+      // Une commande dans un autre établissement du même tenant ne doit pas compter.
+      await orderRepo.create(orderDraft(annexe.id, `jrn-order-annexe-${Date.now()}`))
+
+      const payment = await tdb.payment.create({
+        data: {
+          tenantId: tenant.id,
+          orderId: order.id,
+          method: 'CASH',
+          amountCents: 2500,
+          status: 'CONFIRMED',
+          createdById: user.id,
+          confirmedAt: now,
+          createdAt: now
+        }
+      })
+      await tdb.refund.create({
+        data: {
+          tenantId: tenant.id,
+          paymentId: payment.id,
+          orderId: order.id,
+          amountCents: 500,
+          reason: 'Retour client',
+          status: 'CONFIRMED',
+          createdById: user.id,
+          createdAt: now
+        }
+      })
+      await tdb.cashSession.create({
+        data: {
+          tenantId: tenant.id,
+          establishmentId: est.id,
+          openedById: user.id,
+          openingAmountCents: 10000,
+          openedAt: new Date(now.getTime() - 3_600_000),
+          closedAt: now,
+          expectedAmountCents: 12500,
+          countedAmountCents: 12400,
+          varianceCents: -100,
+          varianceReason: 'Erreur de rendu'
+        }
+      })
+
+      const input = await reader.read({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        timeZone,
+        day
+      })
+      const journal = buildServiceJournal(input, day)
+      assert.equal(journal.orders.confirmed, 1) // l'annexe est exclue
+      assert.equal(journal.orders.confirmedValueCents, 2500)
+      assert.equal(journal.payments.confirmedCents, 2500)
+      assert.equal(journal.payments.refundedCents, 500)
+      assert.equal(journal.payments.netConfirmedCents, 2000)
+      assert.equal(journal.cash.closed, 1)
+      assert.equal(journal.cash.varianceCents, -100)
+      assert.equal(journal.completeness.orders, true)
+      assert.equal(journal.completeness.payments, true)
+      assert.equal(journal.completeness.cash, true)
+      // Absence assumée : pas d'instantané de production ni de comptage valorisé.
+      assert.equal(journal.completeness.production, false)
+      assert.equal(journal.completeness.stock, false)
+
+      const emptyDay = '2000-01-01'
+      const empty = buildServiceJournal(
+        await reader.read({ tenantId: tenant.id, establishmentId: est.id, timeZone, day: emptyDay }),
+        emptyDay
+      )
+      assert.equal(empty.alerts[0]?.code, 'EMPTY_DAY')
+      assert.equal(empty.entries.length, 0)
+
+      // isolation tenant : un autre tenant ne voit pas cet établissement
+      await assert.rejects(
+        reader.read({ tenantId: '00000000-0000-0000-0000-00000000dead', establishmentId: est.id, timeZone, day }),
+        (e: unknown) => (e as { code?: string }).code === 'TENANT_MISMATCH'
+      )
+      // jour impossible : refus explicite, jamais une requête sur une date invalide
+      await assert.rejects(
+        reader.read({ tenantId: tenant.id, establishmentId: est.id, timeZone, day: '2026-02-31' }),
+        (e: unknown) => (e as { code?: string }).code === 'VALIDATION_ERROR'
+      )
 
       throw new Rollback('rollback')
     })
