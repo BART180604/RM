@@ -18,6 +18,22 @@ import { createPrismaPaymentRepository } from './infrastructure/payments/prisma-
 import { createPrismaCashRepository } from './infrastructure/cash/prisma-cash-repository'
 import { paymentRoutes } from './modules/payments/payments.routes'
 import { cashRoutes } from './modules/cash/cash.routes'
+
+import { createPrismaInventoryRepository } from './infrastructure/inventory/prisma-inventory-repository'
+import { createPrismaProductionRepository } from './infrastructure/production/prisma-production-repository'
+import { inventoryRoutes } from './modules/inventory/inventory.routes'
+import { productionRoutes } from './modules/production/production.routes'
+import {
+  applyStockMovement,
+  buildPhysicalCount,
+  buildStockMovement
+} from './modules/inventory/inventory.service'
+import {
+  buildProductionBatch,
+  buildProductionPlan,
+  confirmProductionPlan,
+  declareWaste
+} from './modules/production/production.service'
 import {
   assertNoOpenSession,
   buildCashSessionDraft,
@@ -130,6 +146,8 @@ export async function buildApp() {
     const orderRepo = createPrismaOrderRepository(db)
     const paymentRepo = createPrismaPaymentRepository(db)
     const cashRepo = createPrismaCashRepository(db)
+    const inventoryRepo = createPrismaInventoryRepository(db)
+    const productionRepo = createPrismaProductionRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -198,6 +216,41 @@ export async function buildApp() {
         )
         await orderRepo.applyTransition(context.tenantId, context.establishmentId, orderId, transition)
       }
+    })
+
+    await app.register(inventoryRoutes, {
+      recordMovement: async (input, context) => {
+        const draft = buildStockMovement(input, context)
+        const current = await inventoryRepo.findIngredientQuantity(context.tenantId, draft.ingredientId)
+        if (current === null) throw fail.tenantMismatch()
+        const next = applyStockMovement(current, draft)
+        return inventoryRepo.recordMovement(draft, current, next)
+      },
+      recordPhysicalCount: async (input, context) => {
+        const current = await inventoryRepo.findIngredientQuantity(context.tenantId, input.ingredientId)
+        if (current === null) throw fail.tenantMismatch()
+        const result = buildPhysicalCount(
+          { ...input, theoreticalQuantity: current },
+          context
+        )
+        if (result.movement === null) return { movementId: null }
+        const next = applyStockMovement(current, result.movement)
+        const recorded = await inventoryRepo.recordMovement(result.movement, current, next)
+        return { movementId: recorded.id }
+      }
+    })
+
+    await app.register(productionRoutes, {
+      createPlan: async (input, context) => productionRepo.createPlan(buildProductionPlan(input, context)),
+      confirmPlan: async (planId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la production')
+        const plan = await productionRepo.findPlan(context.tenantId, context.establishmentId, planId)
+        if (!plan) throw fail.tenantMismatch()
+        const confirmation = confirmProductionPlan(plan, input.targetQuantity, context.userId)
+        await productionRepo.confirmPlan(context.tenantId, context.establishmentId, planId, confirmation)
+      },
+      recordBatch: async (input, context) => productionRepo.recordBatch(buildProductionBatch(input, context)),
+      declareWaste: async (input, context) => productionRepo.declareWaste(declareWaste(input, context))
     })
 
     await app.register(cashRoutes, {

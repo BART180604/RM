@@ -280,6 +280,7 @@ model User {
   createdOrders       Order[]              @relation("OrderCreatedBy")
   statusChanges       OrderStatusHistory[]
   confirmedPlans      ProductionPlan[]     @relation("PlanConfirmedBy")
+  createdPlans        ProductionPlan[]     @relation("PlanCreatedBy")
   producedBatches     ProductionBatch[]    @relation("BatchProducedBy")
   declaredWaste       WasteRecord[]        @relation("WasteDeclaredBy")
   stockMovements      StockMovement[]      @relation("StockMovementActor")
@@ -587,12 +588,15 @@ model ProductionPlan {
   serviceDate       DateTime
   serviceLabel      String
   suggestedQuantity Int?
+  suggestionSources Json?
   targetQuantity    Int
   capacityLimit     Int?
   ingredientAlerts  Json?
   confirmedById     String?
   confirmedBy       User?             @relation("PlanConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
   confirmedAt       DateTime?
+  createdById       String?
+  createdBy         User?             @relation("PlanCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdAt         DateTime          @default(now())
   batches           ProductionBatch[]
 
@@ -697,22 +701,25 @@ model RecipeItem {
 }
 
 model StockMovement {
-  id              String            @id @default(uuid())
-  tenantId        String
-  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  establishmentId String
-  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
-  ingredientId    String
-  ingredient      Ingredient        @relation(fields: [ingredientId], references: [id])
-  type            StockMovementType
-  quantity        Int
-  reference       String?
-  note            String?
-  actorId         String?
-  actor           User?             @relation("StockMovementActor", fields: [actorId], references: [id], onDelete: SetNull)
-  createdAt       DateTime          @default(now())
+  id                 String            @id @default(uuid())
+  tenantId           String
+  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  establishmentId    String
+  establishment      Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  ingredientId       String
+  ingredient         Ingredient        @relation(fields: [ingredientId], references: [id])
+  type               StockMovementType
+  quantity           Int
+  source             String            @default("MANUAL")
+  correctsMovementId String?
+  reference          String?
+  note               String?
+  actorId            String?
+  actor              User?             @relation("StockMovementActor", fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt          DateTime          @default(now())
 
   @@index([tenantId, establishmentId, ingredientId, createdAt])
+  @@index([tenantId, correctsMovementId])
 }
 
 model Supplier {

@@ -9,7 +9,11 @@ import { createPrismaCatalogRepository } from '../src/infrastructure/catalog/pri
 import { createPrismaOrderRepository } from '../src/infrastructure/orders/prisma-order-repository'
 import { createPrismaPaymentRepository } from '../src/infrastructure/payments/prisma-payment-repository'
 import { createPrismaCashRepository } from '../src/infrastructure/cash/prisma-cash-repository'
+import { createPrismaInventoryRepository } from '../src/infrastructure/inventory/prisma-inventory-repository'
+import { createPrismaProductionRepository } from '../src/infrastructure/production/prisma-production-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
+import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
+import { buildProductionPlan, confirmProductionPlan } from '../src/modules/production/production.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
 
@@ -683,6 +687,130 @@ test('intégration DB (rollback): caisse ouverture/clôture + rattachement paiem
       // isolation tenant
       const cross = await cashRepo.findSessionById('00000000-0000-0000-0000-00000000dead', est.id, session.id)
       assert.equal(cross, null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): stock mouvement/comptage + production plan/lot/perte isolation tenant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const inventoryRepo = createPrismaInventoryRepository(tdb)
+      const productionRepo = createPrismaProductionRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Stock', slug: `stock-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Stock User', email: `stock-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const context = { tenantId: tenant.id, establishmentId: est.id, userId: user.id }
+
+      // stock
+      const ingredient = await tdb.ingredient.create({
+        data: { tenantId: tenant.id, name: 'Riz', unit: 'kg', quantityOnHand: 0, alertThreshold: 1, costPerUnitCents: 500 }
+      })
+      const intakeDraft = buildStockMovement(
+        { ingredientId: ingredient.id, type: 'INTAKE', quantity: 10, reason: 'Livraison' },
+        context
+      )
+      const intakeCurrent = await inventoryRepo.findIngredientQuantity(tenant.id, ingredient.id)
+      assert.equal(intakeCurrent, 0)
+      await inventoryRepo.recordMovement(intakeDraft, 0, applyStockMovement(0, intakeDraft))
+      assert.equal(await inventoryRepo.findIngredientQuantity(tenant.id, ingredient.id), 10)
+
+      const lossDraft = buildStockMovement(
+        { ingredientId: ingredient.id, type: 'LOSS', quantity: 2, reason: 'Perte constatée' },
+        context
+      )
+      await inventoryRepo.recordMovement(lossDraft, 10, applyStockMovement(10, lossDraft))
+      assert.equal(await inventoryRepo.findIngredientQuantity(tenant.id, ingredient.id), 8)
+
+      // isolation ingrédient
+      assert.equal(await inventoryRepo.findIngredientQuantity('00000000-0000-0000-0000-00000000dead', ingredient.id), null)
+
+      // production (produit + catégorie)
+      const category = await tdb.category.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, name: 'Plats', sortOrder: 1, isOpen: true },
+        select: { id: true }
+      })
+      const product = await tdb.product.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, categoryId: category.id, name: 'Attiéké', priceCents: 2500 },
+        select: { id: true }
+      })
+
+      const planDraft = buildProductionPlan(
+        {
+          productId: product.id,
+          serviceDate: '2026-12-19',
+          serviceLabel: 'Déjeuner',
+          targetQuantity: 12,
+          suggestedQuantity: 10,
+          suggestionSources: ['ventes']
+        },
+        context
+      )
+      const plan = await productionRepo.createPlan(planDraft)
+      const foundPlan = await productionRepo.findPlan(tenant.id, est.id, plan.id)
+      assert.ok(foundPlan)
+      const confirmation = confirmProductionPlan(foundPlan!, 12, user.id)
+      await productionRepo.confirmPlan(tenant.id, est.id, plan.id, confirmation)
+      const confirmed = await productionRepo.findPlan(tenant.id, est.id, plan.id)
+      assert.ok(confirmed?.confirmedAt)
+
+      const batch = await productionRepo.recordBatch({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        planId: plan.id,
+        productId: product.id,
+        producedQuantity: 12,
+        preparedAt: new Date(),
+        bestBeforeAt: new Date(Date.now() + 86_400_000),
+        producedByUserId: user.id,
+        createdAt: new Date()
+      })
+      const waste = await productionRepo.declareWaste({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        productId: product.id,
+        batchId: batch.id,
+        quantity: 1,
+        reason: 'OVERPRODUCTION',
+        estimatedValueCents: 2500,
+        declaredByUserId: user.id,
+        declaredAt: new Date()
+      })
+      assert.ok(batch.id)
+      assert.ok(waste.id)
+
+      // isolation plan
+      assert.equal(await productionRepo.findPlan('00000000-0000-0000-0000-00000000dead', est.id, plan.id), null)
 
       throw new Rollback('rollback')
     })
