@@ -793,6 +793,344 @@
     }
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Micro-interactions (ADR-0013). CSS d'abord ; le JS ne sert que pour
+     l'état (cœur, interrupteur, maintien) et la vitesse du pointeur.     */
+  /* ------------------------------------------------------------------ */
+
+  /* Cœur liquide : remplissage depuis la base + onde. */
+  .motion-heart {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    height: 2rem;
+    width: 2rem;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    transition:
+      color 180ms ease,
+      transform 180ms var(--ease-editorial-token);
+  }
+
+  .motion-heart:hover {
+    color: var(--brand-accent);
+    transform: scale(1.08);
+  }
+
+  .motion-heart.is-active {
+    color: var(--brand-accent);
+  }
+
+  .menu-vitrine-card > .motion-heart {
+    position: absolute;
+    z-index: 10;
+    top: 0.7rem;
+    left: 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-primary) 88%, transparent);
+  }
+
+  .motion-heart__svg {
+    position: relative;
+    z-index: 1;
+    height: 1.25rem;
+    width: 1.25rem;
+    overflow: visible;
+  }
+
+  .motion-heart__outline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .motion-heart__fill {
+    fill: currentColor;
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+  }
+
+  .motion-heart.is-active .motion-heart__fill {
+    opacity: 1;
+    transform: scaleY(1);
+    animation: heart-fill 520ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+
+  .motion-heart__wave {
+    position: absolute;
+    height: 0.8rem;
+    width: 0.8rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    opacity: 0;
+  }
+
+  .motion-heart.is-active .motion-heart__wave {
+    animation: heart-wave 520ms ease-out both;
+  }
+
+  @keyframes heart-fill {
+    0% {
+      opacity: 0.4;
+      transform: scaleY(0);
+    }
+    55% {
+      opacity: 1;
+      transform: scaleY(1.12);
+    }
+    100% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes heart-wave {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    35% {
+      opacity: 0.5;
+      transform: scale(1.6);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+
+  /* Interrupteur : le curseur glisse, l'état reste lisible sans couleur. */
+  .motion-switch {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 1.6rem;
+    width: 2.9rem;
+  }
+
+  .motion-switch__input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .motion-switch__track {
+    position: relative;
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink-soft) 42%, var(--surface));
+    transition: background-color 220ms ease;
+  }
+
+  .motion-switch__thumb {
+    position: absolute;
+    top: 0.18rem;
+    left: 0.18rem;
+    height: 1.24rem;
+    width: 1.24rem;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 22%);
+    transition: left 260ms var(--ease-editorial-token);
+  }
+
+  .motion-switch__input:checked + .motion-switch__track {
+    background: var(--forest);
+  }
+
+  .motion-switch__input:checked + .motion-switch__track .motion-switch__thumb {
+    left: 1.48rem;
+  }
+
+  .motion-switch__input:focus-visible + .motion-switch__track {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* Onglets : le repère part en premier, l'icône et le texte suivent. */
+  .motion-tab .motion-tab__lead {
+    transition-delay: 0ms;
+  }
+
+  .motion-tab .motion-tab__follow {
+    transition-delay: 70ms;
+  }
+
+  /* Recherche qui s'ouvre au focus et reste ouverte tant qu'elle contient du texte. */
+  .motion-search input {
+    transition:
+      width 280ms var(--ease-editorial-token),
+      max-width 280ms var(--ease-editorial-token);
+  }
+
+  .motion-search:focus-within input,
+  .motion-search:has(input:not(:placeholder-shown)) input {
+    width: 16rem;
+    max-width: 58vw;
+  }
+
+  /* Menu mobile : ouverture depuis le bouton « Plus », en bas à droite. */
+  .motion-menu-origin {
+    transform-origin: bottom right;
+    animation: menu-origin-open 260ms var(--ease-editorial-token) both;
+  }
+
+  @keyframes menu-origin-open {
+    from {
+      opacity: 0;
+      transform: perspective(700px) rotateX(10deg) scale(0.96) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Squelettes : bandeau de chargement, sans pulse généralisé. */
+  .motion-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-muted);
+  }
+
+  .motion-skeleton::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--surface) 78%, transparent),
+      transparent
+    );
+    animation: skeleton-sweep 1400ms ease-in-out var(--skeleton-delay, 0ms) infinite;
+  }
+
+  @keyframes skeleton-sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Bouton d'envoi : le libellé cède la place à une barre, puis revient. */
+  .motion-submit {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .motion-submit__label,
+  .motion-submit__icon {
+    position: relative;
+    z-index: 1;
+    transition:
+      opacity 160ms ease,
+      transform 200ms var(--ease-editorial-token);
+  }
+
+  .motion-submit__bar {
+    position: absolute;
+    z-index: 0;
+    top: 28%;
+    right: 14%;
+    bottom: 28%;
+    left: 14%;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 32%, transparent);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .motion-submit[data-pending="true"] .motion-submit__label,
+  .motion-submit[data-pending="true"] .motion-submit__icon {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  .motion-submit[data-pending="true"] .motion-submit__bar {
+    opacity: 1;
+    animation: submit-progress 900ms ease-in-out infinite;
+  }
+
+  @keyframes submit-progress {
+    0% {
+      transform: scaleX(0);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Maintien pour confirmer une suppression. */
+  .motion-hold {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .motion-hold__progress {
+    position: absolute;
+    z-index: 0;
+    inset: 0 auto 0 0;
+    width: 100%;
+    background: color-mix(in srgb, currentColor 28%, transparent);
+    opacity: 0.7;
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .motion-hold[data-holding="true"] .motion-hold__progress {
+    animation: hold-progress var(--hold-duration, 900ms) linear forwards;
+  }
+
+  @keyframes hold-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Bouton magnétique : déplacement limité, piloté par CSS variables. */
+  .motion-magnetic {
+    display: inline-flex;
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .motion-magnetic:hover {
+    transition-duration: 90ms;
+  }
+
+  /* Tilt selon la vitesse du pointeur (pas selon sa seule position). */
+  .motion-tilt {
+    width: 100%;
+    perspective: 700px;
+  }
+
+  .motion-tilt__surface {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ts, 1));
+    transform-style: preserve-3d;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .motion-tilt:hover .motion-tilt__surface {
+    transition-duration: 80ms;
+  }
+
   .page-reveal__item {
     opacity: 0;
     animation: dashboard-rise 560ms var(--ease-editorial-token) both;
@@ -2124,6 +2462,10 @@
   .app-route-enter,
   .motion-fade-sweep,
   .motion-unfold,
+  .motion-menu-origin,
+  .motion-heart__fill,
+  .motion-magnetic,
+  .motion-tilt__surface,
   .command-palette__backdrop,
   .command-palette__panel,
   .mobile-more__panel,
@@ -2161,8 +2503,18 @@
     clip-path: none !important;
   }
 
-  .brand-curtain {
+  .brand-curtain,
+  .motion-heart__wave,
+  .motion-skeleton::after,
+  .motion-submit__bar,
+  .motion-hold__progress {
     display: none !important;
+  }
+
+  .motion-submit[data-pending="true"] .motion-submit__label,
+  .motion-submit[data-pending="true"] .motion-submit__icon {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

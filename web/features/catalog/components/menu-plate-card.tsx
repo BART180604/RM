@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRightIcon, PencilIcon, StarIcon } from "@/shared/components/icons";
+import { LiquidHeart } from "@/shared/components/ui/liquid-heart";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 import { availabilityLabel } from "../services/menu-rules";
 import type { CatalogItem } from "../types/catalog.types";
@@ -25,19 +26,15 @@ export function MenuPlateCard({
       className="menu-vitrine-card"
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
-      <button
-        type="button"
-        onClick={() => onToggleFeatured(item.id)}
-        aria-pressed={featured}
-        aria-label={
+      <LiquidHeart
+        active={featured}
+        onToggle={() => onToggleFeatured(item.id)}
+        label={
           featured
-            ? `Retirer ${item.name} de la une`
-            : `Épingler ${item.name} à la une`
+            ? `Retirer ${item.name} des coups de cœur`
+            : `Ajouter ${item.name} aux coups de cœur`
         }
-        className={`menu-vitrine-card__star ${featured ? "is-featured" : ""}`}
-      >
-        <StarIcon className="h-4 w-4" />
-      </button>
+      />
 
       <Link
         href={`/menu/${item.id}`}

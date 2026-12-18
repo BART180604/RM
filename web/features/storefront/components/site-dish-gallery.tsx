@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { VelocityTilt } from "@/shared/components/ui/velocity-tilt";
 import { SiteImage } from "./site-image";
 
 /** Galerie du plat public : image principale et vignettes interchangeables. */
@@ -18,12 +19,14 @@ export function SiteDishGallery({
 
   return (
     <div className="site-dish-gallery">
-      <SiteImage
-        path={current}
-        alt={`Photo de ${name}`}
-        monogram={monogram}
-        className="site-dish-gallery__main motion-unfold"
-      />
+      <VelocityTilt>
+        <SiteImage
+          path={current}
+          alt={`Photo de ${name}`}
+          monogram={monogram}
+          className="site-dish-gallery__main motion-unfold"
+        />
+      </VelocityTilt>
       {images.length > 1 ? (
         <div className="site-dish-gallery__thumbs" role="group" aria-label={`Photos de ${name}`}>
           {images.map((path, index) => (

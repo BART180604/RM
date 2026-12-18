@@ -1,15 +1,18 @@
+import { Skeleton } from "@/shared/components/ui/skeleton";
+
 export default function SiteLoading() {
   return (
     <div className="min-h-screen bg-canvas px-6 py-16" aria-busy="true" aria-live="polite">
       <div className="mx-auto max-w-5xl space-y-4">
-        <div className="h-3 w-24 animate-pulse rounded-pill bg-surface-secondary motion-reduce:animate-none" />
-        <div className="h-14 w-2/3 animate-pulse rounded-2xl bg-surface-secondary motion-reduce:animate-none" />
-        <div className="h-4 w-1/2 animate-pulse rounded-pill bg-surface-secondary motion-reduce:animate-none" />
+        <Skeleton className="h-3 w-24 rounded-pill" />
+        <Skeleton className="h-14 w-2/3 rounded-2xl" delay={80} />
+        <Skeleton className="h-4 w-1/2 rounded-pill" delay={140} />
         <div className="grid gap-4 pt-10 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((index) => (
-            <div
+            <Skeleton
               key={index}
-              className="h-56 animate-pulse rounded-2xl border border-border bg-surface motion-reduce:animate-none"
+              className="h-56 rounded-2xl border border-border"
+              delay={index * 90 + 200}
             />
           ))}
         </div>

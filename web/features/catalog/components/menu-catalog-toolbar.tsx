@@ -26,7 +26,7 @@ export function MenuCatalogToolbar({
 }) {
   return (
     <div className="menu-vitrine-toolbar">
-      <label className="menu-vitrine-search">
+      <label className="menu-vitrine-search motion-search">
         <span className="sr-only">Rechercher un plat</span>
         <SearchIcon className="h-4 w-4 shrink-0 text-ink-soft" />
         <input

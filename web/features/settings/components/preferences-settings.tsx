@@ -20,6 +20,7 @@ import {
   LedgerSection,
   SignalStrip,
 } from "@/shared/components/ui";
+import { ToggleSwitch } from "@/shared/components/ui/toggle-switch";
 
 const modeDescriptions: Record<SettingsMode, string> = {
   INDEPENDANT:
@@ -125,12 +126,7 @@ export function OperationalPreferences() {
                       active ? "border-forest bg-sage-pale/50" : "border-border bg-surface"
                     }`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={active}
-                      onChange={() => updateModule(module)}
-                      className="h-5 w-5 accent-[var(--forest)]"
-                    />
+                    <ToggleSwitch checked={active} onChange={() => updateModule(module)} />
                     <span>
                       <span className="block text-sm font-semibold text-ink">
                         {moduleLabels[module]}

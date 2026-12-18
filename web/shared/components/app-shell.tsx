@@ -10,6 +10,7 @@ import { navItems, navigationSections, type NavItem } from "@/shared/lib/navigat
 import { ActivityBell } from "./activity-bell";
 import { MobileAccountPanel, ProfileMenu } from "./account-controls";
 import { CommandPalette } from "./command-palette";
+import { MagneticButton } from "./ui/magnetic-button";
 import { ShellTour } from "./shell-tour";
 import {
   ChevronLeftIcon,
@@ -114,7 +115,7 @@ function MobileNavItem({
   onNavigate: () => void;
 }) {
   const Icon = item.icon;
-  const className = `group flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors duration-quick ${
+  const className = `motion-tab group flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors duration-quick ${
     active ? "text-brand" : "text-ink-soft hover:text-ink"
   }`;
 
@@ -130,19 +131,19 @@ function MobileNavItem({
   return (
     <Link href={item.href} className={className} aria-current={active ? "page" : undefined} onClick={onNavigate}>
       <span
-        className={`flex h-7 w-12 items-center justify-center rounded-pill transition-all duration-ui ease-editorial ${
+        className={`motion-tab__lead flex h-7 w-12 items-center justify-center rounded-pill transition-all duration-ui ease-editorial ${
           active
             ? "bg-brand-tint shadow-[inset_0_0_0_1px_rgba(156,71,43,0.18)]"
             : "group-hover:bg-surface-muted"
         }`}
       >
         <Icon
-          className={`h-5 w-5 transition-transform duration-ui ease-editorial ${
+          className={`motion-tab__follow h-5 w-5 transition-transform duration-ui ease-editorial ${
             active ? "-translate-y-0.5 scale-105" : "group-hover:-translate-y-0.5"
           }`}
         />
       </span>
-      <span>{item.label}</span>
+      <span className="motion-tab__follow transition-transform duration-ui ease-editorial">{item.label}</span>
     </Link>
   );
 }
@@ -437,7 +438,9 @@ export function AppShell({
       </div>
 
       {primaryAction && pathname !== "/tableau-de-bord" && !pathname.startsWith("/menu") ? (
-        <div className="fixed bottom-24 right-4 z-40 lg:hidden">{primaryAction}</div>
+        <div className="fixed bottom-24 right-4 z-40 lg:hidden">
+          <MagneticButton>{primaryAction}</MagneticButton>
+        </div>
       ) : null}
 
       <nav
@@ -447,7 +450,7 @@ export function AppShell({
         {moreOpen ? (
           <div
             id="mobile-more-menu"
-            className="mobile-more__panel max-h-[70vh] overflow-y-auto border-b border-border bg-canvas px-4 py-3"
+            className="mobile-more__panel motion-menu-origin max-h-[70vh] overflow-y-auto border-b border-border bg-canvas px-4 py-3"
           >
             <div className="mb-3 flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">Tous les écrans</p>

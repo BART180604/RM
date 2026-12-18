@@ -221,9 +221,16 @@ export function SignupForm() {
         </div>
       </div>
 
-      <button type="submit" disabled={!canSubmit} className="login-submit">
-        {pending ? "Création…" : "Créer mon espace"}
-        <ArrowRightIcon className="h-4 w-4" />
+      <button
+        type="submit"
+        disabled={!canSubmit}
+        data-pending={pending}
+        aria-busy={pending}
+        className="login-submit motion-submit"
+      >
+        <span className="motion-submit__bar" aria-hidden="true" />
+        <span className="motion-submit__label">{pending ? "Création…" : "Créer mon espace"}</span>
+        <ArrowRightIcon className="motion-submit__icon h-4 w-4" />
       </button>
     </form>
   );

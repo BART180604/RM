@@ -204,9 +204,16 @@ export function LoginForm({ nextPath }: { nextPath?: string | null }) {
         </p>
       ) : null}
 
-      <button type="submit" disabled={!canSubmit} className="login-submit">
-        {pending ? "Connexion…" : "Se connecter"}
-        <ArrowRightIcon className="h-4 w-4" />
+      <button
+        type="submit"
+        disabled={!canSubmit}
+        data-pending={pending}
+        aria-busy={pending}
+        className="login-submit motion-submit"
+      >
+        <span className="motion-submit__bar" aria-hidden="true" />
+        <span className="motion-submit__label">{pending ? "Connexion…" : "Se connecter"}</span>
+        <ArrowRightIcon className="motion-submit__icon h-4 w-4" />
       </button>
     </form>
   );

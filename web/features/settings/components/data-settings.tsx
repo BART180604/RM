@@ -17,6 +17,7 @@ import {
   StatusBadge,
   TextField,
 } from "@/shared/components/ui";
+import { HoldConfirmButton } from "@/shared/components/ui/hold-confirm-button";
 
 const legalLinks = [
   { href: "/confidentialite", label: "Politique de confidentialité" },
@@ -168,15 +169,19 @@ export function DataSettings() {
               placeholder="SUPPRIMER"
               autoComplete="off"
             />
-            <Button
-              type="button"
-              variant="terracotta"
-              onClick={deleteData}
+            <HoldConfirmButton
+              onConfirm={deleteData}
               disabled={!canDelete || isWorking}
+              holdDuration={900}
+              aria-describedby="data-delete-hold-hint"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border-2 border-brand bg-brand px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-55"
             >
               <SyncIcon className="h-5 w-5" />
-              {isWorking ? "Effacement…" : "Effacer et repartir à zéro"}
-            </Button>
+              {isWorking ? "Effacement…" : "Maintenir pour effacer"}
+            </HoldConfirmButton>
+            <p id="data-delete-hold-hint" className="text-xs font-semibold text-danger-ink sm:col-start-2">
+              Maintenez le bouton environ une seconde. Relâcher avant la fin annule l&apos;effacement.
+            </p>
           </div>
         </div>
         {error ? (
