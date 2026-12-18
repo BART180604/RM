@@ -13,6 +13,11 @@ export interface RefreshRequest {
   refreshToken: string
 }
 
+export interface AcceptInvitationInput {
+  token: string
+  password: string
+}
+
 export interface UserMembership {
   tenantId: string
   establishmentId: string | null
@@ -93,6 +98,14 @@ export interface AuthRepository {
   createSession(input: NewSessionInput): Promise<void>
   findSessionByRefreshHash(hash: string): Promise<RefreshSessionRecord | null>
   revokeSession(sessionId: string, revokedAt: Date): Promise<void>
+  findInvitation(tokenHash: string, now: Date): Promise<{ userId: string } | null>
+  /** Active l'invitation si elle est toujours valide et renvoie le compte chargé. */
+  activateInvitation(
+    userId: string,
+    tokenHash: string,
+    passwordHash: string,
+    now: Date
+  ): Promise<AuthenticatedUser | null>
 }
 
 export interface TokenIssuer {
@@ -106,7 +119,7 @@ export interface IdentityDependencies {
   tokens: TokenIssuer
   verifyPassword(password: string, hash: string): Promise<boolean>
   hashPassword(password: string): Promise<string>
-  hashRefreshToken(token: string): Promise<string>
+  hashToken(token: string): Promise<string>
   now?: () => Date
   newId?: () => string
 }

@@ -237,6 +237,42 @@ export function createPrismaAuthRepository(db: PrismaClient): AuthRepository {
 
     async revokeSession(sessionId: string, revokedAt: Date): Promise<void> {
       await db.session.updateMany({ where: { id: sessionId, revokedAt: null }, data: { revokedAt } })
+    },
+
+    async findInvitation(tokenHash: string, now: Date): Promise<{ userId: string } | null> {
+      const user = await db.user.findFirst({
+        where: {
+          activationTokenHash: tokenHash,
+          activationExpiresAt: { gt: now },
+          isDisabled: false
+        },
+        select: { id: true }
+      })
+      return user ? { userId: user.id } : null
+    },
+
+    async activateInvitation(
+      userId: string,
+      tokenHash: string,
+      passwordHash: string,
+      now: Date
+    ): Promise<AuthenticatedUser | null> {
+      const updated = await db.user.updateMany({
+        where: {
+          id: userId,
+          activationTokenHash: tokenHash,
+          activationExpiresAt: { gt: now },
+          isDisabled: false
+        },
+        data: {
+          passwordHash,
+          mustChangePassword: false,
+          activationTokenHash: null,
+          activationExpiresAt: null
+        }
+      })
+      if (updated.count === 0) return null
+      return loadUser(db, { id: userId })
     }
   }
 }

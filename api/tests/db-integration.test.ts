@@ -16,6 +16,7 @@ import { createPrismaExpenseRepository } from '../src/infrastructure/expenses/pr
 import { createPrismaReservationRepository } from '../src/infrastructure/reservations/prisma-reservation-repository'
 import { createPrismaCustomerRepository } from '../src/infrastructure/customers/prisma-customer-repository'
 import { createPrismaServiceJournalReader } from '../src/infrastructure/analytics/prisma-service-journal-reader'
+import { createPrismaAuthRepository } from '../src/infrastructure/identity/prisma-auth-repository'
 import { buildServiceJournal, serviceDay } from '../src/modules/analytics/analytics.service'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
@@ -1466,6 +1467,110 @@ test('intégration DB (rollback): journal de service borné au tenant/établisse
         reader.read({ tenantId: tenant.id, establishmentId: est.id, timeZone, day: '2026-02-31' }),
         (e: unknown) => (e as { code?: string }).code === 'VALIDATION_ERROR'
       )
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): invitation activée une seule fois et jamais pour un compte existant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const userRepo = createPrismaUserRepository(tdb)
+      const authRepo = createPrismaAuthRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Invitation', slug: `inv-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const inviter = await tdb.user.create({ data: { name: 'Patron', email: `patron-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const now = new Date()
+      const expiresAt = new Date(now.getTime() + 3_600_000)
+      const email = `invite-${Date.now()}@example.test`
+
+      const invitation = await userRepo.invite({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        name: 'Invité',
+        email,
+        phone: null,
+        role: 'WAITER',
+        status: 'ACTIVE',
+        mustChangePassword: true,
+        invitedByUserId: inviter.id,
+        invitedAt: now,
+        activationTokenHash: 'activation-hash-1',
+        activationExpiresAt: expiresAt
+      })
+      assert.equal(invitation.activationRequired, true)
+
+      assert.equal((await authRepo.findInvitation('activation-hash-1', now))?.userId, invitation.userId)
+      assert.equal(
+        await authRepo.findInvitation('activation-hash-1', new Date(expiresAt.getTime() + 1)),
+        null
+      )
+      assert.equal(await authRepo.findInvitation('autre-hash', now), null)
+
+      const activated = await authRepo.activateInvitation(
+        invitation.userId,
+        'activation-hash-1',
+        'bcrypt-hash-activation',
+        now
+      )
+      assert.equal(activated?.id, invitation.userId)
+      assert.equal(activated?.memberships.length, 1)
+      assert.equal(activated?.memberships[0]?.tenantId, tenant.id)
+
+      // Usage unique : le jeton ne peut pas resservir.
+      assert.equal(await authRepo.findInvitation('activation-hash-1', now), null)
+      assert.equal(
+        await authRepo.activateInvitation(invitation.userId, 'activation-hash-1', 'autre', now),
+        null
+      )
+
+      // Un compte déjà existant n'est pas réactivé par une nouvelle invitation.
+      const second = await userRepo.invite({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        name: 'Invité',
+        email,
+        phone: null,
+        role: 'CASHIER',
+        status: 'ACTIVE',
+        mustChangePassword: true,
+        invitedByUserId: inviter.id,
+        invitedAt: now,
+        activationTokenHash: 'activation-hash-2',
+        activationExpiresAt: expiresAt
+      })
+      assert.equal(second.activationRequired, false)
+      assert.equal(second.userId, invitation.userId)
 
       throw new Rollback('rollback')
     })

@@ -13,6 +13,7 @@ import type {
   MembershipRoleChange,
   MembershipSuspension,
   UserInvitationDraft,
+  UserInvitationResult,
   UserProfileUpdate
 } from '../../modules/users/users.types'
 
@@ -21,7 +22,7 @@ export interface UserRepository {
   countActiveOwners(tenantId: string): Promise<number>
   findUserIdentityById(tenantId: string, userId: string): Promise<{ id: string; name: string; email: string | null; phone: string | null } | null>
   listUserIdentities(tenantId: string): Promise<Array<{ email: string | null; phone: string | null }>>
-  invite(draft: UserInvitationDraft): Promise<{ id: string }>
+  invite(draft: UserInvitationDraft): Promise<UserInvitationResult>
   updateProfile(tenantId: string, userId: string, update: UserProfileUpdate): Promise<void>
   suspendMembership(tenantId: string, membershipId: string, _suspension: MembershipSuspension): Promise<void>
   reactivateMembership(tenantId: string, membershipId: string, _reactivation: MembershipReactivation): Promise<void>
@@ -104,6 +105,7 @@ export function createPrismaUserRepository(db: Db): UserRepository {
             user = await tx.user.findUnique({ where: { phone: draft.phone }, select: { id: true, email: true, phone: true } })
           }
 
+          let activationRequired = false
           if (!user) {
             const unusableHash = await bcrypt.hash(randomBytes(32).toString('hex'), 10)
             user = await tx.user.create({
@@ -113,10 +115,13 @@ export function createPrismaUserRepository(db: Db): UserRepository {
                 phone: draft.phone,
                 passwordHash: unusableHash,
                 mustChangePassword: true,
+                activationTokenHash: draft.activationTokenHash,
+                activationExpiresAt: draft.activationExpiresAt,
                 isDisabled: false
               },
               select: { id: true, email: true, phone: true }
             })
+            activationRequired = true
           } else {
             if (draft.email && user.email && draft.email !== user.email) throw fail.conflict('Un utilisateur porte déjà cet e-mail')
             if (draft.phone && user.phone && draft.phone !== user.phone) throw fail.conflict('Un utilisateur porte déjà ce téléphone')
@@ -131,7 +136,7 @@ export function createPrismaUserRepository(db: Db): UserRepository {
           }
           if (existingMembership) {
             await tx.membership.update({ where: { id: existingMembership.id }, data: { status: 'ACTIVE', revokedAt: null } })
-            return { id: existingMembership.id }
+            return { id: existingMembership.id, userId: user.id, activationRequired }
           }
 
           const membership = await tx.membership.create({
@@ -144,7 +149,7 @@ export function createPrismaUserRepository(db: Db): UserRepository {
             },
             select: { id: true }
           })
-          return { id: membership.id }
+          return { id: membership.id, userId: user.id, activationRequired }
         })
       } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

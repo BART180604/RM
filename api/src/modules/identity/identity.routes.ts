@@ -3,8 +3,14 @@ import { authenticate } from '../../shared/authorization/authenticate'
 import { requireTenant } from '../../shared/authorization/context'
 import { fail } from '../../shared/errors/app-error'
 import { parseOrThrow } from '../../shared/validation/schemas'
-import { credentialsSchema, refreshRequestSchema, registerSchema } from './identity.schema'
+import {
+  acceptInvitationSchema,
+  credentialsSchema,
+  refreshRequestSchema,
+  registerSchema
+} from './identity.schema'
 import type {
+  AcceptInvitationInput,
   Credentials,
   IdentityUserView,
   RefreshRequest,
@@ -18,6 +24,7 @@ export interface IdentityServicePort {
   login(credentials: Credentials): Promise<TokenPair>
   refresh(request: RefreshRequest): Promise<TokenPair>
   logout(request: RefreshRequest): Promise<void>
+  acceptInvitation(input: AcceptInvitationInput): Promise<TokenPair>
 }
 
 export async function identityRoutes(app: FastifyInstance, service: IdentityServicePort): Promise<void> {
@@ -48,5 +55,9 @@ export async function identityRoutes(app: FastifyInstance, service: IdentityServ
   app.post('/auth/logout', async (request, reply) => {
     await service.logout(parseOrThrow(refreshRequestSchema, request.body))
     return reply.code(204).send()
+  })
+
+  app.post('/auth/invitations/accept', async (request) => {
+    return service.acceptInvitation(parseOrThrow(acceptInvitationSchema, request.body))
   })
 }

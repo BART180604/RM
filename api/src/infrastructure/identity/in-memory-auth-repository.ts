@@ -64,6 +64,13 @@ export function createInMemoryAuthRepository(
       if (session) {
         sessions.set(sessionId, { ...session, revokedAt })
       }
+    },
+    // Aucune invitation n'est créée par ce dépôt de développement.
+    async findInvitation() {
+      return null
+    },
+    async activateInvitation() {
+      return null
     }
   }
 }

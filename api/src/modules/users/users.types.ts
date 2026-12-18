@@ -37,6 +37,15 @@ export interface UserInvitationDraft {
   mustChangePassword: true
   invitedByUserId: string
   invitedAt: Date
+  activationTokenHash: string
+  activationExpiresAt: Date
+}
+
+export interface UserInvitationResult {
+  id: string
+  userId: string
+  /** Vrai seulement si le compte vient d'être créé et attend son activation. */
+  activationRequired: boolean
 }
 
 export interface UserIdentityRecord {
@@ -109,7 +118,7 @@ export interface UserProfileUpdate {
 }
 
 export interface UserPersistencePort {
-  invite(draft: UserInvitationDraft): Promise<{ id: string }>
+  invite(draft: UserInvitationDraft): Promise<UserInvitationResult>
   updateProfile(tenantId: string, userId: string, update: UserProfileUpdate): Promise<void>
   suspendMembership(tenantId: string, membershipId: string, suspension: MembershipSuspension): Promise<void>
   reactivateMembership(tenantId: string, membershipId: string, reactivation: MembershipReactivation): Promise<void>

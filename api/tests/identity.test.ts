@@ -5,6 +5,7 @@ import { tenantContextFromClaims } from '../src/shared/authorization/tokens'
 import { parseOrThrow } from '../src/shared/validation/schemas'
 import { credentialsSchema } from '../src/modules/identity/identity.schema'
 import {
+  acceptInvitation,
   assertSessionActive,
   login,
   logout,
@@ -41,6 +42,9 @@ function makeUser(overrides: Partial<AuthenticatedUser> = {}): AuthenticatedUser
 function makeDeps(user = makeUser()) {
   const sessions = new Map<string, RefreshSessionRecord>()
   const ids = [SESSION_ONE, SESSION_TWO]
+  const invitations = new Map([
+    ['hash:jeton-valide', { userId: user.id, expiresAt: new Date(NOW.getTime() + 3_600_000) }]
+  ])
   const deps: IdentityDependencies = {
     repository: {
       findUserByEmail: async (email) => (email === user.email ? user : null),
@@ -61,6 +65,20 @@ function makeDeps(user = makeUser()) {
         if (session) {
           session.revokedAt = revokedAt
         }
+      },
+      findInvitation: async (tokenHash, now) => {
+        const invitation = invitations.get(tokenHash)
+        return invitation && invitation.expiresAt > now
+          ? { userId: invitation.userId }
+          : null
+      },
+      activateInvitation: async (userId, tokenHash, passwordHash, now) => {
+        const invitation = invitations.get(tokenHash)
+        if (!invitation || invitation.expiresAt <= now || invitation.userId !== userId) {
+          return null
+        }
+        invitations.delete(tokenHash)
+        return { ...user, passwordHash }
       }
     },
     tokens: {
@@ -75,7 +93,8 @@ function makeDeps(user = makeUser()) {
       }
     },
     verifyPassword: async (password, hash) => password === 'motdepasse-long' && hash === 'hash',
-    hashRefreshToken: async (token) => `hash:${token}`,
+    hashPassword: async (password) => `bcrypt:${password}`,
+    hashToken: async (token) => `hash:${token}`,
     now: () => NOW,
     newId: () => ids.shift() ?? SESSION_TWO
   }
@@ -209,4 +228,34 @@ test('une session révoquée ou expirée est refusée', () => {
     () => assertSessionActive({ ...session, expiresAt: NOW }, NOW),
     (error: unknown) => (error as { code?: string }).code === 'UNAUTHORIZED'
   )
+})
+
+test('une invitation valide active le compte puis ouvre une session unique', async () => {
+  const { deps, sessions } = makeDeps()
+  const tokens = await acceptInvitation(
+    { token: 'jeton-valide', password: 'motdepasse-long' },
+    deps
+  )
+  assert.equal(tokens.expiresIn > 0, true)
+  assert.equal(tokens.accessToken.startsWith('access:'), true)
+  assert.equal(sessions.size, 1)
+
+  // Le jeton est à usage unique : la seconde tentative échoue.
+  await assert.rejects(
+    acceptInvitation({ token: 'jeton-valide', password: 'motdepasse-long' }, deps),
+    (error: unknown) => (error as { code?: string }).code === 'UNAUTHORIZED'
+  )
+})
+
+test('une invitation inconnue ou un mot de passe trop court est refusé sans session', async () => {
+  const { deps, sessions } = makeDeps()
+  await assert.rejects(
+    acceptInvitation({ token: 'inconnu', password: 'motdepasse-long' }, deps),
+    (error: unknown) => (error as { code?: string }).code === 'UNAUTHORIZED'
+  )
+  await assert.rejects(
+    acceptInvitation({ token: 'jeton-valide', password: 'court' }, deps),
+    (error: unknown) => (error as { code?: string }).code === 'VALIDATION_ERROR'
+  )
+  assert.equal(sessions.size, 0)
 })

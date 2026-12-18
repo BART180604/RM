@@ -20,3 +20,10 @@ export const registerSchema = z
     restaurantName: z.string().trim().min(2).max(120)
   })
   .strict()
+
+export const acceptInvitationSchema = z
+  .object({
+    token: z.string().min(20).max(200),
+    password: z.string().min(12).max(128)
+  })
+  .strict()

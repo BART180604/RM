@@ -123,12 +123,15 @@ import { createPrismaAuthRepository } from './infrastructure/identity/prisma-aut
 import { createJwtTokenIssuer } from './infrastructure/identity/jwt-token-issuer'
 import { identityRoutes } from './modules/identity/identity.routes'
 import {
+  acceptInvitation as acceptInvitationUser,
   currentUser,
   login as loginUser,
   logout as logoutUser,
   refresh as refreshSession,
   register as registerAccount
 } from './modules/identity/identity.service'
+import { createMailSender } from './infrastructure/notifications/mail-sender'
+import { createOpaqueToken } from './shared/utils/opaque-token'
 import type { IdentityDependencies } from './modules/identity/identity.types'
 import { AppError, fail } from './shared/errors/app-error'
 
@@ -161,18 +164,20 @@ export async function buildApp() {
     tokens: createJwtTokenIssuer(app),
     verifyPassword: (password, hash) => bcrypt.compare(password, hash),
     hashPassword: (password) => bcrypt.hash(password, 10),
-    hashRefreshToken: async (token) => createHash('sha256').update(token).digest('hex')
+    hashToken: async (token) => createHash('sha256').update(token).digest('hex')
   }
   await app.register(identityRoutes, {
     register: (input) => registerAccount(input, identityDependencies),
     me: (userId) => currentUser(userId, identityDependencies),
     login: (credentials) => loginUser(credentials, identityDependencies),
     refresh: (request) => refreshSession(request, identityDependencies),
-    logout: (request) => logoutUser(request, identityDependencies)
+    logout: (request) => logoutUser(request, identityDependencies),
+    acceptInvitation: (input) => acceptInvitationUser(input, identityDependencies)
   })
 
   if (shouldUsePrismaAuth()) {
     const db = getPrismaClient()
+    const mailSender = createMailSender()
     const tenantRepo = createPrismaTenantRepository(db)
     const userRepo = createPrismaUserRepository(db)
     const establishmentRepo = createPrismaEstablishmentRepository(db)
@@ -529,7 +534,45 @@ export async function buildApp() {
         }
         const existing = await userRepo.listUserIdentities(context.tenantId)
         assertUniqueUserIdentity(draft, existing)
-        return userRepo.invite(draft)
+        if (draft.email === null && env.NODE_ENV === 'production') {
+          throw fail.validation("L'invitation par téléphone n'est pas encore disponible : renseignez un e-mail")
+        }
+        if (draft.email !== null && !mailSender.canDeliver) {
+          throw fail.validation("L'envoi d'e-mail n'est pas configuré sur ce serveur")
+        }
+
+        const { token, hash } = createOpaqueToken()
+        const activationExpiresAt = new Date(Date.now() + env.INVITATION_TTL_HOURS * 3_600_000)
+        const result = await userRepo.invite({
+          ...draft,
+          activationTokenHash: hash,
+          activationExpiresAt
+        })
+
+        const activationUrl = `${env.WEB_URL}/activation?token=${encodeURIComponent(token)}`
+        if (result.activationRequired && draft.email !== null) {
+          await mailSender.send({
+            to: draft.email,
+            subject: 'Activez votre accès RestauManager',
+            text: [
+              `Bonjour ${draft.name},`,
+              '',
+              'Un accès vient de vous être créé.',
+              `Choisissez votre mot de passe : ${activationUrl}`,
+              '',
+              `Ce lien expire le ${activationExpiresAt.toLocaleString('fr-FR', { timeZone: 'Africa/Porto-Novo' })}.`,
+              "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."
+            ].join('\n')
+          })
+        }
+
+        return {
+          id: result.id,
+          userId: result.userId,
+          activationRequired: result.activationRequired,
+          // Jamais de jeton dans la réponse en production.
+          ...(env.NODE_ENV === 'production' || !result.activationRequired ? {} : { activationUrl })
+        }
       },
       updateUserProfile: async (userId, input, context) => {
         const current = await userRepo.findUserIdentityById(context.tenantId, userId)

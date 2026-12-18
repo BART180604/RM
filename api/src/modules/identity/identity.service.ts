@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { fail } from '../../shared/errors/app-error'
 import type {
+  AcceptInvitationInput,
   AccessTokenInput,
   AuthenticatedUser,
   Credentials,
@@ -45,7 +46,7 @@ async function startSession(
   const membership = selectSingleMembership(user)
   const sessionId = (deps.newId ?? (() => randomUUID()))()
   const refreshToken = await deps.tokens.signRefresh({ sessionId, userId: user.id })
-  const refreshTokenHash = await deps.hashRefreshToken(refreshToken)
+  const refreshTokenHash = await deps.hashToken(refreshToken)
   await deps.repository.createSession({
     id: sessionId,
     userId: user.id,
@@ -115,7 +116,7 @@ export async function currentUser(
 export async function refresh(request: RefreshRequest, deps: IdentityDependencies): Promise<TokenPair> {
   const now = (deps.now ?? (() => new Date()))()
   const claims = await deps.tokens.verifyRefresh(request.refreshToken)
-  const refreshTokenHash = await deps.hashRefreshToken(request.refreshToken)
+  const refreshTokenHash = await deps.hashToken(request.refreshToken)
   const session = await deps.repository.findSessionByRefreshHash(refreshTokenHash)
   if (!session || session.userId !== claims.sub || session.id !== claims.sessionId) {
     throw fail.unauthorized()
@@ -129,7 +130,7 @@ export async function refresh(request: RefreshRequest, deps: IdentityDependencie
   await deps.repository.revokeSession(session.id, now)
   const nextSessionId = (deps.newId ?? (() => randomUUID()))()
   const nextRefreshToken = await deps.tokens.signRefresh({ sessionId: nextSessionId, userId: user.id })
-  const nextRefreshTokenHash = await deps.hashRefreshToken(nextRefreshToken)
+  const nextRefreshTokenHash = await deps.hashToken(nextRefreshToken)
   await deps.repository.createSession({
     id: nextSessionId,
     userId: user.id,
@@ -148,9 +149,39 @@ export async function refresh(request: RefreshRequest, deps: IdentityDependencie
 
 export async function logout(request: RefreshRequest, deps: IdentityDependencies): Promise<void> {
   const now = (deps.now ?? (() => new Date()))()
-  const refreshTokenHash = await deps.hashRefreshToken(request.refreshToken)
+  const refreshTokenHash = await deps.hashToken(request.refreshToken)
   const session = await deps.repository.findSessionByRefreshHash(refreshTokenHash)
   if (session && session.revokedAt === null) {
     await deps.repository.revokeSession(session.id, now)
   }
+}
+
+/**
+ * Activation d'une invitation : mot de passe choisi par l'invité, jeton à
+ * usage unique. Le hash bcrypt n'est calculé qu'après validation du jeton.
+ */
+export async function acceptInvitation(
+  input: AcceptInvitationInput,
+  deps: IdentityDependencies
+): Promise<TokenPair> {
+  const now = (deps.now ?? (() => new Date()))()
+  if (input.password.length < MINIMUM_PASSWORD_LENGTH) {
+    throw fail.validation(`Mot de passe : ${MINIMUM_PASSWORD_LENGTH} caractères minimum`)
+  }
+  const tokenHash = await deps.hashToken(input.token)
+  const invitation = await deps.repository.findInvitation(tokenHash, now)
+  if (!invitation) {
+    throw fail.unauthorized()
+  }
+  const passwordHash = await deps.hashPassword(input.password)
+  const user = await deps.repository.activateInvitation(
+    invitation.userId,
+    tokenHash,
+    passwordHash,
+    now
+  )
+  if (!user) {
+    throw fail.unauthorized()
+  }
+  return startSession(deps, user, now)
 }

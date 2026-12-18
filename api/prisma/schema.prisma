@@ -283,6 +283,8 @@ model User {
   passwordHash        String
   mfaSecret           String?
   mustChangePassword  Boolean              @default(false)
+  activationTokenHash String?
+  activationExpiresAt DateTime?
   isDisabled          Boolean              @default(false)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
@@ -313,6 +315,8 @@ model User {
   notifications       Notification[]
   siteConfigVersions  SiteConfigVersion[]  @relation("SiteConfigVersionCreatedBy")
   mediaAssets         MediaAsset[]         @relation("MediaAssetCreatedBy")
+
+  @@index([activationTokenHash])
 }
 
 model Membership {

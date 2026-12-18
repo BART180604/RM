@@ -61,7 +61,7 @@ export function buildUserInvitation(
   input: InviteUserInput,
   context: UserContext,
   now = new Date()
-): UserInvitationDraft {
+): Omit<UserInvitationDraft, 'activationTokenHash' | 'activationExpiresAt'> {
   const name = normalizeText(input.name)
   if (name === null || name.length < 2) {
     throw fail.validation('Nom de l utilisateur requis (2 caractères minimum)')
