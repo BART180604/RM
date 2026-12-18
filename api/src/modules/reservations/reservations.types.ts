@@ -164,8 +164,18 @@ export interface TableDraft {
 
 export interface ReservationPersistencePort {
   create(draft: ReservationDraft): Promise<{ id: string }>
-  assignTable(reservationId: string, assignment: ReservationAssignment): Promise<void>
-  transition(reservationId: string, transition: ReservationTransition): Promise<void>
+  assignTable(
+    tenantId: string,
+    establishmentId: string,
+    reservationId: string,
+    assignment: ReservationAssignment
+  ): Promise<void>
+  transition(
+    tenantId: string,
+    establishmentId: string,
+    reservationId: string,
+    transition: ReservationTransition
+  ): Promise<void>
   createZone(draft: ZoneDraft): Promise<{ id: string }>
   createTable(draft: TableDraft): Promise<{ id: string }>
 }

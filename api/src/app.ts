@@ -23,10 +23,12 @@ import { createPrismaInventoryRepository } from './infrastructure/inventory/pris
 import { createPrismaProductionRepository } from './infrastructure/production/prisma-production-repository'
 import { createPrismaDeliveryRepository } from './infrastructure/deliveries/prisma-delivery-repository'
 import { createPrismaExpenseRepository } from './infrastructure/expenses/prisma-expense-repository'
+import { createPrismaReservationRepository } from './infrastructure/reservations/prisma-reservation-repository'
 import { inventoryRoutes } from './modules/inventory/inventory.routes'
 import { productionRoutes } from './modules/production/production.routes'
 import { deliveryRoutes } from './modules/deliveries/deliveries.routes'
 import { expenseRoutes } from './modules/expenses/expenses.routes'
+import { reservationRoutes } from './modules/reservations/reservations.routes'
 import {
   applyStockMovement,
   buildPhysicalCount,
@@ -47,6 +49,13 @@ import {
   buildExpenseDraft,
   cancelExpense as cancelExpenseRule
 } from './modules/expenses/expenses.service'
+import {
+  assignTable as assignReservationTable,
+  buildReservationDraft,
+  buildTableDraft,
+  buildZoneDraft,
+  transitionReservation as transitionReservationRule
+} from './modules/reservations/reservations.service'
 import {
   assertNoOpenSession,
   buildCashSessionDraft,
@@ -163,6 +172,7 @@ export async function buildApp() {
     const productionRepo = createPrismaProductionRepository(db)
     const deliveryRepo = createPrismaDeliveryRepository(db)
     const expenseRepo = createPrismaExpenseRepository(db)
+    const reservationRepo = createPrismaReservationRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -300,6 +310,51 @@ export async function buildApp() {
         if (!expense) throw fail.tenantMismatch()
         const cancellation = cancelExpenseRule(expense, input, context.userId)
         await expenseRepo.cancel(context.tenantId, context.establishmentId, expenseId, cancellation)
+      }
+    })
+
+    await app.register(reservationRoutes, {
+      createReservation: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la réservation')
+        const scoped = { ...context, establishmentId: context.establishmentId }
+        return reservationRepo.create(buildReservationDraft(input, scoped))
+      },
+      assignTable: async (reservationId, tableId, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la réservation')
+        const record = await reservationRepo.findReservation(context.tenantId, context.establishmentId, reservationId)
+        if (!record) throw fail.tenantMismatch()
+        const [tables, existing] = await Promise.all([
+          reservationRepo.listTables(context.tenantId, context.establishmentId),
+          reservationRepo.listActiveReservations(context.tenantId, context.establishmentId, record)
+        ])
+        const assignment = assignReservationTable(record, tableId, tables, existing, context.userId)
+        await reservationRepo.assignTable(context.tenantId, context.establishmentId, reservationId, assignment)
+      },
+      transitionReservation: async (reservationId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la réservation')
+        const record = await reservationRepo.findReservation(context.tenantId, context.establishmentId, reservationId)
+        if (!record) throw fail.tenantMismatch()
+        const [tables, existing] = await Promise.all([
+          reservationRepo.listTables(context.tenantId, context.establishmentId),
+          reservationRepo.listActiveReservations(context.tenantId, context.establishmentId, record)
+        ])
+        const transition = transitionReservationRule(record, input, tables, existing, context.userId)
+        await reservationRepo.transition(context.tenantId, context.establishmentId, reservationId, transition)
+      },
+      createZone: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la zone')
+        const scoped = { ...context, establishmentId: context.establishmentId }
+        const zones = await reservationRepo.listZones(scoped.tenantId, scoped.establishmentId)
+        return reservationRepo.createZone(buildZoneDraft(input, scoped, zones))
+      },
+      createTable: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la table')
+        const scoped = { ...context, establishmentId: context.establishmentId }
+        const [tables, zones] = await Promise.all([
+          reservationRepo.listTables(scoped.tenantId, scoped.establishmentId),
+          reservationRepo.listZones(scoped.tenantId, scoped.establishmentId)
+        ])
+        return reservationRepo.createTable(buildTableDraft(input, scoped, tables, zones))
       }
     })
 

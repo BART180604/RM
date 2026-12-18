@@ -13,6 +13,7 @@ import { createPrismaInventoryRepository } from '../src/infrastructure/inventory
 import { createPrismaProductionRepository } from '../src/infrastructure/production/prisma-production-repository'
 import { createPrismaDeliveryRepository } from '../src/infrastructure/deliveries/prisma-delivery-repository'
 import { createPrismaExpenseRepository } from '../src/infrastructure/expenses/prisma-expense-repository'
+import { createPrismaReservationRepository } from '../src/infrastructure/reservations/prisma-reservation-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
 import { buildProductionPlan, confirmProductionPlan } from '../src/modules/production/production.service'
@@ -22,6 +23,13 @@ import {
   transitionDelivery as transitionDeliveryRule
 } from '../src/modules/deliveries/deliveries.service'
 import { buildExpenseDraft, cancelExpense as cancelExpenseRule } from '../src/modules/expenses/expenses.service'
+import {
+  assignTable as assignReservationTable,
+  buildReservationDraft,
+  buildTableDraft,
+  buildZoneDraft,
+  transitionReservation as transitionReservationRule
+} from '../src/modules/reservations/reservations.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
 
@@ -1046,6 +1054,138 @@ test('intégration DB (rollback): dépense annulée sans suppression, caisse esp
       // isolation tenant / établissement
       assert.equal(await expenseRepo.findExpense('00000000-0000-0000-0000-00000000dead', est.id, cashExpense.id), null)
       assert.equal(await expenseRepo.findExpense(tenant.id, '00000000-0000-0000-0000-00000000dead', cashExpense.id), null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): réservation idempotente, affectation, historique et isolation tenant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const reservationRepo = createPrismaReservationRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Réservation', slug: `resa-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Réservation User', email: `resa-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const context = { tenantId: tenant.id, establishmentId: est.id, userId: user.id }
+      const reservedAt = new Date(Date.now() + 2 * 60 * 60_000).toISOString()
+
+      const zone = await reservationRepo.createZone(buildZoneDraft({ name: 'Terrasse' }, context, []))
+      const zoneRow = await tdb.zone.findUnique({ where: { id: zone.id } })
+      assert.equal(zoneRow?.createdById, user.id)
+      assert.ok(zoneRow?.createdAt)
+
+      const table = await reservationRepo.createTable(buildTableDraft(
+        { number: 'T1', capacity: 4, zoneId: zone.id },
+        context,
+        [],
+        [{ id: zone.id, name: 'Terrasse' }]
+      ))
+      const tableRow = await tdb.diningTable.findUnique({ where: { id: table.id } })
+      assert.equal(tableRow?.createdById, user.id)
+      assert.equal(tableRow?.status, 'FREE')
+
+      const draft = buildReservationDraft({
+        clientName: 'Awa Test',
+        phone: '+229 01 23 45 67 89',
+        reservedAt,
+        covers: 2,
+        zoneId: zone.id,
+        idempotencyKey: 'resa-key-1'
+      }, context)
+      const created = await reservationRepo.create(draft)
+      const again = await reservationRepo.create(draft)
+      assert.equal(again.id, created.id) // idempotence
+
+      const row = await tdb.reservation.findUnique({ where: { id: created.id } })
+      assert.equal(row?.status, 'PENDING')
+      assert.equal(row?.createdById, user.id)
+      assert.equal(row?.idempotencyKey, 'resa-key-1')
+      assert.equal(row?.phone, '2290123456789')
+      assert.equal(row?.zoneId, zone.id)
+
+      const found = await reservationRepo.findReservation(tenant.id, est.id, created.id)
+      assert.ok(found)
+      const tables = await reservationRepo.listTables(tenant.id, est.id)
+      const active = await reservationRepo.listActiveReservations(tenant.id, est.id, found!)
+      const assignment = assignReservationTable(found!, table.id, tables, active, user.id)
+      await reservationRepo.assignTable(tenant.id, est.id, created.id, assignment)
+      assert.equal((await reservationRepo.findReservation(tenant.id, est.id, created.id))?.tableId, table.id)
+
+      const assigned = await reservationRepo.findReservation(tenant.id, est.id, created.id)
+      const confirmed = transitionReservationRule(assigned!, { toState: 'CONFIRMED' }, tables, active, user.id)
+      await reservationRepo.transition(tenant.id, est.id, created.id, confirmed)
+      assert.equal((await reservationRepo.findReservation(tenant.id, est.id, created.id))?.state, 'CONFIRMED')
+
+      const confirmedRecord = await reservationRepo.findReservation(tenant.id, est.id, created.id)
+      const activeAfterConfirm = await reservationRepo.listActiveReservations(tenant.id, est.id, confirmedRecord!)
+      const seated = transitionReservationRule(confirmedRecord!, { toState: 'SEATED' }, tables, activeAfterConfirm, user.id)
+      await reservationRepo.transition(tenant.id, est.id, created.id, seated)
+      assert.equal((await reservationRepo.findReservation(tenant.id, est.id, created.id))?.state, 'SEATED')
+
+      const events = await tdb.reservationEvent.count({ where: { tenantId: tenant.id, reservationId: created.id } })
+      assert.equal(events, 3) // TABLE_ASSIGNED, CONFIRMED, SEATED
+
+      // Annulation motivée : la ligne reste en base, aucun DELETE.
+      const other = await reservationRepo.create(buildReservationDraft({
+        clientName: 'Koffi Test',
+        phone: '+229 01 98 76 54 32',
+        reservedAt: new Date(Date.now() + 5 * 60 * 60_000).toISOString(),
+        covers: 4,
+        idempotencyKey: 'resa-key-2'
+      }, context))
+      const otherRecord = await reservationRepo.findReservation(tenant.id, est.id, other.id)
+      const otherActive = await reservationRepo.listActiveReservations(tenant.id, est.id, otherRecord!)
+      const otherConfirmed = transitionReservationRule(otherRecord!, { toState: 'CONFIRMED' }, tables, otherActive, user.id)
+      await reservationRepo.transition(tenant.id, est.id, other.id, otherConfirmed)
+      const otherConfirmedRecord = await reservationRepo.findReservation(tenant.id, est.id, other.id)
+      const cancelled = transitionReservationRule(
+        otherConfirmedRecord!,
+        { toState: 'CANCELLED', reason: 'Client empêché' },
+        tables,
+        otherActive,
+        user.id
+      )
+      await reservationRepo.transition(tenant.id, est.id, other.id, cancelled)
+      const otherRow = await tdb.reservation.findUnique({ where: { id: other.id } })
+      assert.ok(otherRow) // pas de suppression physique
+      assert.equal(otherRow?.status, 'CANCELLED')
+      assert.equal(otherRow?.reason, 'Client empêché')
+      const otherEvents = await tdb.reservationEvent.count({ where: { tenantId: tenant.id, reservationId: other.id } })
+      assert.equal(otherEvents, 2) // CONFIRMED, CANCELLED
+
+      // isolation tenant / établissement
+      assert.equal(await reservationRepo.findReservation('00000000-0000-0000-0000-00000000dead', est.id, created.id), null)
+      assert.equal(await reservationRepo.findReservation(tenant.id, '00000000-0000-0000-0000-00000000dead', created.id), null)
 
       throw new Rollback('rollback')
     })

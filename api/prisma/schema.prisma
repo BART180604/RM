@@ -301,6 +301,10 @@ model User {
   createdExpenses     Expense[]            @relation("ExpenseCreatedBy")
   cancelledExpenses   Expense[]            @relation("ExpenseCancelledBy")
   createdDeliveries   Delivery[]           @relation("DeliveryCreatedBy")
+  createdReservations Reservation[]        @relation("ReservationCreatedBy")
+  reservationEvents   ReservationEvent[]
+  createdZones        Zone[]               @relation("ZoneCreatedBy")
+  createdTables       DiningTable[]        @relation("DiningTableCreatedBy")
   deliveryAssignments CourierAssignment[]
   deliveryEvents      DeliveryEvent[]
   auditLogs           AuditLog[]
@@ -971,28 +975,52 @@ model Receipt {
 }
 
 model Reservation {
-  id              String            @id @default(uuid())
+  id              String             @id @default(uuid())
   tenantId        String
-  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   establishmentId String
-  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  establishment   Establishment      @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   customerId      String?
-  customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer        Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
   clientName      String
   phone           String
   reservedAt      DateTime
-  durationMinutes Int               @default(90)
+  durationMinutes Int                @default(90)
   covers          Int
-  status          ReservationStatus @default(PENDING)
+  status          ReservationStatus  @default(PENDING)
   tableId         String?
-  table           DiningTable?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  table           DiningTable?       @relation(fields: [tableId], references: [id], onDelete: SetNull)
   zoneId          String?
-  zone            Zone?             @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  zone            Zone?              @relation(fields: [zoneId], references: [id], onDelete: SetNull)
   preferences     String?
   notes           String?
-  createdAt       DateTime          @default(now())
+  reason          String?
+  idempotencyKey  String?
+  createdById     String?
+  createdBy       User?              @relation("ReservationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  events          ReservationEvent[]
 
+  @@unique([tenantId, idempotencyKey])
   @@index([tenantId, establishmentId, reservedAt])
+  @@index([tenantId, establishmentId, status, reservedAt])
+}
+
+model ReservationEvent {
+  id            String             @id @default(uuid())
+  tenantId      String
+  reservationId String
+  reservation   Reservation        @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  type          String
+  detail        String?
+  fromState     ReservationStatus?
+  toState       ReservationStatus?
+  actorId       String
+  actor         User               @relation(fields: [actorId], references: [id])
+  createdAt     DateTime           @default(now())
+
+  @@index([tenantId, reservationId, createdAt])
 }
 
 model Zone {
@@ -1002,6 +1030,9 @@ model Zone {
   establishmentId String
   establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   name            String
+  createdById     String?
+  createdBy       User?         @relation("ZoneCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime      @default(now())
   tables          DiningTable[]
   reservations    Reservation[]
 
@@ -1019,6 +1050,9 @@ model DiningTable {
   number          String
   capacity        Int
   status          TableStatus   @default(FREE)
+  createdById     String?
+  createdBy       User?         @relation("DiningTableCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime      @default(now())
   reservations    Reservation[]
 
   @@unique([tenantId, establishmentId, number])
