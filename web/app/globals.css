@@ -965,19 +965,6 @@
     transition-delay: 70ms;
   }
 
-  /* Recherche qui s'ouvre au focus et reste ouverte tant qu'elle contient du texte. */
-  .motion-search input {
-    transition:
-      width 280ms var(--ease-editorial-token),
-      max-width 280ms var(--ease-editorial-token);
-  }
-
-  .motion-search:focus-within input,
-  .motion-search:has(input:not(:placeholder-shown)) input {
-    width: 16rem;
-    max-width: 58vw;
-  }
-
   /* Menu mobile : ouverture depuis le bouton « Plus », en bas à droite. */
   .motion-menu-origin {
     transform-origin: bottom right;
