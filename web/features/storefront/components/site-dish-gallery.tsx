@@ -22,7 +22,7 @@ export function SiteDishGallery({
         path={current}
         alt={`Photo de ${name}`}
         monogram={monogram}
-        className="site-dish-gallery__main"
+        className="site-dish-gallery__main motion-unfold"
       />
       {images.length > 1 ? (
         <div className="site-dish-gallery__thumbs" role="group" aria-label={`Photos de ${name}`}>

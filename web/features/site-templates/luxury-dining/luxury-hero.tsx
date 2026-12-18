@@ -44,7 +44,7 @@ export function LuxuryHero({ identity, hero, menuHref }: SiteHeroProps) {
           path={image}
           alt={`Visuel de ${identity.name}`}
           monogram={identity.monogram}
-          className="site-luxury-hero__circle"
+          className="site-luxury-hero__circle motion-unfold"
         />
       </div>
     </section>

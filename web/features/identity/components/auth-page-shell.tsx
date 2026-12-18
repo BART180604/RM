@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandCurtain } from "@/shared/components/brand-curtain";
 import { ShieldIcon } from "@/shared/components/icons";
 
 function BrandMark() {
@@ -48,16 +49,19 @@ function BotanicalDecor() {
 export function AuthPageShell({
   title,
   subtitle,
+  curtain = false,
   children,
   footer,
 }: {
   title: string;
   subtitle: string;
+  curtain?: boolean;
   children: ReactNode;
   footer?: ReactNode;
 }) {
   return (
     <div className="login-page">
+      {curtain ? <BrandCurtain /> : null}
       <BotanicalDecor />
 
       <div className="login-content">

@@ -17,6 +17,7 @@ export default async function LoginPage({
     <AuthPageShell
       title="Bon retour parmi nous"
       subtitle="Connectez-vous pour gérer votre restaurant en toute simplicité."
+      curtain
       footer={
         <p className="login-switch">
           Pas encore d&apos;espace ?{" "}
