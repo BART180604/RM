@@ -11,9 +11,17 @@ import { createPrismaPaymentRepository } from '../src/infrastructure/payments/pr
 import { createPrismaCashRepository } from '../src/infrastructure/cash/prisma-cash-repository'
 import { createPrismaInventoryRepository } from '../src/infrastructure/inventory/prisma-inventory-repository'
 import { createPrismaProductionRepository } from '../src/infrastructure/production/prisma-production-repository'
+import { createPrismaDeliveryRepository } from '../src/infrastructure/deliveries/prisma-delivery-repository'
+import { createPrismaExpenseRepository } from '../src/infrastructure/expenses/prisma-expense-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
 import { buildProductionPlan, confirmProductionPlan } from '../src/modules/production/production.service'
+import {
+  assignCourier as assignCourierRule,
+  buildDeliveryDraft,
+  transitionDelivery as transitionDeliveryRule
+} from '../src/modules/deliveries/deliveries.service'
+import { buildExpenseDraft, cancelExpense as cancelExpenseRule } from '../src/modules/expenses/expenses.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
 
@@ -811,6 +819,233 @@ test('intégration DB (rollback): stock mouvement/comptage + production plan/lot
 
       // isolation plan
       assert.equal(await productionRepo.findPlan('00000000-0000-0000-0000-00000000dead', est.id, plan.id), null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): livraison idempotente, preuve, historique et isolation tenant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const orderRepo = createPrismaOrderRepository(tdb)
+      const deliveryRepo = createPrismaDeliveryRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Livraison', slug: `liv-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Livraison User', email: `liv-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const role = await tdb.role.create({ data: { tenantId: tenant.id, name: 'COURIER', isSystem: true } })
+      await tdb.membership.create({ data: { tenantId: tenant.id, userId: user.id, roleId: role.id, status: 'ACTIVE' } })
+      const context = { tenantId: tenant.id, establishmentId: est.id, userId: user.id }
+
+      const order = await orderRepo.create({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        createdByUserId: user.id,
+        channel: 'DELIVERY',
+        requestedFor: null,
+        notes: null,
+        currency: 'XOF',
+        idempotencyKey: 'order-liv-1',
+        lines: [{ productId: null, productNameSnapshot: 'Riz', variantNameSnapshot: null, unitPriceCents: 2500, quantity: 1, instruction: null, options: [], lineTotalCents: 2500 }],
+        subtotalCents: 2500,
+        discountCents: 0,
+        taxCents: 0,
+        tipCents: 0,
+        totalCents: 2500,
+        states: { orderState: 'CONFIRMED', preparationState: 'TO_PREPARE', fulfilmentState: 'TO_HAND_OVER', paymentState: 'UNPAID' }
+      })
+
+      const draft = buildDeliveryDraft({
+        orderId: order.id,
+        destination: 'Quartier Gbégamey',
+        phone: '+229 01 23 45 67 89',
+        landmarks: 'Près du marché',
+        instructions: 'Appeler en arrivant',
+        feeCents: 500,
+        idempotencyKey: 'delivery-key-1'
+      }, context)
+      const created = await deliveryRepo.create(draft)
+      const again = await deliveryRepo.create(draft)
+      assert.equal(again.id, created.id) // idempotence
+
+      const stop = await tdb.deliveryStop.findFirst({ where: { tenantId: tenant.id, deliveryId: created.id } })
+      assert.equal(stop?.destination, 'Quartier Gbégamey')
+      assert.equal(stop?.phone, '2290123456789')
+      const deliveryRow = await tdb.delivery.findUnique({ where: { id: created.id } })
+      assert.equal(deliveryRow?.feeCents, 500)
+      assert.equal(deliveryRow?.createdById, user.id)
+
+      const orderAfterCreate = await orderRepo.findById(tenant.id, est.id, order.id)
+      assert.equal(orderAfterCreate?.fulfilmentState, 'TO_ASSIGN')
+
+      const found = await deliveryRepo.findDelivery(tenant.id, est.id, created.id)
+      assert.ok(found)
+      assert.equal(found?.state, 'TO_ASSIGN')
+      const assignment = assignCourierRule(found!, user.id, user.id)
+      await deliveryRepo.assignCourier(tenant.id, est.id, created.id, assignment)
+      const assigned = await deliveryRepo.findDelivery(tenant.id, est.id, created.id)
+      assert.equal(assigned?.state, 'ASSIGNED')
+      assert.equal(assigned?.courierId, user.id)
+
+      await deliveryRepo.appendTransition(tenant.id, est.id, created.id, transitionDeliveryRule(assigned!, { toState: 'EN_ROUTE', note: 'Départ du coursier' }, user.id), user.id)
+      const enRoute = await deliveryRepo.findDelivery(tenant.id, est.id, created.id)
+      assert.equal(enRoute?.state, 'EN_ROUTE')
+      assert.equal((await orderRepo.findById(tenant.id, est.id, order.id))?.fulfilmentState, 'EN_ROUTE')
+
+      await deliveryRepo.appendTransition(tenant.id, est.id, created.id, transitionDeliveryRule(enRoute!, {
+        toState: 'DELIVERED',
+        proof: { type: 'CODE', value: '5680' }
+      }, user.id), user.id)
+      const delivered = await tdb.delivery.findUnique({ where: { id: created.id } })
+      assert.equal(delivered?.state, 'DELIVERED')
+      assert.equal(delivered?.proofType, 'CODE')
+      assert.equal(delivered?.proofValue, '5680')
+      assert.ok(delivered?.deliveredAt)
+      assert.equal((await orderRepo.findById(tenant.id, est.id, order.id))?.fulfilmentState, 'DELIVERED')
+
+      const events = await tdb.deliveryEvent.count({ where: { tenantId: tenant.id, deliveryId: created.id } })
+      assert.equal(events, 3) // PICKED_UP, DEPARTED, DELIVERED
+      const history = await tdb.orderStatusHistory.count({ where: { tenantId: tenant.id, orderId: order.id, dimension: 'FULFILMENT' } })
+      assert.equal(history, 3)
+
+      // isolation tenant / établissement
+      assert.equal(await deliveryRepo.findDelivery('00000000-0000-0000-0000-00000000dead', est.id, created.id), null)
+      assert.equal(await deliveryRepo.findDelivery(tenant.id, '00000000-0000-0000-0000-00000000dead', created.id), null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): dépense annulée sans suppression, caisse espèces et isolation', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const expenseRepo = createPrismaExpenseRepository(tdb)
+      const cashRepo = createPrismaCashRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Dépense', slug: `dep-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Dépense User', email: `dep-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const context = { tenantId: tenant.id, establishmentId: est.id, userId: user.id }
+      const spentAt = new Date(Date.now() - 60_000).toISOString()
+
+      const cashDraft = buildExpenseDraft({
+        category: 'INGREDIENTS',
+        amountCents: 1000,
+        spentAt,
+        paidFrom: 'CASH',
+        note: 'Achat de légumes'
+      }, context)
+      const mobileDraft = buildExpenseDraft({
+        category: 'TRANSPORT',
+        amountCents: 700,
+        spentAt,
+        paidFrom: 'MOBILE_MONEY',
+        note: 'Course en taxi'
+      }, context)
+      const cancelledDraft = buildExpenseDraft({
+        category: 'EQUIPMENT',
+        amountCents: 500,
+        spentAt,
+        paidFrom: 'CASH',
+        note: 'Matériel retourné'
+      }, context)
+      const cashExpense = await expenseRepo.create(cashDraft)
+      await expenseRepo.create(mobileDraft)
+      const toCancel = await expenseRepo.create(cancelledDraft)
+
+      const found = await expenseRepo.findExpense(tenant.id, est.id, cashExpense.id)
+      assert.equal(found?.state, 'RECORDED')
+      assert.equal(found?.paidFrom, 'CASH')
+      assert.equal(found?.amountCents, 1000)
+
+      const state = await expenseRepo.findExpense(tenant.id, est.id, toCancel.id)
+      assert.ok(state)
+      const cancellation = cancelExpenseRule(state!, { reason: 'Retour fournisseur' }, user.id)
+      await expenseRepo.cancel(tenant.id, est.id, toCancel.id, cancellation)
+      const cancelled = await tdb.expense.findUnique({ where: { id: toCancel.id } })
+      assert.equal(cancelled?.state, 'CANCELLED')
+      assert.equal(cancelled?.cancellationReason, 'Retour fournisseur')
+      assert.equal(cancelled?.cancelledById, user.id)
+      assert.ok(cancelled?.cancelledAt)
+      await assert.rejects(
+        expenseRepo.cancel(tenant.id, est.id, toCancel.id, cancellation),
+        (e: unknown) => (e as { message?: string }).message?.includes('déjà annulée') === true
+      )
+
+      const session = await cashRepo.openSession({
+        tenantId: tenant.id,
+        establishmentId: est.id,
+        openedByUserId: user.id,
+        openingAmountCents: 10000,
+        status: 'OPEN',
+        openedAt: new Date(Date.now() - 120_000)
+      })
+      const record = await cashRepo.findSessionById(tenant.id, est.id, session.id)
+      assert.ok(record)
+      const flow = await cashRepo.getCashFlow(tenant.id, est.id, record!)
+      assert.equal(flow.cashExpensesCents, 1000) // dépense mobile money et annulée exclues
+
+      // isolation tenant / établissement
+      assert.equal(await expenseRepo.findExpense('00000000-0000-0000-0000-00000000dead', est.id, cashExpense.id), null)
+      assert.equal(await expenseRepo.findExpense(tenant.id, '00000000-0000-0000-0000-00000000dead', cashExpense.id), null)
 
       throw new Rollback('rollback')
     })

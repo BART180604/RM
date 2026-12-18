@@ -99,8 +99,15 @@ export interface DeliveryTransitionResult {
 
 export interface DeliveryPersistencePort {
   create(draft: DeliveryDraft): Promise<{ id: string }>
-  assignCourier(deliveryId: string, result: AssignCourierResult): Promise<void>
+  assignCourier(
+    tenantId: string,
+    establishmentId: string,
+    deliveryId: string,
+    result: AssignCourierResult
+  ): Promise<void>
   appendTransition(
+    tenantId: string,
+    establishmentId: string,
     deliveryId: string,
     result: DeliveryTransitionResult,
     actorId: string

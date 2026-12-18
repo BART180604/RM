@@ -65,5 +65,10 @@ export interface ExpenseCancellation {
 
 export interface ExpensePersistencePort {
   create(draft: ExpenseDraft): Promise<{ id: string }>
-  cancel(expenseId: string, cancellation: ExpenseCancellation): Promise<void>
+  cancel(
+    tenantId: string,
+    establishmentId: string,
+    expenseId: string,
+    cancellation: ExpenseCancellation
+  ): Promise<void>
 }

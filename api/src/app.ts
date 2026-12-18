@@ -21,8 +21,12 @@ import { cashRoutes } from './modules/cash/cash.routes'
 
 import { createPrismaInventoryRepository } from './infrastructure/inventory/prisma-inventory-repository'
 import { createPrismaProductionRepository } from './infrastructure/production/prisma-production-repository'
+import { createPrismaDeliveryRepository } from './infrastructure/deliveries/prisma-delivery-repository'
+import { createPrismaExpenseRepository } from './infrastructure/expenses/prisma-expense-repository'
 import { inventoryRoutes } from './modules/inventory/inventory.routes'
 import { productionRoutes } from './modules/production/production.routes'
+import { deliveryRoutes } from './modules/deliveries/deliveries.routes'
+import { expenseRoutes } from './modules/expenses/expenses.routes'
 import {
   applyStockMovement,
   buildPhysicalCount,
@@ -34,6 +38,15 @@ import {
   confirmProductionPlan,
   declareWaste
 } from './modules/production/production.service'
+import {
+  assignCourier as assignCourierRule,
+  buildDeliveryDraft,
+  transitionDelivery as transitionDeliveryRule
+} from './modules/deliveries/deliveries.service'
+import {
+  buildExpenseDraft,
+  cancelExpense as cancelExpenseRule
+} from './modules/expenses/expenses.service'
 import {
   assertNoOpenSession,
   buildCashSessionDraft,
@@ -148,6 +161,8 @@ export async function buildApp() {
     const cashRepo = createPrismaCashRepository(db)
     const inventoryRepo = createPrismaInventoryRepository(db)
     const productionRepo = createPrismaProductionRepository(db)
+    const deliveryRepo = createPrismaDeliveryRepository(db)
+    const expenseRepo = createPrismaExpenseRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -251,6 +266,41 @@ export async function buildApp() {
       },
       recordBatch: async (input, context) => productionRepo.recordBatch(buildProductionBatch(input, context)),
       declareWaste: async (input, context) => productionRepo.declareWaste(declareWaste(input, context))
+    })
+
+    await app.register(deliveryRoutes, {
+      createDelivery: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la livraison')
+        return deliveryRepo.create(buildDeliveryDraft(input, context))
+      },
+      assignCourier: async (deliveryId, courierId, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la livraison')
+        const delivery = await deliveryRepo.findDelivery(context.tenantId, context.establishmentId, deliveryId)
+        if (!delivery) throw fail.tenantMismatch()
+        const assignment = assignCourierRule(delivery, courierId, context.userId)
+        await deliveryRepo.assignCourier(context.tenantId, context.establishmentId, deliveryId, assignment)
+      },
+      transitionDelivery: async (deliveryId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la livraison')
+        const delivery = await deliveryRepo.findDelivery(context.tenantId, context.establishmentId, deliveryId)
+        if (!delivery) throw fail.tenantMismatch()
+        const transition = transitionDeliveryRule(delivery, input, context.userId)
+        await deliveryRepo.appendTransition(context.tenantId, context.establishmentId, deliveryId, transition, context.userId)
+      }
+    })
+
+    await app.register(expenseRoutes, {
+      recordExpense: async (input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la dépense')
+        return expenseRepo.create(buildExpenseDraft(input, context))
+      },
+      cancelExpense: async (expenseId, input, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la dépense')
+        const expense = await expenseRepo.findExpense(context.tenantId, context.establishmentId, expenseId)
+        if (!expense) throw fail.tenantMismatch()
+        const cancellation = cancelExpenseRule(expense, input, context.userId)
+        await expenseRepo.cancel(context.tenantId, context.establishmentId, expenseId, cancellation)
+      }
     })
 
     await app.register(cashRoutes, {

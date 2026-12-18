@@ -117,6 +117,17 @@ enum ExpenseCategory {
   OTHER
 }
 
+enum ExpenseSource {
+  CASH
+  MOBILE_MONEY
+  BANK
+}
+
+enum ExpenseState {
+  RECORDED
+  CANCELLED
+}
+
 enum ReservationStatus {
   PENDING
   CONFIRMED
@@ -288,6 +299,8 @@ model User {
   createdPayments     Payment[]            @relation("PaymentCreatedBy")
   createdRefunds      Refund[]             @relation("RefundCreatedBy")
   createdExpenses     Expense[]            @relation("ExpenseCreatedBy")
+  cancelledExpenses   Expense[]            @relation("ExpenseCancelledBy")
+  createdDeliveries   Delivery[]           @relation("DeliveryCreatedBy")
   deliveryAssignments CourierAssignment[]
   deliveryEvents      DeliveryEvent[]
   auditLogs           AuditLog[]
@@ -791,12 +804,18 @@ model Delivery {
   proofType       String?
   proofValue      String?
   deliveredAt     DateTime?
+  feeCents        Int                 @default(0)
+  createdById     String?
+  createdBy       User?               @relation("DeliveryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  idempotencyKey  String?
   createdAt       DateTime            @default(now())
   updatedAt       DateTime            @updatedAt
   stops           DeliveryStop[]
   assignments     CourierAssignment[]
   events          DeliveryEvent[]
 
+  @@unique([tenantId, orderId])
+  @@unique([tenantId, idempotencyKey])
   @@index([tenantId, establishmentId, windowStart])
 }
 
@@ -911,21 +930,28 @@ model Refund {
 }
 
 model Expense {
-  id              String          @id @default(uuid())
-  tenantId        String
-  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  establishmentId String
-  establishment   Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
-  category        ExpenseCategory
-  amountCents     Int
-  spentAt         DateTime
-  note            String?
-  receiptUrl      String?
-  createdById     String
-  createdBy       User            @relation("ExpenseCreatedBy", fields: [createdById], references: [id])
-  createdAt       DateTime        @default(now())
+  id                 String          @id @default(uuid())
+  tenantId           String
+  tenant             Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  establishmentId    String
+  establishment      Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  category           ExpenseCategory
+  amountCents        Int
+  spentAt            DateTime
+  paidFrom           ExpenseSource   @default(CASH)
+  state              ExpenseState    @default(RECORDED)
+  note               String?
+  receiptUrl         String?
+  createdById        String
+  createdBy          User            @relation("ExpenseCreatedBy", fields: [createdById], references: [id])
+  createdAt          DateTime        @default(now())
+  cancelledAt        DateTime?
+  cancelledById      String?
+  cancelledBy        User?           @relation("ExpenseCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  cancellationReason String?
 
   @@index([tenantId, establishmentId, spentAt])
+  @@index([tenantId, establishmentId, state, paidFrom])
 }
 
 model Receipt {

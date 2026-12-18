@@ -114,7 +114,8 @@ export function createPrismaCashRepository(db: Db): CashRepository {
           where: {
             tenantId,
             establishmentId,
-            // pas de champ "paidFrom" dans le schéma; on inclut toutes les dépenses de l'établissement sur la période
+            paidFrom: 'CASH',
+            state: 'RECORDED',
             spentAt: { gte: openedAt, lte: closedAt }
           },
           _sum: { amountCents: true }
