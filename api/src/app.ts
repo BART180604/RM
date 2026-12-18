@@ -24,6 +24,8 @@ import { createPrismaProductionRepository } from './infrastructure/production/pr
 import { createPrismaDeliveryRepository } from './infrastructure/deliveries/prisma-delivery-repository'
 import { createPrismaExpenseRepository } from './infrastructure/expenses/prisma-expense-repository'
 import { createPrismaReservationRepository } from './infrastructure/reservations/prisma-reservation-repository'
+import { createPrismaCustomerRepository } from './infrastructure/customers/prisma-customer-repository'
+import { customerRoutes } from './modules/customers/customers.routes'
 import { inventoryRoutes } from './modules/inventory/inventory.routes'
 import { productionRoutes } from './modules/production/production.routes'
 import { deliveryRoutes } from './modules/deliveries/deliveries.routes'
@@ -56,6 +58,13 @@ import {
   buildZoneDraft,
   transitionReservation as transitionReservationRule
 } from './modules/reservations/reservations.service'
+import {
+  anonymizeCustomer as anonymizeCustomerRule,
+  applyCustomerUpdate,
+  assertUniquePhone,
+  buildCustomerDraft,
+  matchesCustomerQuery
+} from './modules/customers/customers.service'
 import {
   assertNoOpenSession,
   buildCashSessionDraft,
@@ -173,6 +182,7 @@ export async function buildApp() {
     const deliveryRepo = createPrismaDeliveryRepository(db)
     const expenseRepo = createPrismaExpenseRepository(db)
     const reservationRepo = createPrismaReservationRepository(db)
+    const customerRepo = createPrismaCustomerRepository(db)
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -355,6 +365,43 @@ export async function buildApp() {
           reservationRepo.listZones(scoped.tenantId, scoped.establishmentId)
         ])
         return reservationRepo.createTable(buildTableDraft(input, scoped, tables, zones))
+      }
+    })
+
+    await app.register(customerRoutes, {
+      createCustomer: async (input, context) => {
+        const draft = buildCustomerDraft(input, context)
+        assertUniquePhone(draft.phone, await customerRepo.listPhones(context.tenantId))
+        return customerRepo.create(draft)
+      },
+      updateCustomer: async (customerId, input, context) => {
+        const current = await customerRepo.findCustomer(context.tenantId, customerId)
+        if (!current) throw fail.tenantMismatch()
+        const update = applyCustomerUpdate(current, input)
+        assertUniquePhone(
+          update.phone,
+          await customerRepo.listPhones(context.tenantId, customerId)
+        )
+        await customerRepo.update(context.tenantId, customerId, update)
+      },
+      anonymizeCustomer: async (customerId, input, context) => {
+        const customer = await customerRepo.findCustomer(context.tenantId, customerId)
+        if (!customer) throw fail.tenantMismatch()
+        const retainedOrderCount = await customerRepo.countOrders(context.tenantId, customerId)
+        const anonymization = anonymizeCustomerRule(
+          customer,
+          input,
+          context.userId,
+          new Date(),
+          retainedOrderCount
+        )
+        await customerRepo.anonymize(context.tenantId, customerId, anonymization)
+      },
+      searchCustomers: async (query, context) => {
+        const customers = await customerRepo.listCustomers(context.tenantId)
+        return customers
+          .filter((customer) => matchesCustomerQuery(customer, query.q))
+          .slice(0, query.limit)
       }
     })
 

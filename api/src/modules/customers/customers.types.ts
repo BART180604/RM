@@ -64,6 +64,10 @@ export interface CustomerAnonymization {
 
 export interface CustomerPersistencePort {
   create(draft: CustomerDraft): Promise<{ id: string }>
-  update(customerId: string, update: CustomerUpdate): Promise<void>
-  anonymize(customerId: string, anonymization: CustomerAnonymization): Promise<void>
+  update(tenantId: string, customerId: string, update: CustomerUpdate): Promise<void>
+  anonymize(
+    tenantId: string,
+    customerId: string,
+    anonymization: CustomerAnonymization
+  ): Promise<void>
 }

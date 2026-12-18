@@ -14,6 +14,7 @@ import { createPrismaProductionRepository } from '../src/infrastructure/producti
 import { createPrismaDeliveryRepository } from '../src/infrastructure/deliveries/prisma-delivery-repository'
 import { createPrismaExpenseRepository } from '../src/infrastructure/expenses/prisma-expense-repository'
 import { createPrismaReservationRepository } from '../src/infrastructure/reservations/prisma-reservation-repository'
+import { createPrismaCustomerRepository } from '../src/infrastructure/customers/prisma-customer-repository'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
 import { buildProductionPlan, confirmProductionPlan } from '../src/modules/production/production.service'
@@ -30,6 +31,12 @@ import {
   buildZoneDraft,
   transitionReservation as transitionReservationRule
 } from '../src/modules/reservations/reservations.service'
+import {
+  anonymizeCustomer as anonymizeCustomerRule,
+  applyCustomerUpdate,
+  buildCustomerDraft,
+  matchesCustomerQuery
+} from '../src/modules/customers/customers.service'
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST
 
@@ -1186,6 +1193,120 @@ test('intégration DB (rollback): réservation idempotente, affectation, histori
       // isolation tenant / établissement
       assert.equal(await reservationRepo.findReservation('00000000-0000-0000-0000-00000000dead', est.id, created.id), null)
       assert.equal(await reservationRepo.findReservation(tenant.id, '00000000-0000-0000-0000-00000000dead', created.id), null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): client créé, modifié, anonymisé sans suppression et isolation tenant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const customerRepo = createPrismaCustomerRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Client', slug: `cli-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Client User', email: `cli-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const context = { tenantId: tenant.id, establishmentId: est.id, userId: user.id }
+
+      const created = await customerRepo.create(buildCustomerDraft({
+        name: 'Awa Houngbo',
+        phone: '+229 01 02 03 04',
+        email: 'Awa@Example.COM',
+        preferences: 'Sans piment'
+      }, context))
+
+      const found = await customerRepo.findCustomer(tenant.id, created.id)
+      assert.equal(found?.name, 'Awa Houngbo')
+      assert.equal(found?.phone, '22901020304')
+      assert.equal(found?.email, 'awa@example.com')
+      assert.equal(found?.anonymizedAt, null)
+      assert.equal(found?.hasOrders, false)
+
+      const row = await tdb.customer.findUnique({ where: { id: created.id } })
+      assert.equal(row?.createdById, user.id)
+      assert.equal(row?.establishmentId, est.id)
+
+      const update = applyCustomerUpdate(found!, { preferences: 'Sans oignon' })
+      await customerRepo.update(tenant.id, created.id, update)
+      const updated = await customerRepo.findCustomer(tenant.id, created.id)
+      assert.equal(updated?.preferences, 'Sans oignon')
+      assert.equal(updated?.phone, '22901020304') // les autres champs sont conservés
+
+      // Recherche : la règle s'applique aux lignes du tenant uniquement.
+      const second = await customerRepo.create(buildCustomerDraft({
+        name: 'Koffi Adjo',
+        phone: '+229 01 98 76 54 32'
+      }, context))
+      const customers = await customerRepo.listCustomers(tenant.id)
+      assert.deepEqual(
+        customers.filter((customer) => matchesCustomerQuery(customer, 'awa')).map((customer) => customer.id),
+        [created.id]
+      )
+      assert.equal(customers.filter((customer) => matchesCustomerQuery(customer, '0198')).length, 1)
+      assert.ok(second.id)
+
+      const phones = await customerRepo.listPhones(tenant.id)
+      assert.equal(phones.includes('22901020304'), true)
+      assert.equal((await customerRepo.listPhones(tenant.id, created.id)).includes('22901020304'), false)
+
+      // Anonymisation : champs personnels effacés, ligne et identifiant conservés.
+      const beforeAnonymization = await customerRepo.findCustomer(tenant.id, created.id)
+      const orderCount = await customerRepo.countOrders(tenant.id, created.id)
+      const anonymization = anonymizeCustomerRule(beforeAnonymization!, { reason: 'Demande du client' }, user.id, new Date(), orderCount)
+      await customerRepo.anonymize(tenant.id, created.id, anonymization)
+      const anonymized = await customerRepo.findCustomer(tenant.id, created.id)
+      assert.ok(anonymized)
+      assert.equal(anonymized?.name, null)
+      assert.equal(anonymized?.phone, null)
+      assert.equal(anonymized?.email, null)
+      assert.equal(anonymized?.preferences, null)
+      assert.ok(anonymized?.anonymizedAt)
+      const anonymizedRow = await tdb.customer.findUnique({ where: { id: created.id } })
+      assert.equal(anonymizedRow?.anonymizedById, user.id)
+      assert.equal(anonymizedRow?.anonymizationReason, 'Demande du client')
+
+      await assert.rejects(
+        customerRepo.update(tenant.id, created.id, { name: null, phone: null, email: null, preferences: null, updatedAt: new Date() }),
+        (e: unknown) => (e as { message?: string }).message?.includes('anonymisé') === true
+      )
+      await assert.rejects(
+        customerRepo.anonymize(tenant.id, created.id, anonymization),
+        (e: unknown) => (e as { message?: string }).message?.includes('déjà anonymisé') === true
+      )
+      // Le second client n'est pas touché.
+      assert.equal((await customerRepo.findCustomer(tenant.id, second.id))?.name, 'Koffi Adjo')
+
+      // isolation tenant
+      assert.equal(await customerRepo.findCustomer('00000000-0000-0000-0000-00000000dead', second.id), null)
 
       throw new Rollback('rollback')
     })

@@ -305,6 +305,8 @@ model User {
   reservationEvents   ReservationEvent[]
   createdZones        Zone[]               @relation("ZoneCreatedBy")
   createdTables       DiningTable[]        @relation("DiningTableCreatedBy")
+  createdCustomers    Customer[]           @relation("CustomerCreatedBy")
+  anonymizedCustomers Customer[]           @relation("CustomerAnonymizedBy")
   deliveryAssignments CourierAssignment[]
   deliveryEvents      DeliveryEvent[]
   auditLogs           AuditLog[]
@@ -465,22 +467,29 @@ model ModifierOption {
 }
 
 model Customer {
-  id              String            @id @default(uuid())
-  tenantId        String
-  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  establishmentId String?
-  establishment   Establishment?    @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
-  name            String?
-  phone           String?
-  email           String?
-  preferences     String?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  addresses       CustomerAddress[]
-  orders          Order[]
-  reservations    Reservation[]
+  id                  String            @id @default(uuid())
+  tenantId            String
+  tenant              Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  establishmentId     String?
+  establishment       Establishment?    @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
+  name                String?
+  phone               String?
+  email               String?
+  preferences         String?
+  createdById         String?
+  createdBy           User?             @relation("CustomerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  anonymizedAt        DateTime?
+  anonymizedById      String?
+  anonymizedBy        User?             @relation("CustomerAnonymizedBy", fields: [anonymizedById], references: [id], onDelete: SetNull)
+  anonymizationReason String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  addresses           CustomerAddress[]
+  orders              Order[]
+  reservations        Reservation[]
 
   @@index([tenantId, phone])
+  @@index([tenantId, establishmentId])
 }
 
 model CustomerAddress {
