@@ -17,7 +17,11 @@ export type AuthResult =
   | { ok: true; tokens: AuthTokens }
   | { ok: false; status: number; message: string };
 
-async function postAuth(path: string, body: unknown): Promise<AuthResult> {
+async function postAuth(
+  path: string,
+  body: unknown,
+  unauthorizedMessage = "E-mail ou mot de passe incorrect.",
+): Promise<AuthResult> {
   try {
     const response = await fetch(`${apiUrl}${path}`, {
       method: "POST",
@@ -37,7 +41,7 @@ async function postAuth(path: string, body: unknown): Promise<AuthResult> {
       return { ok: false, status: 502, message: "Réponse inattendue du service." };
     }
     if (response.status === 401) {
-      return { ok: false, status: 401, message: "E-mail ou mot de passe incorrect." };
+      return { ok: false, status: 401, message: unauthorizedMessage };
     }
     if (response.status === 409) {
       return { ok: false, status: 409, message: "Un compte utilise déjà cette adresse e-mail." };
@@ -65,6 +69,17 @@ export function apiRegister(input: {
   password: string;
 }): Promise<AuthResult> {
   return postAuth("/auth/register", input);
+}
+
+export function apiAcceptInvitation(input: {
+  token: string;
+  password: string;
+}): Promise<AuthResult> {
+  return postAuth(
+    "/auth/invitations/accept",
+    input,
+    "Ce lien d'activation est invalide ou expiré.",
+  );
 }
 
 export function apiRefresh(refreshToken: string): Promise<AuthResult> {

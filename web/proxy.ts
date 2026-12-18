@@ -37,6 +37,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     "/r/",
     "/connexion",
     "/inscription",
+    "/activation",
     "/onboarding",
     "/fonctionnalites",
     "/mentions-legales",

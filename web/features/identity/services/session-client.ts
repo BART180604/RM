@@ -38,6 +38,13 @@ export function registerSession(input: {
   return post("/api/session/register", input);
 }
 
+export function activateSession(input: {
+  token: string;
+  password: string;
+}): Promise<SessionActionResult> {
+  return post("/api/session/activate", input);
+}
+
 export async function logoutSession(): Promise<void> {
   try {
     await fetch("/api/session/logout", { method: "POST" });
