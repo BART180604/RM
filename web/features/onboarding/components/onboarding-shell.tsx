@@ -16,14 +16,10 @@ export function OnboardingShell({
   children: ReactNode;
 }) {
   return (
-    <AuthShell
-      eyebrow={`Configuration · étape ${step} sur ${onboardingTotalSteps}`}
-      title={title}
-      description={description}
-    >
+    <AuthShell title={title} description={description}>
       <nav aria-label="Étapes de configuration" className="mb-6">
         <div className="flex items-center justify-between gap-3">
-          <p className="eyebrow text-ink-soft">
+          <p className="text-xs font-semibold text-ink-soft">
             Étape {step} sur {onboardingTotalSteps}
           </p>
           <p className="text-xs font-bold tabular-nums text-brand">

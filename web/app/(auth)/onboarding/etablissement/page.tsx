@@ -9,7 +9,6 @@ export const metadata: Metadata = {
 export default function OnboardingEstablishmentPage() {
   return (
     <AuthShell
-      eyebrow="Configuration · étape 2 sur 7"
       title="Parlez-nous de votre établissement."
       description="Le nécessaire pour afficher les bons montants et les bons horaires. Le reste pourra être complété plus tard."
     >

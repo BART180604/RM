@@ -87,9 +87,9 @@
   --sun-soft: var(--palette-gold-soft);
 
   /* Formes, ombres et mouvement. */
-  --radius-card-size: 1.25rem;
+  --radius-card-size: 1.5rem;
   --radius-pill-size: 999px;
-  --radius-inset-size: 1rem;
+  --radius-inset-size: 1.15rem;
   --shadow-card-token: inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(20, 20, 20, 0.05);
   --shadow-float-token: 0 14px 32px -26px rgba(20, 20, 20, 0.35);
   --shadow-soft-token: inset 0 1px 0 rgba(255, 255, 255, 0.62), inset 0 -1px 0 rgba(20, 20, 20, 0.04), 0 12px 28px -30px rgba(20, 20, 20, 0.3);
@@ -98,7 +98,7 @@
   --ease-editorial-token: cubic-bezier(0.22, 0.8, 0.24, 1);
   --duration-quick-token: 150ms;
   --duration-ui-token: 200ms;
-  --tracking-eyebrow-token: 0.18em;
+  --tracking-eyebrow-token: 0.06em;
   --tracking-micro-token: 0.12em;
   --page-gutter: 1rem;
   --display-family: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -2081,10 +2081,11 @@
 
   .eyebrow {
     font-family: var(--font-geist-mono), ui-monospace, monospace;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow-token);
-    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: inherit;
   }
 
   .micro-label {
@@ -7724,34 +7725,6 @@ html[data-theme="dark"] .border-ink {
     color: var(--accent-primary);
   }
 
-  .login-kicker-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    margin-top: 1.35rem;
-  }
-
-  .login-kicker-row::before,
-  .login-kicker-row::after {
-    width: 2.5rem;
-    height: 1px;
-    content: "";
-    background: color-mix(in srgb, var(--accent-primary) 55%, transparent);
-  }
-
-  .login-kicker {
-    border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--surface-primary) 65%, transparent);
-    padding: 0.32rem 0.8rem;
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-  }
-
   .login-title {
     margin-top: 0.95rem;
     font-family: var(--display-family);
@@ -7772,14 +7745,16 @@ html[data-theme="dark"] .border-ink {
 
   .login-card {
     display: grid;
-    gap: 0.8rem;
+    gap: 0.85rem;
     margin-top: 1.6rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: 1.1rem;
-    background: var(--surface-primary);
-    padding: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, transparent);
+    border-radius: 1.6rem;
+    background: linear-gradient(160deg, var(--surface-elevated), var(--surface-secondary));
+    padding: 1.35rem;
     text-align: left;
-    box-shadow: 0 24px 48px -42px rgba(20, 20, 20, 0.55);
+    box-shadow:
+      var(--shadow-card-token),
+      0 24px 48px -42px rgba(20, 20, 20, 0.55);
   }
 
   @media (min-width: 480px) {
@@ -7806,9 +7781,9 @@ html[data-theme="dark"] .border-ink {
   .login-field__input {
     width: 100%;
     min-height: 3rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: 0.6rem;
-    background: var(--surface-primary);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 85%, transparent);
+    border-radius: 0.95rem;
+    background: var(--surface-elevated);
     padding: 0 1rem 0 2.6rem;
     font-size: 0.85rem;
     color: var(--text-primary);
@@ -7955,6 +7930,10 @@ html[data-theme="dark"] .border-ink {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-muted);
+  .login-submit {
+    box-shadow: var(--shadow-float-token);
+  }
+
   }
 
   .login-security::before,

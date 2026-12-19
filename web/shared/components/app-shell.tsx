@@ -288,8 +288,7 @@ export function AppShell({
             <HomeIcon className="h-4 w-4" />
           </span>
           <span className="min-w-0">
-            <span className="eyebrow block text-sun-soft/75">Établissement actif</span>
-            <span className="mt-0.5 block truncate text-sm font-semibold text-sidebar-ink">
+            <span className="block truncate text-sm font-semibold text-sidebar-ink">
               {brand.displayName}
             </span>
           </span>

@@ -14,7 +14,6 @@ type WorkspaceHeroProps = {
 };
 
 export function WorkspaceHero({
-  eyebrow,
   title,
   description,
   image,
@@ -39,7 +38,6 @@ export function WorkspaceHero({
         <span className="workspace-hero__veil" />
       </div>
       <div className="workspace-hero__content">
-        <p className="workspace-hero__eyebrow page-reveal__item" style={{ animationDelay: "60ms" }}>{eyebrow}</p>
         <h1 className="page-reveal__item" style={{ animationDelay: "140ms" }}>{title}</h1>
         <p className="workspace-hero__description page-reveal__item" style={{ animationDelay: "220ms" }}>{description}</p>
         <div className="workspace-hero__actions page-reveal__item" style={{ animationDelay: "300ms" }}>

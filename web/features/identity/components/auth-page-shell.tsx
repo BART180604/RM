@@ -67,10 +67,6 @@ export function AuthPageShell({
       <div className="login-content">
         <BrandMark />
 
-        <div className="login-kicker-row">
-          <span className="login-kicker">Espace de gestion</span>
-        </div>
-
         <h1 className="login-title">{title}</h1>
         <p className="login-subtitle">{subtitle}</p>
 

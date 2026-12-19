@@ -2,12 +2,10 @@ import type { ReactNode } from "react";
 import { FoodFrame } from "./ui/food-frame";
 
 export function AuthShell({
-  eyebrow,
   title,
   description,
   children,
 }: {
-  eyebrow: string;
   title: string;
   description: string;
   children: ReactNode;
@@ -22,20 +20,19 @@ export function AuthShell({
       <div className="mx-auto grid min-h-[calc(100vh-2.6rem)] w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12 lg:px-8 lg:py-12">
         <div className="flex flex-col justify-center">
           <div className="mb-8 flex items-center gap-3 lg:hidden page-reveal__item" style={{ animationDelay: "40ms" }}>
-            <span className="flex h-11 w-11 -rotate-3 items-center justify-center rounded-[0.35rem] border-2 border-ink bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)]">
+            <span className="flex h-11 w-11 -rotate-3 items-center justify-center rounded-2xl border border-border/70 bg-brand text-white shadow-[0_10px_24px_-18px_rgba(20,20,20,0.45)]">
               <span className="font-display text-xl leading-none">R</span>
             </span>
             <span className="font-display text-xl text-ink">RestauManager</span>
           </div>
-          <div className="mx-auto w-full max-w-md rounded-[0.35rem] border-[1.5px] border-ink bg-surface p-6 shadow-[8px_8px_0_var(--sage-pale)] sm:p-8 page-reveal__item" style={{ animationDelay: "80ms" }}>
-            <p className="eyebrow mb-2 text-brand page-reveal__item" style={{ animationDelay: "120ms" }}>{eyebrow}</p>
+          <div className="mx-auto w-full max-w-md rounded-[1.5rem] border border-border/70 bg-surface p-6 shadow-[0_24px_48px_-40px_rgba(20,20,20,0.5)] sm:p-8 page-reveal__item" style={{ animationDelay: "80ms" }}>
             <h1 className="font-display text-3xl leading-[1.02] text-ink sm:text-4xl page-reveal__item" style={{ animationDelay: "170ms" }}>{title}</h1>
             <p className="mt-3 text-sm leading-6 text-ink-soft page-reveal__item" style={{ animationDelay: "220ms" }}>{description}</p>
             <div className="mt-7 page-reveal__item" style={{ animationDelay: "280ms" }}>{children}</div>
           </div>
         </div>
 
-        <aside className="relative hidden overflow-hidden rounded-[0.35rem] border-[1.5px] border-ink bg-forest lg:flex lg:flex-col lg:justify-between lg:p-10 page-reveal__image">
+        <aside className="relative hidden overflow-hidden rounded-[1.5rem] border border-border/60 bg-forest lg:flex lg:flex-col lg:justify-between lg:p-10 page-reveal__image">
           <div
             className="pointer-events-none absolute -right-10 top-6 select-none font-display text-[16rem] leading-none text-sun-soft/15"
             aria-hidden="true"

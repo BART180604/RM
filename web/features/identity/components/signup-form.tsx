@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
-  ArrowRightIcon,
   EyeIcon,
   EyeOffIcon,
   HomeIcon,
@@ -230,7 +229,6 @@ export function SignupForm() {
       >
         <span className="motion-submit__bar" aria-hidden="true" />
         <span className="motion-submit__label">{pending ? "Création…" : "Créer mon espace"}</span>
-        <ArrowRightIcon className="motion-submit__icon h-4 w-4" />
       </button>
     </form>
   );

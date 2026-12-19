@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { safeRedirectPath } from "../services/redirect-rules";
 import { loginSession } from "../services/session-client";
 import {
-  ArrowRightIcon,
   EyeIcon,
   EyeOffIcon,
   LockIcon,
@@ -213,7 +212,6 @@ export function LoginForm({ nextPath }: { nextPath?: string | null }) {
       >
         <span className="motion-submit__bar" aria-hidden="true" />
         <span className="motion-submit__label">{pending ? "Connexion…" : "Se connecter"}</span>
-        <ArrowRightIcon className="motion-submit__icon h-4 w-4" />
       </button>
     </form>
   );

@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { activateSession } from "../services/session-client";
 import {
-  ArrowRightIcon,
   EyeIcon,
   EyeOffIcon,
   LockIcon,
@@ -154,7 +153,6 @@ export function ActivationForm({ token }: { token: string }) {
         <span className="motion-submit__label">
           {pending ? "Activation…" : "Activer mon accès"}
         </span>
-        <ArrowRightIcon className="motion-submit__icon h-4 w-4" />
       </button>
     </form>
   );
