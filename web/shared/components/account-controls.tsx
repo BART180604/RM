@@ -31,7 +31,13 @@ export function ThemeControl() {
             key={option.id}
             type="button"
             aria-pressed={active}
-            onClick={() => saveThemePreference(option.id)}
+            onClick={(event) => {
+              const bounds = event.currentTarget.getBoundingClientRect();
+              saveThemePreference(option.id, {
+                x: bounds.left + bounds.width / 2,
+                y: bounds.top + bounds.height / 2,
+              });
+            }}
             className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[0.68rem] font-semibold transition-colors duration-quick ${
               active
                 ? "border-brand/40 bg-brand-tint text-brand"
@@ -100,7 +106,7 @@ export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) 
         aria-haspopup="menu"
         aria-controls={open ? "profile-menu" : undefined}
         aria-label="Profil, apparence et déconnexion"
-        className="flex min-h-11 items-center gap-1.5 rounded-[0.4rem] border-2 border-ink bg-brand px-2 text-sm font-bold text-white rotate-2 shadow-[3px_3px_0_var(--sun-soft)] transition-transform duration-quick hover:rotate-0"
+        className="flex min-h-11 items-center gap-1.5 rounded-xl border border-brand/20 bg-brand px-2 text-sm font-bold text-white rotate-2 shadow-soft transition-transform duration-quick hover:rotate-0"
       >
         RM
         <ChevronDownIcon
@@ -123,7 +129,7 @@ export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) 
             role="menu"
             aria-label="Profil"
             data-closing={closing}
-            className="profile-menu absolute right-0 top-[calc(100%+0.6rem)] z-50 w-72 border-2 border-ink bg-canvas p-3 shadow-[6px_6px_0_var(--sun-soft)]"
+            className="profile-menu absolute right-0 top-[calc(100%+0.6rem)] z-50 w-72 rounded-card border border-border/70 bg-surface p-3 shadow-float"
           >
             {accountEmail ? (
               <p className="mb-2 truncate text-xs font-semibold text-ink-soft" title={accountEmail}>

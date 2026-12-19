@@ -33,7 +33,7 @@ export function PublicShell({
               className="flex min-h-11 items-center gap-2.5"
               aria-label="RestauManager, retour à l'accueil"
             >
-              <span className="flex h-10 w-10 -rotate-3 items-center justify-center rounded-[0.35rem] border-2 border-ink bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)]">
+              <span className="flex h-10 w-10 -rotate-3 items-center justify-center rounded-xl border border-ink/20 bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)]">
                 <span className="font-display text-lg leading-none">R</span>
               </span>
               <span className="flex flex-col">

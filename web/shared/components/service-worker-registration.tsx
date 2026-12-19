@@ -64,9 +64,9 @@ export function ServiceWorkerRegistration() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-24 z-[58] flex items-start gap-3 border-2 border-ink bg-canvas p-3 shadow-[4px_4px_0_var(--sun-soft)] lg:bottom-6 lg:left-auto lg:right-6 lg:w-[22rem]"
+      className="fixed inset-x-4 bottom-24 z-[58] flex items-start gap-3 rounded-card border border-border/70 bg-surface p-3 shadow-float lg:bottom-6 lg:left-auto lg:right-6 lg:w-[22rem]"
     >
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.4rem] border border-ink/20 bg-brand-tint font-display text-sm text-brand">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-brand-tint font-display text-sm text-brand">
         R
       </span>
       <div className="min-w-0 flex-1">

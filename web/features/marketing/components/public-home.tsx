@@ -37,13 +37,13 @@ export function PublicHome() {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row page-reveal__item" style={{ animationDelay: "270ms" }}>
             <Link
               href={publicEntryLinks.preview}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-[4px_4px_0_var(--sun-soft)] transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
             >
               Mon espace
             </Link>
             <Link
               href={publicEntryLinks.capabilities}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-ink bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink/20 bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
             >
               Découvrir les espaces
             </Link>
@@ -147,7 +147,7 @@ export function PublicHome() {
           action={
             <Link
               href={publicEntryLinks.capabilities}
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill border-2 border-ink px-4 text-sm font-bold text-ink transition-colors hover:bg-sun-soft"
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-ink/20 px-4 text-sm font-bold text-ink transition-colors hover:bg-sun-soft"
             >
               Voir le détail
             </Link>

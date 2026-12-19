@@ -26,12 +26,12 @@ export function SystemNotice({
           style={{ animationDelay: "40ms" }}
           aria-label="RestauManager, retour à l'accueil"
         >
-          <span className="flex h-10 w-10 -rotate-3 items-center justify-center rounded-[0.35rem] border-2 border-ink bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand/20 bg-brand text-white shadow-soft">
             <span className="font-display text-lg leading-none">R</span>
           </span>
           <span className="flex flex-col">
             <span className="font-display text-lg leading-tight text-ink">RestauManager</span>
-            <span className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-brand">
+            <span className="text-[0.72rem] font-semibold text-ink-soft">
               Le service, sans le flou
             </span>
           </span>

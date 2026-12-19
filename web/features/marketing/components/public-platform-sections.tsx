@@ -102,7 +102,7 @@ export function PublicDemo() {
           </ol>
           <Link
             href={publicEntryLinks.preview}
-            className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-forest px-6 text-base font-semibold text-white shadow-[4px_4px_0_var(--sun-soft)] transition-all hover:-translate-y-0.5 hover:bg-forest-strong"
+            className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-forest px-6 text-base font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-forest-strong"
           >
             Ouvrir l&apos;espace d&apos;aperçu
           </Link>
@@ -128,7 +128,7 @@ export function PublicBuilder() {
             </div>
           ))}
         </div>
-        <div className="border-[1.5px] border-ink bg-surface p-5 shadow-[6px_6px_0_var(--sage-pale)]">
+        <div className="rounded-card border border-border/70 bg-surface p-5 shadow-soft">
           <p className="eyebrow text-brand">Cycle de publication</p>
           <ol className="mt-3 space-y-3 text-sm leading-6 text-ink-soft">
             <li className="flex gap-2">

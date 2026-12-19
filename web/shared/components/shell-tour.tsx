@@ -125,12 +125,10 @@ export function ShellTour() {
       aria-modal="false"
       aria-labelledby="shell-tour-title"
       aria-describedby="shell-tour-description"
-      className="shell-tour fixed inset-x-4 bottom-24 z-[55] border-2 border-ink bg-canvas p-4 shadow-[6px_6px_0_var(--sun-soft)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[23rem] sm:p-5"
+      className="shell-tour fixed inset-x-4 bottom-24 z-[55] rounded-card border border-border/70 bg-surface p-4 shadow-float sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[23rem] sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="eyebrow text-brand">Visite de la maison</span>
-          <span className="h-px w-6 bg-brand" aria-hidden="true" />
           <span className="text-[0.65rem] font-bold uppercase tracking-micro text-ink-soft">
             {step + 1} / {tourSteps.length}
           </span>
@@ -146,7 +144,7 @@ export function ShellTour() {
       </div>
 
       <div key={current.id} className="shell-tour__step mt-3 flex gap-4">
-        <span className="flex h-12 w-12 shrink-0 -rotate-2 items-center justify-center border-2 border-ink bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand text-white shadow-soft">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
@@ -164,7 +162,7 @@ export function ShellTour() {
           {tourSteps.map((item, index) => (
             <span
               key={item.id}
-              className={`h-1.5 w-6 transition-colors duration-ui ${
+              className={`h-1.5 w-6 rounded-full transition-colors duration-ui ${
                 index === step ? "bg-brand" : "bg-border"
               }`}
             />
@@ -181,7 +179,7 @@ export function ShellTour() {
           <button
             type="button"
             onClick={() => (isLast ? markShellTourSeen() : setStep((value) => value + 1))}
-            className="min-h-11 rounded-pill border-2 border-forest bg-forest px-4 text-sm font-semibold text-white shadow-[2px_2px_0_var(--sun-soft)] transition-transform duration-quick hover:-translate-y-0.5 active:scale-[0.98]"
+            className="min-h-11 rounded-pill border border-forest/25 bg-forest px-4 text-sm font-semibold text-white shadow-soft transition-[transform,box-shadow] duration-quick hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.98]"
           >
             {isLast ? "Terminer" : "Suivant"}
           </button>

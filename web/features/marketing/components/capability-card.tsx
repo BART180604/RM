@@ -20,7 +20,7 @@ export function CapabilityCard({ capability }: { capability: PublicCapability })
   return (
     <article className="service-card flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-11 w-11 shrink-0 -rotate-2 items-center justify-center rounded-[0.35rem] border border-ink/30 bg-sage-pale text-forest-text">
+        <span className="flex h-11 w-11 shrink-0 -rotate-2 items-center justify-center rounded-xl border border-ink/30 bg-sage-pale text-forest-text">
           <Icon className="h-5 w-5" />
         </span>
         <StatusBadge tone={stateTones[capability.state]}>

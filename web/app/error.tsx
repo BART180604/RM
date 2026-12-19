@@ -28,7 +28,7 @@ export default function ErrorPage({
           </Button>
           <Link
             href="/"
-            className="inline-flex min-h-12 items-center justify-center rounded-pill border-2 border-ink bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
+            className="inline-flex min-h-12 items-center justify-center rounded-pill border border-ink/20 bg-surface px-6 shadow-soft text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
           >
             Retour à l&apos;accueil
           </Link>

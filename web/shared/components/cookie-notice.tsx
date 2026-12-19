@@ -39,11 +39,11 @@ export function CookieNotice() {
   return (
     <aside
       aria-label="Information sur les cookies et le stockage local"
-      className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-xl border-2 border-ink bg-surface p-4 shadow-[6px_6px_0_var(--sage-pale)] sm:bottom-6 sm:p-5"
+      className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-xl rounded-card border border-border/70 bg-surface p-4 shadow-float sm:bottom-6 sm:p-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="eyebrow text-brand">Cookies</p>
+          <p className="text-sm font-semibold text-ink">Cookies et stockage local</p>
           <p className="mt-1 text-sm leading-6 text-ink">
             Aucun cookie de suivi n&apos;est déposé. Vos saisies restent dans le stockage
             local de cet appareil, et vous pouvez les effacer à tout moment.

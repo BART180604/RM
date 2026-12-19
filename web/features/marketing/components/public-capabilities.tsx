@@ -61,7 +61,7 @@ export function PublicCapabilities() {
           </div>
         ))}
 
-        <div className="border-[1.5px] border-ink bg-sun-soft p-5 shadow-[6px_6px_0_var(--sage-pale)] sm:p-6">
+        <div className="rounded-card border border-border/70 bg-sun-soft p-5 shadow-soft sm:p-6">
           <p className="eyebrow text-warning-ink">Le contrat de confiance</p>
           <p className="mt-2 max-w-3xl font-display text-2xl leading-tight text-ink">
             Aucun paiement encaissé, aucune invitation envoyée, aucun compte en ligne, aucune
@@ -84,13 +84,13 @@ export function PublicCapabilities() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link
                 href={publicEntryLinks.preview}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-[4px_4px_0_var(--sun-soft)] transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
               >
                 Mon espace
               </Link>
               <Link
                 href={publicEntryLinks.onboarding}
-                className="inline-flex min-h-12 items-center justify-center rounded-pill border-2 border-ink bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
+                className="inline-flex min-h-12 items-center justify-center rounded-pill border border-ink/20 bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
               >
                 Configurer
               </Link>

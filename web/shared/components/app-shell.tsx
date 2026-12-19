@@ -49,7 +49,7 @@ const compactNavItems = navItems.filter((item) => compactNavHrefs.includes(item.
 function ConnectionStatus({ online }: { online: boolean }) {
   return (
     <div
-      className="inline-flex min-h-8 items-center gap-1.5 rounded-[0.35rem] border border-ink/20 bg-surface px-2.5 py-1 text-xs font-bold text-ink-soft"
+      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-surface px-2.5 py-1 text-xs font-bold text-ink-soft shadow-soft"
       aria-live="polite"
       aria-label={online ? "En ligne" : "Hors ligne"}
     >
@@ -173,7 +173,7 @@ function BrandMark({
         className={`flex shrink-0 items-center justify-center overflow-hidden bg-brand text-white ${
           compactSidebar
             ? "h-8 w-8 rounded-full border border-white/20 shadow-sm"
-            : "h-11 w-11 -rotate-2 rounded-[0.4rem] border-2 border-ink shadow-[3px_3px_0_var(--sun-soft)]"
+            : "h-11 w-11 -rotate-2 rounded-xl border border-brand/20 shadow-soft"
         }`}
       >
         {brand.logoUrl ? (

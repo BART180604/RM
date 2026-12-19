@@ -142,7 +142,7 @@ export function CommandPalette({
         aria-label="Rechercher un écran"
         onKeyDown={handleKeyDown}
         data-closing={closing}
-        className="command-palette__panel w-full max-w-xl overflow-hidden rounded-card border-2 border-ink bg-canvas shadow-[0_36px_90px_-32px_rgba(20,39,29,0.7)]"
+        className="command-palette__panel w-full max-w-xl overflow-hidden rounded-card border border-border/60 bg-surface shadow-float"
       >
         <div className="flex items-center gap-3 border-b border-border/80 px-4">
           <SearchIcon className="h-5 w-5 shrink-0 text-brand" />

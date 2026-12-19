@@ -95,7 +95,7 @@ export function ActivityBell() {
                 aria-modal="false"
                 aria-label="Activité récente"
                 data-closing={closing}
-                className="activity-popover fixed inset-x-4 bottom-24 z-[60] overflow-hidden rounded-card border-2 border-ink bg-canvas shadow-[0_30px_70px_-28px_rgba(20,39,29,0.6)] outline-none sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-[4.5rem] sm:w-[22.5rem]"
+                className="activity-popover fixed inset-x-4 bottom-24 z-[60] overflow-hidden rounded-card border border-border/70 bg-surface shadow-float outline-none sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-[4.5rem] sm:w-[22.5rem]"
               >
                 <div className="flex items-center justify-between gap-3 border-b border-border/80 px-4 py-3">
                   <div>

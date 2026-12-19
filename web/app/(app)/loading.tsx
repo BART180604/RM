@@ -9,13 +9,13 @@ export default function AppLoading() {
       aria-live="polite"
     >
       <Skeleton className="h-3 w-28 rounded-pill" />
-      <Skeleton className="mt-4 h-10 w-2/3 rounded-[0.35rem]" delay={70} />
+      <Skeleton className="mt-4 h-10 w-2/3 rounded-xl" delay={70} />
       <Skeleton className="mt-3 h-4 w-1/2 rounded-pill" delay={130} />
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2, 3, 4, 5].map((index) => (
           <Skeleton
             key={index}
-            className="h-36 rounded-[0.35rem] border border-border"
+            className="h-36 rounded-xl border border-border"
             delay={(index % 3) * 80 + 180}
           />
         ))}
