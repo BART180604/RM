@@ -9,7 +9,7 @@ type CardProps = {
 export function Card({ children, className = "", variant = "default" }: CardProps) {
   return (
     <section
-      className={`${variant === "editorial" ? "rounded-none border-0 bg-transparent shadow-none" : "rounded-[1.25rem] border border-border/70 bg-surface/85 shadow-soft"} ${className}`}
+      className={`${variant === "editorial" ? "rounded-none border-0 bg-transparent shadow-none" : "rounded-card border border-border/60 bg-surface/90 shadow-soft"} ${className}`}
     >
       {children}
     </section>

@@ -8,12 +8,12 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants = {
   primary:
-    "border-2 border-forest bg-forest text-white shadow-[3px_3px_0_var(--sun-soft)] hover:-translate-y-0.5 hover:bg-forest-strong",
+    "border border-forest/25 bg-forest text-white shadow-soft hover:-translate-y-0.5 hover:bg-forest-strong hover:shadow-lift",
   secondary:
-    "border-2 border-ink bg-surface text-ink hover:-translate-y-0.5 hover:bg-sun-soft",
-  ghost: "border-2 border-transparent text-forest-text hover:bg-sun-soft",
+    "border border-ink/20 bg-surface text-ink shadow-soft hover:-translate-y-0.5 hover:bg-sun-soft hover:shadow-lift",
+  ghost: "border border-transparent text-forest-text hover:bg-sun-soft",
   terracotta:
-    "border-2 border-brand bg-brand text-white shadow-[3px_3px_0_var(--sun-soft)] hover:-translate-y-0.5 hover:bg-brand-strong",
+    "border border-brand/25 bg-brand text-white shadow-soft hover:-translate-y-0.5 hover:bg-brand-strong hover:shadow-lift",
 };
 
 const sizes = {
