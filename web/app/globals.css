@@ -5701,13 +5701,13 @@ html[data-theme="dark"] .border-ink {
   html.theme-transition *::before,
   html.theme-transition *::after {
     transition:
-      background-color 180ms var(--ease-editorial-token),
-      color 180ms var(--ease-editorial-token),
-      border-color 180ms var(--ease-editorial-token),
-      outline-color 180ms var(--ease-editorial-token),
-      text-decoration-color 180ms var(--ease-editorial-token),
-      fill 180ms var(--ease-editorial-token),
-      stroke 180ms var(--ease-editorial-token) !important;
+      background-color 300ms var(--ease-editorial-token),
+      color 300ms var(--ease-editorial-token),
+      border-color 300ms var(--ease-editorial-token),
+      outline-color 300ms var(--ease-editorial-token),
+      text-decoration-color 300ms var(--ease-editorial-token),
+      fill 300ms var(--ease-editorial-token),
+      stroke 300ms var(--ease-editorial-token) !important;
   }
 }
 
