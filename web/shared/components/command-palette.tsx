@@ -41,7 +41,7 @@ function rememberScreen(href: string): void {
 
 function Kbd({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex min-w-5 items-center justify-center rounded-[0.3rem] border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-micro text-ink-soft">
+    <kbd className="inline-flex min-w-5 items-center justify-center rounded-md border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.62rem] font-semibold text-ink-soft">
       {children}
     </kbd>
   );
@@ -201,12 +201,12 @@ export function CommandPalette({
                       data-active={active}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => select(item)}
-                      className={`group flex w-full items-center gap-3 rounded-[0.65rem] px-3 py-2.5 text-left transition-colors duration-quick ${
+                      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-quick ${
                         active ? "bg-sun-soft text-forest-strong-text" : "text-ink hover:bg-surface"
                       }`}
                     >
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.5rem] border transition-colors ${
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                           active
                             ? "border-brand/40 bg-brand-tint text-brand"
                             : "border-ink/15 bg-surface text-brand"

@@ -174,7 +174,7 @@ export function DataSettings() {
               disabled={!canDelete || isWorking}
               holdDuration={900}
               aria-describedby="data-delete-hold-hint"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border-2 border-brand bg-brand px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-55"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-brand/30 bg-brand px-5 shadow-soft text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-55"
             >
               <SyncIcon className="h-5 w-5" />
               {isWorking ? "Effacement…" : "Maintenir pour effacer"}

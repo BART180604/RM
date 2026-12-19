@@ -449,7 +449,7 @@ export function AppShell({
           >
             <SearchIcon className="h-4 w-4 transition-transform duration-quick group-hover:scale-110" />
             <span className="flex-1 truncate">Rechercher un écran…</span>
-            <kbd className="hidden rounded-[0.3rem] border border-border bg-canvas px-1.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-micro text-ink-soft lg:inline-flex">
+            <kbd className="hidden rounded-md border border-border bg-canvas px-1.5 py-0.5 font-mono text-[0.62rem] font-semibold text-ink-soft lg:inline-flex">
               {isMac ? "⌘K" : "Ctrl K"}
             </kbd>
           </button>
@@ -458,7 +458,7 @@ export function AppShell({
             type="button"
             onClick={() => setPaletteOpenedAt(pathname)}
             aria-keyshortcuts="Control+K Meta+K"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest-text md:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-surface text-ink-soft shadow-soft transition-colors hover:bg-sun-soft hover:text-forest-text md:hidden"
             aria-label="Rechercher un écran"
           >
             <SearchIcon className="h-5 w-5" />

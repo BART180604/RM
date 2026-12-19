@@ -60,13 +60,13 @@ export function AuthShell({
             />
           </div>
           <div className="relative flex flex-wrap gap-2 page-reveal__item" style={{ animationDelay: "420ms" }}>
-            <span className="rounded-[0.2rem] border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-white">
+            <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
               Mobile d&apos;abord
             </span>
-            <span className="rounded-[0.2rem] border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-white">
+            <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
               F CFA sans décimale
             </span>
-            <span className="rounded-[0.2rem] border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-white">
+            <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
               Actions simples
             </span>
           </div>

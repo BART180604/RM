@@ -63,7 +63,7 @@ export function ActivityBell() {
             ? `Activité récente, ${activity.length} entrée${activity.length > 1 ? "s" : ""}`
             : "Activité récente"
         }
-        className="relative flex h-11 w-11 items-center justify-center rounded-[0.4rem] border-[1.5px] border-ink bg-surface text-ink-soft transition-colors hover:bg-sun-soft hover:text-forest-text"
+        className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-border/70 bg-surface text-ink-soft shadow-soft transition-colors hover:bg-sun-soft hover:text-forest-text"
       >
         <BellIcon
           className={`h-5 w-5 transition-transform duration-ui ease-editorial ${open ? "-rotate-12" : ""}`}
@@ -128,7 +128,7 @@ export function ActivityBell() {
                       const Icon = targetIcons[entry.targetType];
                       return (
                         <li key={entry.id} className="flex gap-3 px-4 py-3">
-                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.45rem] border border-border bg-surface text-brand">
+                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-brand">
                             <Icon className="h-4 w-4" />
                           </span>
                           <span className="min-w-0 flex-1">

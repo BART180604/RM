@@ -164,7 +164,7 @@ export function PublicHome() {
                   <span className="font-display text-3xl leading-none text-brand tabular-nums">
                     {group.index}
                   </span>
-                  <span className="rounded-[0.2rem] border border-ink/20 bg-sun-soft px-2 py-1 text-[0.68rem] font-bold uppercase tracking-[0.1em] text-warning-ink tabular-nums">
+                  <span className="rounded-full border border-ink/20 bg-sun-soft px-2 py-1 text-[0.7rem] font-semibold text-warning-ink tabular-nums">
                     {group.capabilities.length} fonctions
                   </span>
                 </div>
@@ -247,7 +247,7 @@ export function PublicHome() {
             </Link>
             <Link
               href={publicEntryLinks.onboarding}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-white/30 px-6 text-base font-semibold text-white transition-colors hover:bg-white/10"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-white/30 px-6 text-base font-semibold text-white transition-colors hover:bg-white/10"
             >
               Configurer le restaurant
             </Link>
