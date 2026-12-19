@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import fastifyCors from '@fastify/cors'
 import fastifyJwt from '@fastify/jwt'
 import bcrypt from 'bcrypt'
@@ -26,7 +26,11 @@ import { createPrismaExpenseRepository } from './infrastructure/expenses/prisma-
 import { createPrismaReservationRepository } from './infrastructure/reservations/prisma-reservation-repository'
 import { createPrismaCustomerRepository } from './infrastructure/customers/prisma-customer-repository'
 import { createPrismaServiceJournalReader } from './infrastructure/analytics/prisma-service-journal-reader'
+import { createPrismaMediaRepository } from './infrastructure/media/prisma-media-repository'
+import { createObjectStorage } from './infrastructure/storage/create-object-storage'
 import { analyticsRoutes } from './modules/analytics/analytics.routes'
+import { mediaRoutes } from './modules/media/media.routes'
+import { buildMediaDraft } from './modules/media/media.service'
 import { buildServiceJournal } from './modules/analytics/analytics.service'
 import { customerRoutes } from './modules/customers/customers.routes'
 import { inventoryRoutes } from './modules/inventory/inventory.routes'
@@ -150,6 +154,13 @@ export async function buildApp() {
   await app.register(fastifyJwt, { secret: env.JWT_SECRET })
   await app.register(fastifyCors, { origin: env.WEB_URL, credentials: true })
 
+  // Envoi d'image brut : la limite du corps est la taille média configurée.
+  app.addContentTypeParser(
+    /^image\//,
+    { parseAs: 'buffer', bodyLimit: env.MEDIA_MAX_BYTES },
+    (_request, body, done) => done(null, body)
+  )
+
   const authRepository = shouldUsePrismaAuth()
     ? await (async () => {
         const db = getPrismaClient()
@@ -192,6 +203,8 @@ export async function buildApp() {
     const reservationRepo = createPrismaReservationRepository(db)
     const customerRepo = createPrismaCustomerRepository(db)
     const serviceJournalReader = createPrismaServiceJournalReader(db)
+    const mediaRepo = createPrismaMediaRepository(db)
+    const objectStorage = createObjectStorage()
 
     await app.register(tenantRoutes, {
       createTenant: async (input, context) => {
@@ -411,6 +424,15 @@ export async function buildApp() {
         return customers
           .filter((customer) => matchesCustomerQuery(customer, query.q))
           .slice(0, query.limit)
+      }
+    })
+
+    await app.register(mediaRoutes, {
+      uploadMedia: async (input, context) => {
+        const draft = buildMediaDraft(input, context, randomUUID(), env.MEDIA_MAX_BYTES)
+        const url = await objectStorage.put(draft.storageKey, input.content, draft.mimeType)
+        const asset = await mediaRepo.create(draft)
+        return { id: asset.id, url, mimeType: draft.mimeType, sizeBytes: draft.sizeBytes }
       }
     })
 

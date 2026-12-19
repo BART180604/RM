@@ -26,6 +26,8 @@ export const PERMISSIONS = [
   'reservations:read',
   'reservations:manage',
   'analytics:read',
+  'site:manage',
+  'site:publish',
   'audit:read',
   'users:invite',
   'roles:manage',

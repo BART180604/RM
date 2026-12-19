@@ -25,7 +25,19 @@ const envSchema = z
     MAIL_DRIVER: z.enum(['log', 'http']).default('log'),
     MAIL_API_URL: optional(z.string().url()),
     MAIL_API_KEY: optional(z.string().min(1)),
-    MAIL_FROM: optional(z.string().min(3))
+    MAIL_FROM: optional(z.string().min(3)),
+    // Médias : stockage objet et taille maximale d'un fichier.
+    MEDIA_DRIVER: z.enum(['disabled', 'cloudinary']).default('disabled'),
+    MEDIA_MAX_BYTES: z.coerce
+      .number()
+      .int()
+      .positive()
+      .max(50 * 1024 * 1024)
+      .default(5 * 1024 * 1024),
+    CLOUDINARY_CLOUD_NAME: optional(z.string().min(1)),
+    CLOUDINARY_API_KEY: optional(z.string().min(1)),
+    CLOUDINARY_API_SECRET: optional(z.string().min(1)),
+    CLOUDINARY_FOLDER: z.string().trim().min(1).max(120).default('restaumanager')
   })
   .superRefine((value, ctx) => {
     if (value.MAIL_DRIVER !== 'http') return
@@ -34,6 +46,12 @@ const envSchema = z
     }
     if (value.MAIL_FROM === undefined) {
       ctx.addIssue({ code: 'custom', path: ['MAIL_FROM'], message: 'MAIL_FROM requis avec MAIL_DRIVER=http' })
+    }
+    if (value.MEDIA_DRIVER !== 'cloudinary') return
+    for (const key of ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'] as const) {
+      if (value[key] === undefined) {
+        ctx.addIssue({ code: 'custom', path: [key], message: `${key} requis avec MEDIA_DRIVER=cloudinary` })
+      }
     }
   })
 

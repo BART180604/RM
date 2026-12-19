@@ -17,6 +17,8 @@ import { createPrismaReservationRepository } from '../src/infrastructure/reserva
 import { createPrismaCustomerRepository } from '../src/infrastructure/customers/prisma-customer-repository'
 import { createPrismaServiceJournalReader } from '../src/infrastructure/analytics/prisma-service-journal-reader'
 import { createPrismaAuthRepository } from '../src/infrastructure/identity/prisma-auth-repository'
+import { createPrismaMediaRepository } from '../src/infrastructure/media/prisma-media-repository'
+import { buildMediaDraft } from '../src/modules/media/media.service'
 import { buildServiceJournal, serviceDay } from '../src/modules/analytics/analytics.service'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
 import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
@@ -1571,6 +1573,73 @@ test('intégration DB (rollback): invitation activée une seule fois et jamais p
       })
       assert.equal(second.activationRequired, false)
       assert.equal(second.userId, invitation.userId)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): média enregistré avec sa clé préfixée tenant', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const mediaRepo = createPrismaMediaRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Média', slug: `med-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0001-000000000001' }
+      ))
+      await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Média User', email: `med-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+
+      const draft = buildMediaDraft(
+        { content: Buffer.from('image-webp-smoke'), mimeType: 'image/webp', purpose: 'hero' },
+        { tenantId: tenant.id, userId: user.id },
+        '99999999-9999-4999-8999-999999999999',
+        5 * 1024 * 1024
+      )
+      const asset = await mediaRepo.create(draft)
+      const row = await tdb.mediaAsset.findUnique({ where: { id: asset.id } })
+      assert.equal(row?.tenantId, tenant.id)
+      assert.equal(row?.storageKey, `tenants/${tenant.id}/site/99999999-9999-4999-8999-999999999999.webp`)
+      assert.equal(row?.mimeType, 'image/webp')
+      assert.equal(row?.sizeBytes, draft.sizeBytes)
+      assert.equal(row?.checksum, draft.checksum)
+      assert.equal(row?.purpose, 'hero')
+      assert.equal(row?.createdByUserId, user.id)
+      assert.equal(row?.deletedAt, null)
+
+      // isolation tenant : la même clé n'est jamais lue depuis un autre tenant
+      assert.equal(
+        await tdb.mediaAsset.findFirst({
+          where: { id: asset.id, tenantId: '00000000-0000-0000-0000-00000000dead' }
+        }),
+        null
+      )
 
       throw new Rollback('rollback')
     })
