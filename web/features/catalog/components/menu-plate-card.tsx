@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon, PencilIcon, StarIcon } from "@/shared/components/icons";
+import { PencilIcon, StarIcon } from "@/shared/components/icons";
 import { LiquidHeart } from "@/shared/components/ui/liquid-heart";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 import { availabilityLabel } from "../services/menu-rules";
@@ -93,7 +93,7 @@ export function MenuPlateCard({
               aria-label={`Ouvrir ${item.name}`}
               className="menu-vitrine-card__action menu-vitrine-card__action--primary"
             >
-              <ArrowRightIcon className="h-4 w-4" />
+              Ouvrir
             </Link>
           </span>
         </div>

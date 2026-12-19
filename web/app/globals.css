@@ -4819,8 +4819,13 @@
     display: grid;
     min-width: 2.2rem;
     height: 2.2rem;
+    width: auto;
+    padding-inline: 0.8rem;
     place-items: center;
     border: 1px solid transparent;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 600;
@@ -6674,17 +6679,21 @@ html[data-theme="dark"] .border-ink {
 
   .site-catalog-card__cta {
     display: grid;
-    width: 2.3rem;
+    width: auto;
+    min-width: 2.3rem;
     height: 2.3rem;
     place-items: center;
     border-radius: 999px;
     background: var(--site-accent);
     color: var(--site-on-accent);
-    transition: transform 150ms ease;
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease;
   }
 
   .site-catalog-card__cta:hover {
-    transform: translateX(2px);
+    background: color-mix(in srgb, var(--site-accent) 88%, var(--site-ink));
+    transform: translateY(-1px);
   }
 
   .site-catalog__empty {
@@ -6719,9 +6728,13 @@ html[data-theme="dark"] .border-ink {
     color: var(--site-ink);
   }
 
+    padding-inline: 0.75rem;
   .site-dish__layout {
     display: grid;
     gap: 1.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     margin-top: 1rem;
   }
 
@@ -8041,5 +8054,78 @@ html[data-theme="dark"] .border-ink {
     border: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
+  }
+}
+
+/* Couche de mouvement continu (décembre 2026) : profondeur discrète et
+   transitions uniformes. Aucune information ne dépend d'une animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .service-card,
+  .menu-vitrine-card,
+  .dashboard-panel,
+  .register-entry,
+  .login-card {
+    transition:
+      transform var(--duration-ui-token) var(--ease-editorial-token),
+      box-shadow var(--duration-ui-token) var(--ease-editorial-token),
+      border-color var(--duration-ui-token) var(--ease-editorial-token);
+  }
+
+  .service-card:hover,
+  .menu-vitrine-card:hover,
+  .dashboard-panel:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift-token);
+  }
+
+  .workspace-hero__primary,
+  .workspace-hero__secondary,
+  .login-submit,
+  .menu-vitrine-card__action,
+  .site-catalog-card__cta,
+  .editorial-header__back,
+  .editorial-header__cta {
+    transition:
+      transform var(--duration-quick-token) var(--ease-editorial-token),
+      background-color var(--duration-quick-token) ease-out,
+      border-color var(--duration-quick-token) ease-out,
+      color var(--duration-quick-token) ease-out,
+      box-shadow var(--duration-quick-token) ease-out;
+  }
+
+  .workspace-hero__primary:active,
+  .workspace-hero__secondary:active,
+  .login-submit:active:not(:disabled),
+  .menu-vitrine-card__action:active,
+  .site-catalog-card__cta:active,
+  .editorial-header__back:active,
+  .editorial-header__cta:active {
+    transform: scale(0.97);
+  }
+
+  /* Reflet bref sur le bouton d'envoi : décoratif, jamais porteur d'état. */
+  .login-submit {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .login-submit::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.22) 50%,
+      transparent 65%
+    );
+    transform: translateX(-130%);
+    transition: transform 650ms var(--ease-editorial-token);
+  }
+
+  .login-submit:hover:not(:disabled)::after {
+    transform: translateX(130%);
   }
 }

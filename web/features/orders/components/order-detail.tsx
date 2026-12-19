@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRightIcon } from "@/shared/components/icons";
+import { OrdersIcon } from "@/shared/components/icons";
 import { Button, EmptyState } from "@/shared/components/ui";
 import { useLocalDrafts } from "../hooks/use-local-drafts";
 import { findDemoOrder } from "../services/demo-orders";
@@ -35,7 +35,7 @@ export function OrderDetail({ id }: { id: string }) {
   if (order === null) {
     return (
       <EmptyState
-        icon={<ArrowRightIcon className="h-8 w-8" />}
+        icon={<OrdersIcon className="h-8 w-8" />}
         title="Commande introuvable"
         description="Aucune commande ne correspond à cet identifiant sur cet appareil."
         action={

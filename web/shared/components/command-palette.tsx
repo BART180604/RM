@@ -7,7 +7,7 @@ import {
   flattenNavigationResults,
   searchNavigation,
 } from "@/shared/lib/navigation-search";
-import { ArrowRightIcon, SearchIcon } from "./icons";
+import { SearchIcon } from "./icons";
 
 const recentScreensKey = "restaumanager.recent-screens.v1";
 const maxRecentScreens = 4;
@@ -212,11 +212,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                           {item.description}
                         </span>
                       </span>
-                      <ArrowRightIcon
-                        className={`h-4 w-4 shrink-0 transition-opacity ${
+                      <kbd
+                        aria-hidden="true"
+                        className={`shrink-0 font-mono text-xs transition-opacity ${
                           active ? "opacity-70" : "opacity-0"
                         }`}
-                      />
+                      >
+                        ↵
+                      </kbd>
                     </button>
                   );
                 })}

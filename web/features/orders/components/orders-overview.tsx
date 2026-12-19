@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { OrderChannel, OrderDraft } from "@/features/orders/types/order-draft";
-import { ArrowRightIcon, OrdersIcon, PlusIcon, SearchIcon } from "@/shared/components/icons";
+import { OrdersIcon, PlusIcon, SearchIcon } from "@/shared/components/icons";
 import { DemoNote, EmptyState } from "@/shared/components/ui";
 import { demoOrders } from "../services/demo-orders";
 import { useLocalDrafts } from "../hooks/use-local-drafts";
@@ -386,9 +386,9 @@ export function OrdersOverview() {
                     <Link
                       href={`/commandes/${order.id}`}
                       aria-label={`Ouvrir la commande ${order.id}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-forest-text transition-colors hover:bg-surface-muted focus-visible:outline-offset-1"
+                      className="inline-flex min-h-10 items-center rounded-full px-3 text-xs font-semibold text-forest-text transition-colors hover:bg-surface-muted focus-visible:outline-offset-1"
                     >
-                      <ArrowRightIcon className="h-4 w-4" />
+                      Ouvrir
                     </Link>
                   </article>
                 );

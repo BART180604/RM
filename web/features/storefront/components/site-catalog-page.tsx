@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "@/shared/components/icons";
 import type { SiteConfig } from "../../site-config/types/site-config.types";
 import { formatMoney } from "../services/money";
 import type { PublicCatalog, PublicCatalogItem } from "../types/catalog.types";
@@ -46,7 +45,7 @@ function DishCard({ item, slug }: { item: PublicCatalogItem; slug: string }) {
         <div className="site-catalog-card__footer">
           <span className="site-catalog-card__price">{formatMoney(item.price)}</span>
           <Link href={href} className="site-catalog-card__cta" aria-label={`Découvrir ${item.name}`}>
-            <ArrowRightIcon className="h-4 w-4" />
+            Voir
           </Link>
         </div>
       </div>
