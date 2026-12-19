@@ -12,7 +12,7 @@ import {
   sortMenuItems,
 } from "../services/menu-rules";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import {
   DemoNote,
   EmptyState,
@@ -70,7 +70,6 @@ export function MenuAvailability() {
             </Link>
             <Link href="/menu" className="editorial-header__back">
               Retour à la carte
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </>
         }
@@ -167,7 +166,6 @@ export function MenuAvailability() {
                           className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand hover:underline"
                         >
                           Historique
-                          <ArrowRightIcon className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </article>

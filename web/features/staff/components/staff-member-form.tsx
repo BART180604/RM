@@ -12,7 +12,7 @@ import {
 } from "@/features/staff/services/staff-rules";
 import { saveStaffMember } from "@/features/staff/services/local-staff";
 import type { StaffDraftInput, StaffMember } from "@/features/staff/types/staff.types";
-import { AlertIcon, ArrowRightIcon } from "@/shared/components/icons";
+import { AlertIcon } from "@/shared/components/icons";
 import {
   ConsentField,
   LedgerField,
@@ -101,7 +101,6 @@ export function StaffMemberForm({ member }: { member?: StaffMember }) {
         action={
           <Link href="/equipe" className="editorial-header__back">
             Retour à l&apos;équipe
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

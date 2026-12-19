@@ -504,7 +504,6 @@ function QuickOrderPreview({ order, isLocal }: { order: OrderDraft; isLocal: boo
         style={{ animationDelay: "320ms" }}
       >
         Ouvrir la fiche complète
-        <ArrowRightIcon className="h-4 w-4" />
       </Link>
     </section>
   );

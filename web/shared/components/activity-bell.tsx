@@ -11,18 +11,7 @@ import { createPortal } from "react-dom";
 import { useLocalActivity } from "@/shared/hooks/use-local-activity";
 import type { ActivityEntry } from "@/shared/utils/local-activity";
 import { formatRelativeTime } from "@/shared/utils/relative-time";
-import {
-  ArrowRightIcon,
-  BellIcon,
-  CalendarCheckIcon,
-  FinanceIcon,
-  MenuBookIcon,
-  ReceiptIcon,
-  SettingsIcon,
-  SyncIcon,
-  TeamIcon,
-  XIcon,
-} from "./icons";
+import { BellIcon, CalendarCheckIcon, FinanceIcon, MenuBookIcon, ReceiptIcon, SettingsIcon, SyncIcon, TeamIcon, XIcon } from "./icons";
 
 const targetIcons: Record<
   ActivityEntry["targetType"],
@@ -180,7 +169,6 @@ export function ActivityBell() {
                     className="group inline-flex items-center gap-1.5 text-xs font-bold text-brand transition-colors hover:text-brand-strong"
                   >
                     Ouvrir le journal
-                    <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-quick group-hover:translate-x-0.5" />
                   </Link>
                 </div>
               </div>

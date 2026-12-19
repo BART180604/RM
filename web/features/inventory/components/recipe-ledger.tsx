@@ -7,7 +7,7 @@ import {
   formatQuantity,
   recipeCostCents,
 } from "@/features/inventory/services/inventory-rules";
-import { ArrowRightIcon, RecipeIcon } from "@/shared/components/icons";
+import { RecipeIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   LedgerField,
@@ -32,7 +32,6 @@ export function RecipeLedger() {
         action={
           <Link href="/stocks" className="editorial-header__back">
             Voir les ingrédients
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

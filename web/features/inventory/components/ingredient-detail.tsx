@@ -9,7 +9,7 @@ import {
   readStock,
   stockTone,
 } from "@/features/inventory/services/inventory-rules";
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import {
   DemoNote,
   EmptyState,
@@ -67,7 +67,6 @@ export function IngredientDetail({ ingredientId }: { ingredientId: string }) {
         action={
           <Link href="/stocks/mouvements" className="editorial-header__cta">
             Enregistrer un mouvement
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

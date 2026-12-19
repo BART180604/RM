@@ -21,7 +21,7 @@ import {
 } from "../services/reservation-rules";
 import type { ReservationAction } from "../types/reservations.types";
 import { recordActivity } from "@/shared/utils/local-activity";
-import { ArrowRightIcon, CalendarIcon, CheckIcon, TableIcon } from "@/shared/components/icons";
+import { CalendarIcon, CheckIcon, TableIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -161,7 +161,6 @@ export function ReservationDetail({ reservationId }: { reservationId: string }) 
             ) : null}
             <Link href="/reservations" className="editorial-header__back">
               Registre
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </>
         }

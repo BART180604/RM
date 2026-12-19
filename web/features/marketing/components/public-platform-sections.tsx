@@ -105,7 +105,6 @@ export function PublicDemo() {
             className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-forest px-6 text-base font-semibold text-white shadow-[4px_4px_0_var(--sun-soft)] transition-all hover:-translate-y-0.5 hover:bg-forest-strong"
           >
             Ouvrir l&apos;espace d&apos;aperçu
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -179,7 +178,6 @@ export function PublicPricing() {
           </p>
           <Link href={publicEntryLinks.onboarding} className="mt-4 inline-flex min-h-11 items-center gap-2 border-b border-ink text-sm font-semibold text-ink transition-colors hover:text-brand">
             Configurer le restaurant
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
       </div>

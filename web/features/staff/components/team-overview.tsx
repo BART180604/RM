@@ -12,7 +12,7 @@ import {
   statusLabel,
 } from "@/features/staff/services/staff-rules";
 import type { StaffStatus } from "@/features/staff/types/staff.types";
-import { ArrowRightIcon, UserIcon } from "@/shared/components/icons";
+import { UserIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   LedgerFigure,
@@ -175,7 +175,6 @@ export function TeamOverview() {
               className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline"
             >
               Lire la matrice des droits
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </LedgerSection>
         </aside>

@@ -11,7 +11,7 @@ import {
 } from "../services/menu-rules";
 import { formatDate } from "@/shared/utils/formatDate";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
-import { ArrowRightIcon, PencilIcon, StarIcon } from "@/shared/components/icons";
+import { PencilIcon, StarIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   EmptyState,
@@ -64,7 +64,6 @@ export function MenuItemDetail({ itemId }: { itemId: string }) {
           className="menu-detail__back page-reveal__item"
           style={{ animationDelay: "40ms" }}
         >
-          <ArrowRightIcon className="h-4 w-4 rotate-180" />
           Retour à la carte
         </Link>
         <div className="menu-detail__bar-actions page-reveal__item" style={{ animationDelay: "120ms" }}>

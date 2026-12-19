@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon, PlusIcon } from "@/shared/components/icons";
+import { PlusIcon } from "@/shared/components/icons";
 import type { CatalogItem } from "../types/catalog.types";
 import { MenuThumb } from "./menu-thumb";
 
@@ -29,7 +29,6 @@ export function MenuStageHeader({ heroItem }: { heroItem?: CatalogItem }) {
         <div className="menu-vitrine-hero__actions">
           <a href="#carte-complete" className="menu-vitrine-hero__cta">
             Voir toute la carte
-            <ArrowRightIcon className="h-4 w-4" />
           </a>
           <Link href="/menu/nouveau" className="menu-vitrine-hero__secondary">
             <PlusIcon className="h-4 w-4" />

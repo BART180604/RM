@@ -6,7 +6,7 @@ import { demoDeliveries } from "@/features/deliveries/services/demo-deliveries";
 import { deliveryStatusLabel, deliveryStatusTone } from "@/features/deliveries/services/delivery-labels";
 import { destinationTypeLabel, groupDeliveriesBySlot } from "@/features/deliveries/services/delivery-rules";
 import { formatAmount } from "@/features/orders";
-import { ArrowRightIcon, DeliveryIcon } from "@/shared/components/icons";
+import { DeliveryIcon } from "@/shared/components/icons";
 import { Card, DemoNote, EmptyState, StatusBadge, WorkspaceHero } from "@/shared/components/ui";
 
 export function DeliveriesOverview() {
@@ -108,7 +108,6 @@ export function DeliveriesOverview() {
                         className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-sm font-semibold text-brand transition-colors hover:bg-brand-tint"
                       >
                         Ouvrir la livraison
-                        <ArrowRightIcon className="h-4 w-4" />
                       </Link>
                     </div>
                   </article>

@@ -5,7 +5,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useLocalMenu } from "@/features/catalog/hooks/use-local-menu";
 import { useLocalDrafts } from "@/features/orders/hooks/use-local-drafts";
 import { demoOrders } from "@/features/orders/services/demo-orders";
-import { ArrowRightIcon, PlusIcon, ProductionIcon } from "@/shared/components/icons";
+import { PlusIcon, ProductionIcon } from "@/shared/components/icons";
 import { Button, Card, CardContent, CardHeader, DemoNote, EmptyState, StatusBadge, TextField } from "@/shared/components/ui";
 import {
   demoDeclarations,
@@ -270,7 +270,6 @@ export function ProductionOverview() {
                         className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text transition-[transform,background-color,box-shadow] duration-200 ease-editorial hover:bg-sage-pale hover:shadow-card active:scale-[0.985]"
                       >
                         Détail de la préparation
-                        <ArrowRightIcon className="h-4 w-4" />
                       </Link>
                       <Link
                         href={`/production/${plan.id}/produire`}

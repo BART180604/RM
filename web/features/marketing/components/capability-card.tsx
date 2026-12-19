@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import { StatusBadge } from "@/shared/components/ui";
 import {
   capabilityStateDetails,
@@ -39,7 +39,6 @@ export function CapabilityCard({ capability }: { capability: PublicCapability })
           className="mt-4 inline-flex min-h-11 items-center gap-2 border-t border-ink/15 pt-3 text-sm font-bold text-forest-text transition-colors hover:text-brand"
         >
           Ouvrir l&apos;écran
-          <ArrowRightIcon className="h-4 w-4" />
         </Link>
       ) : (
         <p className="mt-4 border-t border-ink/15 pt-3 text-xs font-bold uppercase tracking-[0.08em] text-ink-soft">

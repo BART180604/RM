@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { ArrowRightIcon, CheckIcon, ProductionIcon } from "@/shared/components/icons";
+import { CheckIcon, ProductionIcon } from "@/shared/components/icons";
 import { Button, DemoNote, EditorialHeader, EmptyState, SelectField, StatusBadge, TextField } from "@/shared/components/ui";
 import { findDemoProductionPlan } from "../services/demo-production";
 import { saveProductionRecord } from "../services/local-productions";
@@ -248,7 +248,6 @@ export function ProductionRecordingForm({ id }: { id: string }) {
                     className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-forest-text transition-colors hover:bg-sage-pale"
                   >
                     Voir la préparation
-                    <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                 ) : null}
               </div>

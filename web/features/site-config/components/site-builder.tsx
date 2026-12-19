@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import {
-  ArrowDownIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
-  CheckIcon,
-  SparkIcon,
-} from "@/shared/components/icons";
+import { ArrowDownIcon, ArrowUpIcon, CheckIcon, SparkIcon } from "@/shared/components/icons";
 import { SiteImageField } from "./site-image-field";
 import {
   SelectField,
@@ -252,7 +246,6 @@ export function SiteBuilder({
             </button>
             <button type="submit" name="intent" value="publish" disabled={pending} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong disabled:opacity-55">
               Publier
-              <ArrowRightIcon className="h-4 w-4" />
             </button>
           </div>
           {state.status !== "idle" ? (

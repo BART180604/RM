@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon, ClockIcon, ProductionIcon } from "@/shared/components/icons";
+import { CheckIcon, ClockIcon, ProductionIcon } from "@/shared/components/icons";
 import { DemoNote, EmptyState, EditorialHeader, StatusBadge } from "@/shared/components/ui";
 import { useLocalDrafts } from "@/features/orders/hooks/use-local-drafts";
 import { demoOrders } from "@/features/orders/services/demo-orders";
@@ -167,7 +167,6 @@ export function ProductionDetail({ id }: { id: string }) {
                         className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text transition-colors hover:bg-sage-pale"
                       >
                         Voir la commande
-                        <ArrowRightIcon className="h-4 w-4" />
                       </Link>
                     </div>
                   </article>

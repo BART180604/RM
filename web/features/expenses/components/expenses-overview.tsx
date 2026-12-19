@@ -17,7 +17,7 @@ import {
 } from "../services/expense-rules";
 import type { Expense, ExpenseCategory } from "../types/expenses.types";
 import { recordActivity } from "@/shared/utils/local-activity";
-import { AlertIcon, ArrowRightIcon, FinanceIcon } from "@/shared/components/icons";
+import { AlertIcon, FinanceIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -321,7 +321,6 @@ export function ExpensesOverview() {
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
           >
             Voir tous les mouvements financiers
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </aside>
       </div>

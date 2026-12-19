@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLocalCustomers } from "@/features/customers/hooks/use-local-customers";
 import { demoCustomers } from "@/features/customers/services/demo-customers";
 import { customerInitials, formatPhone } from "@/features/customers/services/customer-rules";
-import { ArrowRightIcon, PinIcon, PhoneIcon } from "@/shared/components/icons";
+import { PinIcon, PhoneIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   EmptyState,
@@ -76,7 +76,6 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
             className="editorial-header__back"
           >
             Corriger la fiche
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

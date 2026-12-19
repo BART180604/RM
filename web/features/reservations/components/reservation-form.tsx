@@ -21,7 +21,7 @@ import {
 } from "../services/reservation-rules";
 import type { Reservation, ReservationChannel, ReservationDraftInput, ReservationErrors } from "../types/reservations.types";
 import { recordActivity } from "@/shared/utils/local-activity";
-import { AlertIcon, ArrowRightIcon, CalendarIcon } from "@/shared/components/icons";
+import { AlertIcon, CalendarIcon } from "@/shared/components/icons";
 import {
   ConsentField,
   EmptyState,
@@ -194,7 +194,6 @@ export function ReservationForm({ reservationId }: { reservationId?: string }) {
         action={
           <Link href="/reservations" className="editorial-header__back">
             Retour au registre
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

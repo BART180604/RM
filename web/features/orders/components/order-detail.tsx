@@ -66,7 +66,6 @@ export function OrderDetail({ id }: { id: string }) {
           className="page-reveal__item inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-forest-text transition-colors hover:bg-surface-muted"
           style={{ animationDelay: "30ms" }}
         >
-          <ArrowRightIcon className="h-4 w-4 rotate-180" />
           Retour aux commandes
         </Link>
 

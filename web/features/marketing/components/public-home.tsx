@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertIcon, ArrowRightIcon, CheckIcon } from "@/shared/components/icons";
+import { AlertIcon, CheckIcon } from "@/shared/components/icons";
 import { FoodFrame, LedgerSection } from "@/shared/components/ui";
 import {
   publicCapabilityGroups,
@@ -40,7 +40,6 @@ export function PublicHome() {
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-[4px_4px_0_var(--sun-soft)] transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
             >
               Mon espace
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
             <Link
               href={publicEntryLinks.capabilities}
@@ -151,7 +150,6 @@ export function PublicHome() {
               className="inline-flex min-h-11 items-center gap-2 rounded-pill border-2 border-ink px-4 text-sm font-bold text-ink transition-colors hover:bg-sun-soft"
             >
               Voir le détail
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           }
         >
@@ -176,7 +174,6 @@ export function PublicHome() {
                 <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{group.description}</p>
                 <span className="mt-4 inline-flex items-center gap-2 border-t border-ink/15 pt-3 text-sm font-bold text-forest-text">
                   Ouvrir
-                  <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </Link>
             ))}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { can, permissionGroups, permissionLabels, roleLabel, staffRoles } from "@/features/staff/services/staff-rules";
-import { ArrowRightIcon, CheckIcon, KeyIcon, XIcon } from "@/shared/components/icons";
+import { CheckIcon, KeyIcon, XIcon } from "@/shared/components/icons";
 import { EditorialHeader, LedgerField, LedgerSection, SignalStrip } from "@/shared/components/ui";
 
 function PermissionMark({ allowed, label }: { allowed: boolean; label: string }) {
@@ -31,7 +31,6 @@ export function RoleMatrix() {
         action={
           <Link href="/equipe" className="editorial-header__back">
             Retour à l&apos;équipe
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

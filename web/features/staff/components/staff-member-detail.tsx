@@ -14,7 +14,7 @@ import {
   statusLabel,
 } from "@/features/staff/services/staff-rules";
 import type { StaffEventType, StaffMember } from "@/features/staff/types/staff.types";
-import { AlertIcon, ArrowRightIcon, PhoneIcon } from "@/shared/components/icons";
+import { AlertIcon, PhoneIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   EmptyState,
@@ -123,7 +123,6 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
             className="editorial-header__back"
           >
             Corriger la fiche
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />
@@ -201,7 +200,6 @@ export function StaffMemberDetail({ memberId }: { memberId: string }) {
               className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline"
             >
               Lire les droits de ce rôle
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </LedgerSection>
 

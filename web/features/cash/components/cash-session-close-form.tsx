@@ -15,7 +15,7 @@ import { saveCashSession } from "@/features/cash/services/local-cash-sessions";
 import type { CashMovementKind, CashSession } from "@/features/cash/types/cash.types";
 import { useLocalPayments } from "@/features/payments/hooks/use-local-payments";
 import { demoPayments } from "@/features/payments/services/demo-payments";
-import { ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
+import { CheckIcon, FinanceIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -353,7 +353,6 @@ export function CashSessionCloseForm() {
                   >
                     <FinanceIcon className="h-4 w-4" />
                     Retour aux finances
-                    <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                 </div>
               )}

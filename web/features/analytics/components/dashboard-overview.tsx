@@ -4,16 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useMemo, type ComponentType, type ReactNode } from "react";
 import { Card, CardContent, CardHeader, DemoNote, StatusBadge } from "@/shared/components/ui";
-import {
-  AlertIcon,
-  ArrowRightIcon,
-  ClockIcon,
-  DeliveryIcon,
-  FinanceIcon,
-  OrdersIcon,
-  ProductionIcon,
-  SparkIcon,
-} from "@/shared/components/icons";
+import { AlertIcon, ClockIcon, DeliveryIcon, FinanceIcon, OrdersIcon, ProductionIcon, SparkIcon } from "@/shared/components/icons";
 import {
   demoOrders,
   formatAmount,
@@ -150,7 +141,6 @@ function DashboardMasthead({
           aria-label="Voir les commandes à traiter"
         >
           Voir les commandes
-          <ArrowRightIcon className="h-4 w-4" />
         </Link>
       </div>
       <div className="dashboard-masthead__aside dashboard-reveal__item" style={{ animationDelay: "360ms" }} aria-hidden="true">
@@ -180,7 +170,6 @@ function RestaurantFeature() {
         <h2 id="dashboard-feature-title">Notre carte</h2>
         <Link href="/menu" className="dashboard-feature__link">
           Voir notre menu
-          <ArrowRightIcon className="h-4 w-4" />
         </Link>
       </div>
     </section>
@@ -378,7 +367,7 @@ export function DashboardOverview() {
           <CardHeader
             title="Résumé financier simple"
             description="Encaissements confirmés et en attente, séparés."
-            action={<Link href="/rapports/financier" className="dashboard-panel__more">Voir le rapport <ArrowRightIcon className="h-3.5 w-3.5" /></Link>}
+            action={<Link href="/rapports/financier" className="dashboard-panel__more">Voir le rapport </Link>}
           />
           <CardContent className="dashboard-finance">
             <div className="dashboard-finance__headline">
@@ -517,7 +506,7 @@ export function DashboardOverview() {
           <CardHeader
             title="Points de vigilance"
             description="Alertes réelles, à examiner avant le prochain service."
-            action={<Link href="/rapports" className="dashboard-panel__more">Voir tout <ArrowRightIcon className="h-3.5 w-3.5" /></Link>}
+            action={<Link href="/rapports" className="dashboard-panel__more">Voir tout </Link>}
           />
           <CardContent>
             {snapshot.alerts.length === 0 ? (

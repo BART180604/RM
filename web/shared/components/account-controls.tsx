@@ -5,13 +5,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import { useThemePreference } from "../hooks/use-theme";
 import { logoutSession } from "@/features/identity/services/session-client";
 import { saveThemePreference, type ThemePreference } from "../lib/theme";
-import {
-  ArrowRightIcon,
-  ChevronDownIcon,
-  MonitorIcon,
-  MoonIcon,
-  SunIcon,
-} from "./icons";
+import { ChevronDownIcon, MonitorIcon, MoonIcon, SunIcon } from "./icons";
 
 const themeOptions: {
   id: ThemePreference;
@@ -68,7 +62,6 @@ export function LogoutAction({ onDone }: { onDone?: () => void }) {
         }}
         className="flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-sm font-semibold text-ink transition-colors hover:bg-sage-pale"
       >
-        <ArrowRightIcon className="h-4 w-4 rotate-180" />
         Se déconnecter
       </button>
       <p className="px-2 text-[0.65rem] leading-4 text-ink-soft">

@@ -9,7 +9,7 @@ import {
   readStock,
   stockTone,
 } from "@/features/inventory/services/inventory-rules";
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import {
   DemoNote,
   LedgerSection,
@@ -153,7 +153,6 @@ export function InventoryOverview() {
               className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline"
             >
               Ouvrir le journal complet
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
             <p className="mt-2 text-xs text-ink-soft">L&apos;historique des mouvements est conservé.</p>
           </LedgerSection>

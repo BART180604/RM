@@ -9,7 +9,7 @@ import { destinationTypeLabel, transitionDelivery } from "@/features/deliveries/
 import { saveDelivery } from "@/features/deliveries/services/local-deliveries";
 import type { DeliveryStatus } from "@/features/deliveries/types/deliveries.types";
 import { formatAmount } from "@/features/orders";
-import { ArrowRightIcon, DeliveryIcon } from "@/shared/components/icons";
+import { DeliveryIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -110,7 +110,6 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
             className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
           >
             Modifier
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
       </div>

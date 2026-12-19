@@ -27,7 +27,7 @@ import {
   visiblePaymentOutcome,
 } from "@/features/payments/services/payment-rules";
 import type { Payment } from "@/features/payments/types/payments.types";
-import { ArrowRightIcon, FinanceIcon } from "@/shared/components/icons";
+import { FinanceIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   EditorialHeader,
@@ -269,7 +269,6 @@ export function CashRegisterOverview() {
                       className="register-entry__cta"
                     >
                       Ouvrir l&apos;encaissement
-                      <ArrowRightIcon className="h-4 w-4" />
                     </Link>
                   </div>
                 </article>

@@ -14,7 +14,7 @@ import {
 } from "../services/reservation-rules";
 import type { DiningTable, DiningZone } from "../types/reservations.types";
 import { recordActivity } from "@/shared/utils/local-activity";
-import { AlertIcon, ArrowRightIcon, PlusIcon, TableIcon } from "@/shared/components/icons";
+import { AlertIcon, PlusIcon, TableIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -140,7 +140,6 @@ export function FloorPlan() {
         action={
           <Link href="/reservations" className="editorial-header__back">
             Retour au registre
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

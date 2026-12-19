@@ -18,14 +18,7 @@ import {
 import type { CatalogCategory } from "../types/catalog.types";
 import { recordActivity } from "@/shared/utils/local-activity";
 import { formatDate } from "@/shared/utils/formatDate";
-import {
-  AlertIcon,
-  ArrowDownIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
-  PencilIcon,
-  PlusIcon,
-} from "@/shared/components/icons";
+import { AlertIcon, ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -217,7 +210,6 @@ export function MenuCategories() {
         action={
           <Link href="/menu" className="editorial-header__back">
             Retour à la carte
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

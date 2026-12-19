@@ -9,7 +9,7 @@ import {
   formatAmount,
 } from "@/features/orders/services/order-draft";
 import { stagePendingOrderLine } from "@/features/orders/services/pending-order-line";
-import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/shared/components/icons";
+import { CheckIcon, PlusIcon } from "@/shared/components/icons";
 
 export function DishOrderPanel({ item }: { item: CatalogItem }) {
   const router = useRouter();
@@ -232,7 +232,6 @@ export function DishOrderPanel({ item }: { item: CatalogItem }) {
         >
           {added ? <CheckIcon className="h-4 w-4" /> : <PlusIcon className="h-4 w-4" />}
           {added ? "Ajouté à la commande" : "Ajouter à la commande"}
-          {added ? null : <ArrowRightIcon className="h-4 w-4" />}
         </button>
       </div>
     </section>

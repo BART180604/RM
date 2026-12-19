@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CatalogItem } from "../types/catalog.types";
 import { availabilityLabel, availabilityTone, formatPrepMinutes } from "../services/menu-rules";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import { StatusBadge } from "@/shared/components/ui";
 import { MenuThumb } from "./menu-thumb";
 
@@ -76,7 +76,6 @@ export function MenuDishBlock({
         ) : null}
         <Link href={`/menu/${item.id}`} className="menu-dish__link">
           {isFeature ? "Découvrir ce plat" : "Voir la fiche"}
-          <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
     </article>

@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import type { SiteHeroProps } from "../types/site-template.types";
 import { SiteImage } from "../../storefront/components/site-image";
 
@@ -35,7 +35,6 @@ export function LuxuryHero({ identity, hero, menuHref }: SiteHeroProps) {
         </p>
         <a href={hero.ctaHref || menuHref} className="site-luxury-hero__cta">
           {hero.ctaLabel || "Découvrir la carte"}
-          <ArrowRightIcon className="h-4 w-4" />
         </a>
       </div>
 

@@ -22,13 +22,7 @@ import {
 } from "../services/financial-rules";
 import type { FinancialMovement } from "../types/financial.types";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
-import {
-  AlertIcon,
-  ArrowRightIcon,
-  DownloadIcon,
-  FinanceIcon,
-  ReportIcon,
-} from "@/shared/components/icons";
+import { AlertIcon, DownloadIcon, FinanceIcon, ReportIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -271,7 +265,6 @@ export function FinancialHistory() {
                           className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-forest-text hover:underline"
                         >
                           Voir le détail
-                          <ArrowRightIcon className="h-3.5 w-3.5" />
                         </Link>
                       ) : null}
                     </div>
@@ -347,7 +340,6 @@ export function FinancialHistory() {
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-semibold text-forest-text hover:bg-sage-pale"
           >
             Lire le rapport financier
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </aside>
       </div>

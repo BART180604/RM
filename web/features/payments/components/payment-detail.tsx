@@ -13,7 +13,7 @@ import {
   paymentMethodLabel,
 } from "@/features/payments/services/payment-rules";
 import type { CorrectionKind } from "@/features/payments/types/payments.types";
-import { AlertIcon, ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
+import { AlertIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -178,7 +178,6 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
                   className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-sm font-semibold text-brand hover:bg-brand-tint"
                 >
                   Voir l’encaissement
-                  <ArrowRightIcon className="h-4 w-4" />
                 </Link>
                 <Link
                   href={`/finances/paiements/${payment.id}/recu`}

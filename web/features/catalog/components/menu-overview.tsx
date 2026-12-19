@@ -16,7 +16,7 @@ import {
   validateMenuCardDraft,
 } from "../services/menu-rules";
 import { carouselSelection, paginate } from "../services/menu-stage";
-import { ArrowRightIcon, MenuIcon, PlusIcon } from "@/shared/components/icons";
+import { MenuIcon, PlusIcon } from "@/shared/components/icons";
 import { DemoNote } from "@/shared/components/ui";
 import { recordActivity } from "@/shared/utils/local-activity";
 import { MenuCarousel } from "./menu-carousel";
@@ -171,7 +171,6 @@ export function MenuOverview() {
               className="menu-vitrine-empty__action"
             >
               Réinitialiser la sélection
-              <ArrowRightIcon className="h-4 w-4" />
             </button>
           </div>
         ) : (

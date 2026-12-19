@@ -15,7 +15,7 @@ import {
 } from "@/features/payments/services/payment-rules";
 import { savePayment } from "@/features/payments/services/local-payments";
 import type { Payment, PaymentAllocation, PaymentMethod } from "@/features/payments/types/payments.types";
-import { ArrowRightIcon, CheckIcon, FinanceIcon, OrdersIcon, PlusIcon, XIcon } from "@/shared/components/icons";
+import { CheckIcon, FinanceIcon, OrdersIcon, PlusIcon, XIcon } from "@/shared/components/icons";
 import {
   Button,
   DemoNote,
@@ -273,7 +273,6 @@ export function PaymentForm({ orderId }: { orderId: string }) {
                         className="inline-flex min-h-11 items-center gap-1 rounded-pill px-2 text-sm font-semibold text-brand hover:bg-brand-tint"
                       >
                         {payment.id}
-                        <ArrowRightIcon className="h-4 w-4" />
                       </Link>
                     </li>
                   ))}

@@ -11,7 +11,7 @@ import {
   theoreticalStock,
 } from "@/features/inventory/services/inventory-rules";
 import { appendCount } from "@/features/inventory/services/local-inventory";
-import { AlertIcon, ArrowRightIcon } from "@/shared/components/icons";
+import { AlertIcon } from "@/shared/components/icons";
 import {
   LedgerField,
   LedgerSection,
@@ -99,7 +99,6 @@ export function InventoryCountForm() {
         action={
           <Link href="/stocks" className="editorial-header__back">
             Retour à la feuille de stock
-            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         }
       />

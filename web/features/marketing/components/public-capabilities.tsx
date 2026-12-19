@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import { LedgerSection, StatusBadge } from "@/shared/components/ui";
 import {
   capabilityStateDetails,
@@ -87,7 +87,6 @@ export function PublicCapabilities() {
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-[4px_4px_0_var(--sun-soft)] transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
               >
                 Mon espace
-                <ArrowRightIcon className="h-4 w-4" />
               </Link>
               <Link
                 href={publicEntryLinks.onboarding}

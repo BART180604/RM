@@ -6,20 +6,7 @@ import { useLocalSettings } from "../hooks/use-local-settings";
 import { activeModuleCount, settingsSections, modeLabels } from "../services/settings-rules";
 import type { SettingsSectionKey } from "../types/settings.types";
 import { useLocalActivity } from "@/shared/hooks/use-local-activity";
-import {
-  ArrowRightIcon,
-  BellIcon,
-  CustomersIcon,
-  FinanceIcon,
-  HomeIcon,
-  MenuBookIcon,
-  KeyIcon,
-  ReportIcon,
-  SettingsIcon,
-  SyncIcon,
-  TeamIcon,
-  UserIcon,
-} from "@/shared/components/icons";
+import { BellIcon, CustomersIcon, FinanceIcon, HomeIcon, MenuBookIcon, KeyIcon, ReportIcon, SettingsIcon, SyncIcon, TeamIcon, UserIcon } from "@/shared/components/icons";
 import {
   DemoNote,
   LedgerFigure,
@@ -112,7 +99,6 @@ export function SettingsOverview({ children }: { children?: ReactNode }) {
                 </span>
                 <span className="flex items-center gap-3 sm:shrink-0">
                   <StatusBadge tone={section.tone}>{section.state}</StatusBadge>
-                  <ArrowRightIcon className="h-5 w-5 text-ink-soft transition-transform group-hover:translate-x-1" />
                 </span>
               </Link>
             );

@@ -31,7 +31,6 @@ export function MenuCarousel({
         </p>
         <Link href="/menu/nouveau" className="menu-vitrine-carousel__link">
           Ajouter un plat
-          <ArrowRightIcon className="h-4 w-4" />
         </Link>
       </section>
     );
@@ -150,7 +149,6 @@ export function MenuCarousel({
             </p>
             <Link href={`/menu/${current.id}`} className="menu-vitrine-carousel__link">
               Découvrir
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </div>
         </div>

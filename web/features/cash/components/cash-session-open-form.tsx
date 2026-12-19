@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { createCashSession } from "@/features/cash/services/cash-rules";
 import { saveCashSession } from "@/features/cash/services/local-cash-sessions";
 import type { CashSession } from "@/features/cash/types/cash.types";
-import { ArrowRightIcon, CheckIcon, FinanceIcon } from "@/shared/components/icons";
+import { CheckIcon, FinanceIcon } from "@/shared/components/icons";
 import { Button, DemoNote, EditorialHeader, StatusBadge, TextField } from "@/shared/components/ui";
 import { formatXofAmount } from "@/shared/utils/formatPrice";
 
@@ -144,7 +144,6 @@ export function CashSessionOpenForm() {
                     className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-forest px-5 text-sm font-semibold text-white"
                   >
                     Aller à la clôture
-                    <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                   <Link
                     href="/finances"

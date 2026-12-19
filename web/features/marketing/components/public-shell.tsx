@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRightIcon } from "@/shared/components/icons";
+
 import { publicEntryLinks, publicNavigation } from "../services/public-content";
 
 export function PublicShell({
@@ -48,7 +48,6 @@ export function PublicShell({
               className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-strong lg:hidden"
             >
               Mon espace
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </div>
 
@@ -75,7 +74,6 @@ export function PublicShell({
               className="ml-auto hidden min-h-11 items-center gap-2 rounded-pill bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong lg:inline-flex"
             >
               Mon espace
-              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </nav>
         </div>
