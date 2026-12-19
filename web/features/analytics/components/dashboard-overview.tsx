@@ -474,7 +474,7 @@ export function DashboardOverview() {
                 <ul className="mt-2 space-y-2">
                   {activity.map((entry) => (
                     <li key={entry.id} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[0.35rem] border border-border bg-surface text-brand">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-brand">
                         <SparkIcon className="h-3 w-3" />
                       </span>
                       <span className="min-w-0 flex-1">
