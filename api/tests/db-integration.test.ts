@@ -17,6 +17,8 @@ import { createPrismaReservationRepository } from '../src/infrastructure/reserva
 import { createPrismaCustomerRepository } from '../src/infrastructure/customers/prisma-customer-repository'
 import { createPrismaServiceJournalReader } from '../src/infrastructure/analytics/prisma-service-journal-reader'
 import { createPrismaAuthRepository } from '../src/infrastructure/identity/prisma-auth-repository'
+import { createPrismaSiteRepository } from '../src/infrastructure/site/prisma-site-repository'
+import { buildSiteDraft } from '../src/modules/site/site.service'
 import { createPrismaMediaRepository } from '../src/infrastructure/media/prisma-media-repository'
 import { buildMediaDraft } from '../src/modules/media/media.service'
 import { buildServiceJournal, serviceDay } from '../src/modules/analytics/analytics.service'
@@ -1674,6 +1676,104 @@ test('intégration DB (rollback): média enregistré avec sa clé préfixée ten
         }),
         null
       )
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): site brouillon → publication → lecture publique', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const siteRepo = createPrismaSiteRepository(tdb)
+
+      const slug = `site-${Date.now()}`
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Site', slug },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const user = await tdb.user.create({ data: { name: 'Site User', email: `site-${Date.now()}@example.test`, passwordHash: 'x'.repeat(60) } })
+      const context = { tenantId: tenant.id, establishmentId: est.id, userId: user.id }
+
+      const first = await siteRepo.saveDraft(buildSiteDraft({
+        document: { hero: { title: 'Bienvenue' } },
+        templateId: 'luxury-dining',
+        themeId: 'pure-white-gold',
+        note: 'Brouillon initial'
+      }, context))
+      const draftState = await siteRepo.findConfig(tenant.id, est.id)
+      assert.equal(draftState.draft?.id, first.versionId)
+      assert.equal(draftState.draft?.status, 'DRAFT')
+      assert.equal(draftState.published, null)
+
+      // Une seconde sauvegarde met à jour le même brouillon, sans empiler les versions.
+      const second = await siteRepo.saveDraft(buildSiteDraft({
+        document: { hero: { title: 'Bienvenue au Palmier' } },
+        templateId: 'luxury-dining',
+        themeId: 'obsidian-champagne'
+      }, context))
+      assert.equal(second.versionId, first.versionId)
+      const edited = await siteRepo.findConfig(tenant.id, est.id)
+      assert.equal(edited.draft?.themeId, 'obsidian-champagne')
+      assert.deepEqual(edited.draft?.document, { hero: { title: 'Bienvenue au Palmier' } })
+
+      const published = await siteRepo.publish(tenant.id, est.id, user.id, new Date())
+      assert.equal(published.versionId, first.versionId)
+      const afterPublish = await siteRepo.findConfig(tenant.id, est.id)
+      assert.equal(afterPublish.draft, null)
+      assert.equal(afterPublish.published?.id, first.versionId)
+      assert.equal(afterPublish.published?.status, 'PUBLISHED')
+
+      const publicSite = await siteRepo.findPublicConfig(slug)
+      assert.equal(publicSite?.tenantName, 'Tenant Site')
+      assert.deepEqual(publicSite?.document, { hero: { title: 'Bienvenue au Palmier' } })
+      assert.equal(await siteRepo.findPublicConfig(`inconnu-${Date.now()}`), null)
+
+      // Sans brouillon, publier est refusé.
+      await assert.rejects(
+        siteRepo.publish(tenant.id, est.id, user.id, new Date()),
+        (e: unknown) => (e as { code?: string }).code === 'STATE_TRANSITION_FORBIDDEN'
+      )
+
+      // Un nouveau brouillon ne remplace pas la version publiée.
+      const next = await siteRepo.saveDraft(buildSiteDraft({
+        document: { hero: { title: 'Deuxième service' } },
+        templateId: 'luxury-dining',
+        themeId: 'pure-white-gold'
+      }, context))
+      assert.notEqual(next.versionId, first.versionId)
+      assert.equal((await siteRepo.findPublicConfig(slug))?.document && JSON.stringify((await siteRepo.findPublicConfig(slug))?.document).includes('Deuxième service'), false)
+
+      // isolation tenant
+      const isolated = await siteRepo.findConfig('00000000-0000-0000-0000-00000000dead', est.id)
+      assert.equal(isolated.draft, null)
+      assert.equal(isolated.published, null)
 
       throw new Rollback('rollback')
     })

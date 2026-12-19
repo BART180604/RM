@@ -27,7 +27,10 @@ import { createPrismaReservationRepository } from './infrastructure/reservations
 import { createPrismaCustomerRepository } from './infrastructure/customers/prisma-customer-repository'
 import { createPrismaServiceJournalReader } from './infrastructure/analytics/prisma-service-journal-reader'
 import { createPrismaMediaRepository } from './infrastructure/media/prisma-media-repository'
+import { createPrismaSiteRepository } from './infrastructure/site/prisma-site-repository'
 import { createObjectStorage } from './infrastructure/storage/create-object-storage'
+import { siteRoutes } from './modules/site/site.routes'
+import { assertPublishable, buildSiteDraft } from './modules/site/site.service'
 import { analyticsRoutes } from './modules/analytics/analytics.routes'
 import { mediaRoutes } from './modules/media/media.routes'
 import { buildMediaDraft } from './modules/media/media.service'
@@ -204,6 +207,7 @@ export async function buildApp() {
     const customerRepo = createPrismaCustomerRepository(db)
     const serviceJournalReader = createPrismaServiceJournalReader(db)
     const mediaRepo = createPrismaMediaRepository(db)
+    const siteRepo = createPrismaSiteRepository(db)
     const objectStorage = createObjectStorage()
 
     await app.register(tenantRoutes, {
@@ -434,6 +438,25 @@ export async function buildApp() {
         const asset = await mediaRepo.create(draft)
         return { id: asset.id, url, mimeType: draft.mimeType, sizeBytes: draft.sizeBytes }
       }
+    })
+
+    await app.register(siteRoutes, {
+      getConfig: async (context) =>
+        siteRepo.findConfig(context.tenantId, context.establishmentId),
+      saveDraft: async (input, context) =>
+        siteRepo.saveDraft(buildSiteDraft(input, context)),
+      publish: async (context) => {
+        assertPublishable(
+          await siteRepo.findConfig(context.tenantId, context.establishmentId)
+        )
+        return siteRepo.publish(
+          context.tenantId,
+          context.establishmentId,
+          context.userId,
+          new Date()
+        )
+      },
+      getPublicConfig: async (slug) => siteRepo.findPublicConfig(slug)
     })
 
     await app.register(analyticsRoutes, {
