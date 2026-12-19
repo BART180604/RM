@@ -8202,3 +8202,15 @@ html[data-theme="dark"] .border-ink {
   animation: scrim-out 160ms ease-out both;
   pointer-events: none;
 }
+
+@keyframes mobile-more-exit {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.mobile-more__panel[data-closing="true"] {
+  animation: mobile-more-exit 160ms var(--ease-editorial-token) both;
+  pointer-events: none;
+}

@@ -244,10 +244,30 @@ export function AppShell({
       paletteTimer.current = null;
     }, 180);
   }, []);
+  const [moreClosing, setMoreClosing] = useState(false);
+  const moreTimer = useRef<number | null>(null);
+  const closeMore = useCallback(() => {
+    if (moreTimer.current !== null) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMoreOpenedAt(null);
+      return;
+    }
+    setMoreClosing(true);
+    moreTimer.current = window.setTimeout(() => {
+      setMoreOpenedAt(null);
+      setMoreClosing(false);
+      moreTimer.current = null;
+    }, 180);
+  }, []);
   useEffect(
     () => () => {
       if (paletteTimer.current !== null) {
         window.clearTimeout(paletteTimer.current);
+      }
+      if (moreTimer.current !== null) {
+        window.clearTimeout(moreTimer.current);
       }
     },
     [],
@@ -278,12 +298,12 @@ export function AppShell({
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMoreOpenedAt(null);
+        closeMore();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [moreOpen]);
+  }, [moreOpen, closeMore]);
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -481,13 +501,14 @@ export function AppShell({
         {moreOpen ? (
           <div
             id="mobile-more-menu"
+            data-closing={moreClosing}
             className="mobile-more__panel motion-menu-origin max-h-[70vh] overflow-y-auto border-b border-border bg-canvas px-4 py-3"
           >
             <div className="mb-3 flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">Tous les écrans</p>
               <button
                 type="button"
-                onClick={() => setMoreOpenedAt(null)}
+                onClick={closeMore}
                 className="flex h-11 w-11 items-center justify-center rounded-2xl text-ink-soft transition-colors hover:bg-sage-pale"
                 aria-label="Fermer le menu Plus"
               >
@@ -497,7 +518,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => {
-                setMoreOpenedAt(null);
+                closeMore();
                 setPaletteOpenedAt(pathname);
               }}
               className="mb-3 flex min-h-11 w-full items-center gap-2 rounded-2xl border border-border bg-surface px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-sun-soft/60 hover:text-ink"
@@ -538,7 +559,7 @@ export function AppShell({
                       <Link
                         key={item.href}
                         href={item.href}
-                        onClick={() => setMoreOpenedAt(null)}
+                        onClick={closeMore}
                         aria-current={active ? "page" : undefined}
                         className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-1 text-xs font-semibold transition-all duration-quick ${
                           active
@@ -553,7 +574,7 @@ export function AppShell({
                 </div>
               </div>
             ))}
-            <MobileAccountPanel onDone={() => setMoreOpenedAt(null)} />
+            <MobileAccountPanel onDone={closeMore} />
           </div>
         ) : null}
         <div className="grid grid-cols-5">
@@ -562,12 +583,19 @@ export function AppShell({
               key={item.href}
               item={item}
               active={isActive(item.href)}
-              onNavigate={() => setMoreOpenedAt(null)}
+              onNavigate={closeMore}
             />
           ))}
           <button
             type="button"
-            onClick={() => setMoreOpenedAt((value) => (value === pathname ? null : pathname))}
+            onClick={() => {
+              if (moreOpen) {
+                closeMore();
+              } else {
+                setMoreClosing(false);
+                setMoreOpenedAt(pathname);
+              }
+            }}
             className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors duration-quick ${
               moreOpen ? "text-forest-text" : "text-ink-soft hover:text-ink"
             }`}
