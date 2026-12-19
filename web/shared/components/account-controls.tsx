@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, type ComponentType } from "react";
+import { useAnimatedDisclosure } from "../hooks/use-presence";
 import { useThemePreference } from "../hooks/use-theme";
 import { logoutSession } from "@/features/identity/services/session-client";
 import { saveThemePreference, type ThemePreference } from "../lib/theme";
@@ -72,7 +73,7 @@ export function LogoutAction({ onDone }: { onDone?: () => void }) {
 }
 
 export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) {
-  const [open, setOpen] = useState(false);
+  const { open, closing, closePanel, togglePanel } = useAnimatedDisclosure();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -81,20 +82,20 @@ export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) 
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setOpen(false);
+        closePanel();
         buttonRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, closePanel]);
 
   return (
     <div className="relative hidden sm:block">
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={togglePanel}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls={open ? "profile-menu" : undefined}
@@ -113,13 +114,15 @@ export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) 
             type="button"
             tabIndex={-1}
             aria-label="Fermer le menu profil"
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 z-40 cursor-default"
+            onClick={closePanel}
+            data-closing={closing}
+            className="popover-scrim fixed inset-0 z-40 cursor-default"
           />
           <div
             id="profile-menu"
             role="menu"
             aria-label="Profil"
+            data-closing={closing}
             className="profile-menu absolute right-0 top-[calc(100%+0.6rem)] z-50 w-72 border-2 border-ink bg-canvas p-3 shadow-[6px_6px_0_var(--sun-soft)]"
           >
             {accountEmail ? (
@@ -132,7 +135,7 @@ export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) 
               <ThemeControl />
             </div>
             <div className="mt-3 border-t border-border pt-2">
-              <LogoutAction onDone={() => setOpen(false)} />
+              <LogoutAction onDone={closePanel} />
             </div>
           </div>
         </>

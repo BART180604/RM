@@ -1,13 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-} from "react";
+import { useEffect, useRef, type ComponentType } from "react";
 import { createPortal } from "react-dom";
+import { useAnimatedDisclosure } from "../hooks/use-presence";
 import { useLocalActivity } from "@/shared/hooks/use-local-activity";
 import type { ActivityEntry } from "@/shared/utils/local-activity";
 import { formatRelativeTime } from "@/shared/utils/relative-time";
@@ -30,7 +26,7 @@ const visibleEntries = 6;
 
 export function ActivityBell() {
   const activity = useLocalActivity();
-  const [open, setOpen] = useState(false);
+  const { open, closing, closePanel, togglePanel } = useAnimatedDisclosure();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const latest = activity.slice(0, visibleEntries);
@@ -41,7 +37,7 @@ export function ActivityBell() {
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setOpen(false);
+        closePanel();
         buttonRef.current?.focus();
       }
     };
@@ -51,14 +47,14 @@ export function ActivityBell() {
       window.removeEventListener("keydown", onKeyDown);
       cancelAnimationFrame(frame);
     };
-  }, [open]);
+  }, [open, closePanel]);
 
   return (
     <>
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={togglePanel}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={open ? "activity-popover" : undefined}
@@ -87,8 +83,9 @@ export function ActivityBell() {
                 type="button"
                 tabIndex={-1}
                 aria-label="Fermer l'activité récente"
-                onClick={() => setOpen(false)}
-                className="fixed inset-0 z-[59] cursor-default bg-forest-strong/20 sm:bg-transparent"
+                onClick={closePanel}
+                data-closing={closing}
+                className="popover-scrim fixed inset-0 z-[59] cursor-default bg-forest-strong/20 sm:bg-transparent"
               />
               <div
                 id="activity-popover"
@@ -97,6 +94,7 @@ export function ActivityBell() {
                 role="dialog"
                 aria-modal="false"
                 aria-label="Activité récente"
+                data-closing={closing}
                 className="activity-popover fixed inset-x-4 bottom-24 z-[60] overflow-hidden rounded-card border-2 border-ink bg-canvas shadow-[0_30px_70px_-28px_rgba(20,39,29,0.6)] outline-none sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-[4.5rem] sm:w-[22.5rem]"
               >
                 <div className="flex items-center justify-between gap-3 border-b border-border/80 px-4 py-3">
@@ -106,7 +104,7 @@ export function ActivityBell() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setOpen(false)}
+                    onClick={closePanel}
                     className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-sage-pale"
                     aria-label="Fermer l'activité récente"
                   >
@@ -165,7 +163,7 @@ export function ActivityBell() {
                   </span>
                   <Link
                     href="/parametres/journal"
-                    onClick={() => setOpen(false)}
+                    onClick={closePanel}
                     className="group inline-flex items-center gap-1.5 text-xs font-bold text-brand transition-colors hover:text-brand-strong"
                   >
                     Ouvrir le journal

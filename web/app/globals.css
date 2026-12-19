@@ -8175,3 +8175,30 @@ html[data-theme="dark"] .border-ink {
     scroll-behavior: smooth;
   }
 }
+
+/* Sorties de panneaux : React garde le nœud monté le temps de l'animation. */
+@keyframes popover-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.command-palette__panel[data-closing="true"],
+.activity-popover[data-closing="true"],
+.profile-menu[data-closing="true"] {
+  animation: popover-out 160ms var(--ease-editorial-token) both;
+  pointer-events: none;
+}
+
+.command-palette__backdrop[data-closing="true"],
+.popover-scrim[data-closing="true"] {
+  animation: scrim-out 160ms ease-out both;
+  pointer-events: none;
+}

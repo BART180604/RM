@@ -3,7 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { useOnlineStatus } from "@/shared/hooks/use-online-status";
 import type { TenantBrand } from "@/features/tenants/types/tenant-brand.types";
 import { navItems, navigationSections, type NavItem } from "@/shared/lib/navigation";
@@ -220,6 +227,31 @@ export function AppShell({
   const [paletteOpenedAt, setPaletteOpenedAt] = useState<string | null>(null);
   const moreOpen = moreOpenedAt === pathname;
   const paletteOpen = paletteOpenedAt === pathname;
+  const [paletteClosing, setPaletteClosing] = useState(false);
+  const paletteTimer = useRef<number | null>(null);
+  const closePalette = useCallback(() => {
+    if (paletteTimer.current !== null) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPaletteOpenedAt(null);
+      return;
+    }
+    setPaletteClosing(true);
+    paletteTimer.current = window.setTimeout(() => {
+      setPaletteOpenedAt(null);
+      setPaletteClosing(false);
+      paletteTimer.current = null;
+    }, 180);
+  }, []);
+  useEffect(
+    () => () => {
+      if (paletteTimer.current !== null) {
+        window.clearTimeout(paletteTimer.current);
+      }
+    },
+    [],
+  );
   const isMac = useSyncExternalStore(
     () => () => {},
     () => /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent),
@@ -558,7 +590,9 @@ export function AppShell({
         </div>
       </nav>
 
-      {paletteOpen ? <CommandPalette onClose={() => setPaletteOpenedAt(null)} /> : null}
+      {paletteOpen ? (
+        <CommandPalette closing={paletteClosing} onClose={closePalette} />
+      ) : null}
       <ShellTour />
     </div>
   );

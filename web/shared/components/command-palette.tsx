@@ -47,7 +47,13 @@ function Kbd({ children }: { children: string }) {
   );
 }
 
-export function CommandPalette({ onClose }: { onClose: () => void }) {
+export function CommandPalette({
+  onClose,
+  closing = false,
+}: {
+  onClose: () => void;
+  closing?: boolean;
+}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [recent] = useState<string[]>(() => readRecentScreens());
@@ -121,6 +127,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      data-closing={closing}
       className="command-palette__backdrop fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-forest-strong/55 px-4 pb-8 pt-[10vh] backdrop-blur-[3px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -134,6 +141,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label="Rechercher un écran"
         onKeyDown={handleKeyDown}
+        data-closing={closing}
         className="command-palette__panel w-full max-w-xl overflow-hidden rounded-card border-2 border-ink bg-canvas shadow-[0_36px_90px_-32px_rgba(20,39,29,0.7)]"
       >
         <div className="flex items-center gap-3 border-b border-border/80 px-4">
