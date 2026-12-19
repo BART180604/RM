@@ -8129,3 +8129,45 @@ html[data-theme="dark"] .border-ink {
     transform: translateX(130%);
   }
 }
+
+/* Raffinements continus : divulgations, champs et lignes de tableau. */
+@supports (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--duration-ui-token) var(--ease-editorial-token),
+      content-visibility var(--duration-ui-token) allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content {
+      transition: none;
+    }
+  }
+}
+
+:where(input, select, textarea) {
+  transition:
+    border-color var(--duration-quick-token) ease-out,
+    box-shadow var(--duration-quick-token) ease-out,
+    background-color var(--duration-quick-token) ease-out;
+}
+
+:where(table) tbody tr {
+  transition: background-color var(--duration-quick-token) ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within {
+    scroll-behavior: smooth;
+  }
+}
