@@ -1,6 +1,7 @@
 import { Prisma } from '../../../generated/prisma/client'
 import type { PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditWith } from '../../shared/audit/audit.service'
 import type {
   EstablishmentDeactivation,
   EstablishmentDraft,
@@ -73,9 +74,22 @@ export function createPrismaEstablishmentRepository(db: Db): EstablishmentReposi
         if (!exists) throw fail.notFound('Établissement introuvable')
         throw fail.conflict('L établissement est déjà désactivé')
       }
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: deactivation.deactivatedByUserId,
+        action: 'ESTABLISHMENT_DEACTIVATED',
+        entityType: 'Establishment',
+        entityId: establishmentId,
+        before: { isActive: true },
+        after: {
+          isActive: false,
+          reason: deactivation.reason,
+          deactivatedAt: deactivation.deactivatedAt.toISOString()
+        }
+      })
     },
 
-    async reactivate(tenantId, establishmentId, _reactivation: EstablishmentReactivation) {
+    async reactivate(tenantId, establishmentId, reactivation: EstablishmentReactivation) {
       const result = await db.establishment.updateMany({
         where: { id: establishmentId, tenantId, isActive: false },
         data: { isActive: true, deactivatedAt: null, deactivationReason: null }
@@ -85,6 +99,15 @@ export function createPrismaEstablishmentRepository(db: Db): EstablishmentReposi
         if (!exists) throw fail.notFound('Établissement introuvable')
         throw fail.conflict('L établissement est déjà actif')
       }
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: reactivation.reactivatedByUserId,
+        action: 'ESTABLISHMENT_REACTIVATED',
+        entityType: 'Establishment',
+        entityId: establishmentId,
+        before: { isActive: false },
+        after: { isActive: true }
+      })
     }
   }
 }

@@ -5,6 +5,7 @@ import type { PrismaClient } from '../../../generated/prisma/client'
 
 type Db = PrismaClient | Prisma.TransactionClient
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditInTx, recordAuditWith } from '../../shared/audit/audit.service'
 import { seedTenantSystemRoles } from '../database/seed-system'
 import type {
   MembershipRecord,
@@ -136,6 +137,14 @@ export function createPrismaUserRepository(db: Db): UserRepository {
           }
           if (existingMembership) {
             await tx.membership.update({ where: { id: existingMembership.id }, data: { status: 'ACTIVE', revokedAt: null } })
+            await recordAuditInTx(tx, {
+              tenantId: draft.tenantId,
+              actorId: draft.invitedByUserId,
+              action: 'MEMBERSHIP_REACTIVATED_BY_INVITATION',
+              entityType: 'Membership',
+              entityId: existingMembership.id,
+              after: { userId: user.id, role: draft.role, status: 'ACTIVE' }
+            })
             return { id: existingMembership.id, userId: user.id, activationRequired }
           }
 
@@ -148,6 +157,19 @@ export function createPrismaUserRepository(db: Db): UserRepository {
               status: 'ACTIVE'
             },
             select: { id: true }
+          })
+          await recordAuditInTx(tx, {
+            tenantId: draft.tenantId,
+            actorId: draft.invitedByUserId,
+            action: 'MEMBERSHIP_INVITED',
+            entityType: 'Membership',
+            entityId: membership.id,
+            after: {
+              userId: user.id,
+              role: draft.role,
+              establishmentId: draft.establishmentId,
+              activationRequired
+            }
           })
           return { id: membership.id, userId: user.id, activationRequired }
         })
@@ -164,6 +186,13 @@ export function createPrismaUserRepository(db: Db): UserRepository {
       if (!owned) throw fail.tenantMismatch()
       try {
         await db.user.update({ where: { id: userId }, data: { name: update.name, email: update.email, phone: update.phone } })
+        await recordAuditWith(db, {
+          tenantId,
+          action: 'USER_PROFILE_UPDATED',
+          entityType: 'User',
+          entityId: userId,
+          after: { name: update.name, email: update.email, phone: update.phone }
+        })
       } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
           throw fail.conflict('Un utilisateur porte déjà cet identifiant')
@@ -175,13 +204,31 @@ export function createPrismaUserRepository(db: Db): UserRepository {
       }
     },
 
-    async suspendMembership(tenantId, membershipId, _suspension) {
+    async suspendMembership(tenantId, membershipId, suspension) {
       const result = await db.membership.updateMany({ where: { id: membershipId, tenantId, status: 'ACTIVE' }, data: { status: 'SUSPENDED' } })
       if (result.count === 0) throw fail.notFound('Appartenance introuvable')
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: suspension.suspendedByUserId,
+        action: 'MEMBERSHIP_SUSPENDED',
+        entityType: 'Membership',
+        entityId: membershipId,
+        before: { status: 'ACTIVE' },
+        after: { status: 'SUSPENDED', reason: suspension.reason }
+      })
     },
-    async reactivateMembership(tenantId, membershipId, _reactivation) {
+    async reactivateMembership(tenantId, membershipId, reactivation) {
       const result = await db.membership.updateMany({ where: { id: membershipId, tenantId, status: 'SUSPENDED' }, data: { status: 'ACTIVE', revokedAt: null } })
       if (result.count === 0) throw fail.notFound('Appartenance introuvable')
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: reactivation.reactivatedByUserId,
+        action: 'MEMBERSHIP_REACTIVATED',
+        entityType: 'Membership',
+        entityId: membershipId,
+        before: { status: 'SUSPENDED' },
+        after: { status: 'ACTIVE' }
+      })
     },
     async revokeMembership(tenantId, membershipId, revocation) {
       const result = await db.membership.updateMany({
@@ -189,6 +236,14 @@ export function createPrismaUserRepository(db: Db): UserRepository {
         data: { status: 'REVOKED', revokedAt: revocation.revokedAt }
       })
       if (result.count === 0) throw fail.notFound('Appartenance introuvable')
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: revocation.revokedByUserId,
+        action: 'MEMBERSHIP_REVOKED',
+        entityType: 'Membership',
+        entityId: membershipId,
+        after: { status: 'REVOKED', reason: revocation.reason, revokedAt: revocation.revokedAt.toISOString() }
+      })
     },
     async changeMembershipRole(tenantId, membershipId, change) {
       await db.$transaction(async (tx) => {
@@ -200,6 +255,15 @@ export function createPrismaUserRepository(db: Db): UserRepository {
         })
         if (!role) throw fail.notFound('Rôle introuvable')
         await tx.membership.update({ where: { id: membershipId }, data: { roleId: role.id } })
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: change.changedByUserId,
+          action: 'MEMBERSHIP_ROLE_CHANGED',
+          entityType: 'Membership',
+          entityId: membershipId,
+          before: { role: change.previousRole },
+          after: { role: change.role, reason: change.reason }
+        })
       })
     }
   }

@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditInTx, recordAuditWith } from '../../shared/audit/audit.service'
 import type {
   ExpenseCategory,
   ExpenseCancellation,
@@ -69,6 +70,19 @@ export function createPrismaExpenseRepository(db: Db): ExpenseRepository {
         },
         select: { id: true }
       })
+      await recordAuditWith(db, {
+        tenantId: draft.tenantId,
+        actorId: draft.createdByUserId,
+        action: 'EXPENSE_RECORDED',
+        entityType: 'Expense',
+        entityId: expense.id,
+        after: {
+          category: draft.category,
+          amountCents: draft.amountCents,
+          paidFrom: draft.paidFrom,
+          spentAt: draft.spentAt.toISOString()
+        }
+      })
       return { id: expense.id }
     },
 
@@ -92,6 +106,19 @@ export function createPrismaExpenseRepository(db: Db): ExpenseRepository {
           }
         })
         if (updated.count === 0) throw fail.conflict('Le statut de la dépense a changé')
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: cancellation.cancelledByUserId,
+          action: 'EXPENSE_CANCELLED',
+          entityType: 'Expense',
+          entityId: expenseId,
+          before: { state: 'RECORDED' },
+          after: {
+            state: 'CANCELLED',
+            reason: cancellation.reason,
+            cancelledAt: cancellation.cancelledAt.toISOString()
+          }
+        })
       })
     }
   }

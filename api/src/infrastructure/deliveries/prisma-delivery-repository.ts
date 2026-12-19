@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditInTx } from '../../shared/audit/audit.service'
 import type {
   AssignCourierResult,
   DeliveryDraft,
@@ -188,6 +189,19 @@ export function createPrismaDeliveryRepository(db: Db): DeliveryRepository {
             draft.createdByUserId,
             draft.createdAt
           )
+          await recordAuditInTx(tx, {
+            tenantId: draft.tenantId,
+            actorId: draft.createdByUserId,
+            action: 'DELIVERY_CREATED',
+            entityType: 'Delivery',
+            entityId: delivery.id,
+            after: {
+              orderId: draft.orderId,
+              feeCents: draft.feeCents,
+              windowStart: draft.windowStart?.toISOString() ?? null,
+              windowEnd: draft.windowEnd?.toISOString() ?? null
+            }
+          })
           return { id: delivery.id }
         })
       } catch (error) {
@@ -261,6 +275,14 @@ export function createPrismaDeliveryRepository(db: Db): DeliveryRepository {
           result.assignedByUserId,
           result.assignedAt
         )
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: result.assignedByUserId,
+          action: 'DELIVERY_COURIER_ASSIGNED',
+          entityType: 'Delivery',
+          entityId: deliveryId,
+          after: { courierId: result.courierId, assignedAt: result.assignedAt.toISOString() }
+        })
       })
     },
 
@@ -311,6 +333,19 @@ export function createPrismaDeliveryRepository(db: Db): DeliveryRepository {
           actorId,
           result.event?.createdAt ?? new Date()
         )
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId,
+          action: 'DELIVERY_TRANSITION',
+          entityType: 'Delivery',
+          entityId: deliveryId,
+          before: { state: from },
+          after: {
+            state: result.state,
+            proofType: result.proof?.type ?? null,
+            deliveredAt: result.deliveredAt?.toISOString() ?? null
+          }
+        })
       })
     }
   }

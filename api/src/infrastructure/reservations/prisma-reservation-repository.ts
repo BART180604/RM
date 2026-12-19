@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditInTx } from '../../shared/audit/audit.service'
 import {
   ACTIVE_RESERVATION_STATES,
   MAX_RESERVATION_DURATION_MINUTES,
@@ -178,6 +179,19 @@ export function createPrismaReservationRepository(db: Db): ReservationRepository
             },
             select: { id: true }
           })
+          await recordAuditInTx(tx, {
+            tenantId: draft.tenantId,
+            actorId: draft.createdByUserId,
+            action: 'RESERVATION_CREATED',
+            entityType: 'Reservation',
+            entityId: reservation.id,
+            after: {
+              reservedAt: draft.reservedAt.toISOString(),
+              covers: draft.covers,
+              zoneId: draft.zoneId,
+              state: draft.state
+            }
+          })
           return { id: reservation.id }
         })
       } catch (error) {
@@ -232,6 +246,15 @@ export function createPrismaReservationRepository(db: Db): ReservationRepository
           },
           select: { id: true }
         })
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: assignment.actorId,
+          action: 'RESERVATION_TABLE_ASSIGNED',
+          entityType: 'Reservation',
+          entityId: reservationId,
+          before: { tableId: assignment.previousTableId },
+          after: { tableId: assignment.tableId }
+        })
       })
     },
 
@@ -270,6 +293,15 @@ export function createPrismaReservationRepository(db: Db): ReservationRepository
             createdAt: transition.event.at
           },
           select: { id: true }
+        })
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: transition.actorId,
+          action: 'RESERVATION_TRANSITION',
+          entityType: 'Reservation',
+          entityId: reservationId,
+          before: { state: transition.fromState },
+          after: { state: transition.state, reason: transition.reason }
         })
       })
     },

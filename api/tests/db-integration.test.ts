@@ -61,6 +61,23 @@ async function canConnect(): Promise<boolean> {
 
 class Rollback extends Error {}
 
+const TEST_ACTOR_ID = '00000000-0000-0000-0000-000000000001'
+
+/** Les audits référencent l'acteur : il doit exister, même dans un test en rollback. */
+async function ensureActor(db: PrismaClient, id = TEST_ACTOR_ID): Promise<string> {
+  await db.user.upsert({
+    where: { id },
+    update: {},
+    create: {
+      id,
+      name: 'Acteur Test',
+      email: `acteur-${id}@example.test`,
+      passwordHash: 'x'.repeat(60)
+    }
+  })
+  return id
+}
+
 test('intégration DB (rollback): tenant + invitation scoped tenant', async (t) => {
   if (!(await canConnect())) {
     t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
@@ -75,6 +92,7 @@ test('intégration DB (rollback): tenant + invitation scoped tenant', async (t) 
       const tdb = tx as unknown as PrismaClient
       const tenantRepo = createPrismaTenantRepository(tdb)
       const userRepo = createPrismaUserRepository(tdb)
+      await ensureActor(tdb)
 
       const draft = buildTenantDraft(
         { name: 'Integration Test', slug: `integration-${Date.now()}` },
@@ -112,6 +130,12 @@ test('intégration DB (rollback): tenant + invitation scoped tenant', async (t) 
 
       const countOwners = await userRepo.countActiveOwners(tenant.id)
       assert.equal(countOwners, 0) // invitation WAITER only
+
+      // Journal d'audit : chaque action sensible laisse une trace tenant-scopée.
+      const auditedActions = (
+        await tdb.auditLog.findMany({ where: { tenantId: tenant.id }, select: { action: true } })
+      ).map((entry) => entry.action).sort()
+      assert.deepEqual(auditedActions, ['MEMBERSHIP_INVITED', 'TENANT_SUSPENDED'])
 
       // isolation: autre tenant ne voit pas
       const other = await userRepo.findMembershipById('00000000-0000-0000-0000-00000000dead', invited.id)
@@ -236,6 +260,7 @@ test('intégration DB (rollback): établissement isolation tenant + désactivati
       const tdb = tx as unknown as PrismaClient
       const tenantRepo = createPrismaTenantRepository(tdb)
       const estRepo = createPrismaEstablishmentRepository(tdb)
+      await ensureActor(tdb)
 
       const draft = buildTenantDraft(
         { name: 'Tenant Etab', slug: `etab-${Date.now()}` },
@@ -313,6 +338,7 @@ test('intégration DB (rollback): catalogue (catégorie/produit/modificateurs) i
       const tenantRepo = createPrismaTenantRepository(tdb)
       const estRepo = createPrismaEstablishmentRepository(tdb)
       const catalogRepo = createPrismaCatalogRepository(tdb)
+      await ensureActor(tdb)
 
       const draft = buildTenantDraft(
         { name: 'Tenant Menu', slug: `menu-${Date.now()}` },
@@ -503,6 +529,14 @@ test('intégration DB (rollback): commande snapshot + idempotence + transition i
       })
       const after = await orderRepo.findById(tenant.id, est.id, created.id)
       assert.equal(after?.orderState, 'CONFIRMED')
+
+      const orderAudits = (
+        await tdb.auditLog.findMany({
+          where: { tenantId: tenant.id, entityId: created.id },
+          select: { action: true }
+        })
+      ).map((entry) => entry.action).sort()
+      assert.deepEqual(orderAudits, ['ORDER_CREATED', 'ORDER_TRANSITION'])
 
       // isolation tenant
       const cross = await orderRepo.findById('00000000-0000-0000-0000-00000000dead', est.id, created.id)

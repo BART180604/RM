@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../../generated/prisma/client'
 import { Prisma } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditInTx, recordAuditWith } from '../../shared/audit/audit.service'
 import type { CashClosure, CashSessionDraft, CashSessionRecord } from '../../modules/cash/cash.types'
 
 type Db = PrismaClient | Prisma.TransactionClient
@@ -76,6 +77,17 @@ export function createPrismaCashRepository(db: Db): CashRepository {
             },
             select: { id: true }
           })
+          await recordAuditInTx(tx, {
+            tenantId: draft.tenantId,
+            actorId: draft.openedByUserId,
+            action: 'CASH_SESSION_OPENED',
+            entityType: 'CashSession',
+            entityId: session.id,
+            after: {
+              openingAmountCents: draft.openingAmountCents,
+              openedAt: draft.openedAt.toISOString()
+            }
+          })
           return { id: session.id }
         })
       } catch (error) {
@@ -145,6 +157,22 @@ export function createPrismaCashRepository(db: Db): CashRepository {
         if (!exists) throw fail.tenantMismatch()
         throw fail.transition('La session de caisse est déjà clôturée')
       }
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: closure.closedByUserId,
+        action: 'CASH_SESSION_CLOSED',
+        entityType: 'CashSession',
+        entityId: sessionId,
+        before: { status: 'OPEN' },
+        after: {
+          status: 'CLOSED',
+          expectedAmountCents: closure.expectedAmountCents,
+          countedAmountCents: closure.countedAmountCents,
+          varianceCents: closure.varianceCents,
+          varianceReason: closure.varianceReason,
+          closedAt: closure.closedAt.toISOString()
+        }
+      })
     }
   }
 }

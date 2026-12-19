@@ -1,6 +1,7 @@
 import { Prisma } from '../../../generated/prisma/client'
 import type { PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditInTx } from '../../shared/audit/audit.service'
 import type {
   OrderDraft,
   OrderPersistencePort,
@@ -139,6 +140,19 @@ export function createPrismaOrderRepository(db: Db): OrderRepository {
               }
             }
 
+            await recordAuditInTx(tx, {
+              tenantId: draft.tenantId,
+              actorId: draft.createdByUserId,
+              action: 'ORDER_CREATED',
+              entityType: 'Order',
+              entityId: order.id,
+              after: {
+                channel: draft.channel,
+                totalCents: draft.totalCents,
+                states: draft.states
+              }
+            })
+
             return { id: order.id }
           })
         } catch (error) {
@@ -193,6 +207,19 @@ export function createPrismaOrderRepository(db: Db): OrderRepository {
             reason: transition.history.reason,
             actorId: transition.history.actorId,
             createdAt: transition.history.createdAt
+          }
+        })
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: transition.history.actorId,
+          action: 'ORDER_TRANSITION',
+          entityType: 'Order',
+          entityId: orderId,
+          before: { dimension: transition.history.dimension, state: transition.history.fromState },
+          after: {
+            dimension: transition.history.dimension,
+            state: transition.history.toState,
+            reason: transition.history.reason
           }
         })
       })

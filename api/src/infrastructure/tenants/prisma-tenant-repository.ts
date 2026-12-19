@@ -3,6 +3,7 @@ import type { PrismaClient } from '../../../generated/prisma/client'
 
 type Db = PrismaClient | Prisma.TransactionClient
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditWith } from '../../shared/audit/audit.service'
 import type {
   TenantDraft,
   TenantPersistencePort,
@@ -63,9 +64,22 @@ export function createPrismaTenantRepository(db: Db): TenantRepository {
         if (!exists) throw fail.notFound('Tenant introuvable')
         throw fail.conflict('Le tenant est déjà suspendu')
       }
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: suspension.suspendedByUserId,
+        action: 'TENANT_SUSPENDED',
+        entityType: 'Tenant',
+        entityId: tenantId,
+        before: { status: 'ACTIVE' },
+        after: {
+          status: 'SUSPENDED',
+          reason: suspension.reason,
+          suspendedAt: suspension.suspendedAt.toISOString()
+        }
+      })
     },
 
-    async reactivate(tenantId: string, _reactivation: TenantReactivation): Promise<void> {
+    async reactivate(tenantId: string, reactivation: TenantReactivation): Promise<void> {
       const result = await db.tenant.updateMany({
         where: { id: tenantId, status: 'SUSPENDED' },
         data: { status: 'ACTIVE', suspendedAt: null, suspensionReason: null }
@@ -75,6 +89,15 @@ export function createPrismaTenantRepository(db: Db): TenantRepository {
         if (!exists) throw fail.notFound('Tenant introuvable')
         throw fail.conflict('Le tenant n est pas suspendu')
       }
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: reactivation.reactivatedByUserId,
+        action: 'TENANT_REACTIVATED',
+        entityType: 'Tenant',
+        entityId: tenantId,
+        before: { status: 'SUSPENDED' },
+        after: { status: 'ACTIVE' }
+      })
     }
   }
 }

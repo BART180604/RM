@@ -1,6 +1,7 @@
 import { Prisma } from '../../../generated/prisma/client'
 import type { PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditInTx } from '../../shared/audit/audit.service'
 import type {
   PaymentCancellation,
   PaymentConfirmation,
@@ -137,6 +138,19 @@ export function createPrismaPaymentRepository(db: Db): PaymentRepository {
             },
             select: { id: true }
           })
+          await recordAuditInTx(tx, {
+            tenantId: draft.tenantId,
+            actorId: draft.createdByUserId,
+            action: 'PAYMENT_RECORDED',
+            entityType: 'Payment',
+            entityId: payment.id,
+            after: {
+              orderId: draft.orderId,
+              method: draft.method,
+              amountCents: draft.amountCents,
+              status: 'PENDING'
+            }
+          })
           return { id: payment.id }
         })
       } catch (error) {
@@ -172,6 +186,19 @@ export function createPrismaPaymentRepository(db: Db): PaymentRepository {
             },
             select: { id: true }
           })
+          await recordAuditInTx(tx, {
+            tenantId: draft.tenantId,
+            actorId: draft.createdByUserId,
+            action: 'REFUND_CREATED',
+            entityType: 'Refund',
+            entityId: refund.id,
+            after: {
+              paymentId: draft.paymentId,
+              orderId: draft.orderId,
+              amountCents: draft.amountCents,
+              status: 'PENDING'
+            }
+          })
           return { id: refund.id }
         })
       } catch (error) {
@@ -201,10 +228,23 @@ export function createPrismaPaymentRepository(db: Db): PaymentRepository {
         })
         if (result.count === 0) throw fail.transition('Seul un paiement en attente peut être confirmé')
         await recomputeOrderPaymentState(tx, tenantId, payment.orderId)
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: confirmation.confirmedByUserId,
+          action: 'PAYMENT_CONFIRMED',
+          entityType: 'Payment',
+          entityId: paymentId,
+          before: { status: 'PENDING' },
+          after: {
+            status: 'CONFIRMED',
+            amountCents: payment.amountCents,
+            providerReference: confirmation.providerReference
+          }
+        })
       })
     },
 
-    async cancelPayment(tenantId, establishmentId, paymentId, _cancellation) {
+    async cancelPayment(tenantId, establishmentId, paymentId, cancellation) {
       await (db as unknown as { $transaction: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> }).$transaction(async (tx) => {
         const payment = await tx.payment.findFirst({ where: { id: paymentId, tenantId }, select: { id: true, orderId: true } })
         if (!payment) throw fail.notFound('Paiement introuvable')
@@ -213,6 +253,15 @@ export function createPrismaPaymentRepository(db: Db): PaymentRepository {
         const result = await tx.payment.updateMany({ where: { id: paymentId, tenantId, status: 'PENDING' }, data: { status: 'CANCELLED' } })
         if (result.count === 0) throw fail.transition('Seul un paiement en attente peut être annulé')
         // pas de changement de paymentState car seul PENDING annulé
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: cancellation.cancelledByUserId,
+          action: 'PAYMENT_CANCELLED',
+          entityType: 'Payment',
+          entityId: paymentId,
+          before: { status: 'PENDING' },
+          after: { status: 'CANCELLED', reason: cancellation.reason }
+        })
       })
     },
 
@@ -228,6 +277,15 @@ export function createPrismaPaymentRepository(db: Db): PaymentRepository {
         })
         if (result.count === 0) throw fail.transition('Seul un remboursement en attente peut être confirmé')
         await recomputeOrderPaymentState(tx, tenantId, refund.orderId)
+        await recordAuditInTx(tx, {
+          tenantId,
+          actorId: confirmation.confirmedByUserId,
+          action: 'REFUND_CONFIRMED',
+          entityType: 'Refund',
+          entityId: refundId,
+          before: { status: 'PENDING' },
+          after: { status: 'CONFIRMED', providerReference: confirmation.providerReference }
+        })
       })
     }
   }

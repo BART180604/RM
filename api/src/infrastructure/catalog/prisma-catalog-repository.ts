@@ -1,6 +1,7 @@
 import { Prisma } from '../../../generated/prisma/client'
 import type { PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
+import { recordAuditWith } from '../../shared/audit/audit.service'
 import type {
   CatalogPersistencePort,
   CategoryClosure,
@@ -141,6 +142,19 @@ export function createPrismaCatalogRepository(db: Db): CatalogRepository {
           }
         }
 
+        await recordAuditWith(tx, {
+          tenantId: draft.tenantId,
+          actorId: draft.createdByUserId,
+          action: 'PRODUCT_CREATED',
+          entityType: 'Product',
+          entityId: product.id,
+          after: {
+            categoryId: draft.categoryId,
+            priceCents: draft.priceCents,
+            isAvailable: draft.isAvailable
+          }
+        })
+
         return { id: product.id }
       }
 
@@ -164,6 +178,15 @@ export function createPrismaCatalogRepository(db: Db): CatalogRepository {
         if (!exists) throw fail.notFound('Plat introuvable')
         throw fail.conflict('Le plat est déjà dans cet état de disponibilité')
       }
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: change.actorId,
+        action: 'PRODUCT_AVAILABILITY_CHANGED',
+        entityType: 'Product',
+        entityId: change.productId,
+        before: { isAvailable: change.previousAvailability },
+        after: { isAvailable: change.isAvailable, reason: change.reason }
+      })
     },
 
     async closeCategory(tenantId, establishmentId, closure: CategoryClosure) {
@@ -176,6 +199,15 @@ export function createPrismaCatalogRepository(db: Db): CatalogRepository {
         if (!exists) throw fail.notFound('Catégorie introuvable')
         throw fail.conflict('La catégorie est déjà fermée')
       }
+      await recordAuditWith(db, {
+        tenantId,
+        actorId: closure.actorId,
+        action: 'CATEGORY_CLOSED',
+        entityType: 'Category',
+        entityId: closure.categoryId,
+        before: { isOpen: true },
+        after: { isOpen: false, reason: closure.reason, closedAt: closure.closedAt.toISOString() }
+      })
     }
   }
 }

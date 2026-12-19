@@ -1,5 +1,4 @@
-import { Prisma } from '../../../generated/prisma/client'
-import { prisma } from '../../infrastructure/database/prisma'
+import { Prisma, type PrismaClient } from '../../../generated/prisma/client'
 
 export interface AuditEntry {
   tenantId?: string
@@ -12,6 +11,8 @@ export interface AuditEntry {
   ipAddress?: string
   userAgent?: string
 }
+
+type Db = PrismaClient | Prisma.TransactionClient
 
 function toData(entry: AuditEntry): Prisma.AuditLogUncheckedCreateInput {
   return {
@@ -27,10 +28,11 @@ function toData(entry: AuditEntry): Prisma.AuditLogUncheckedCreateInput {
   }
 }
 
-export async function recordAudit(entry: AuditEntry): Promise<void> {
-  await prisma.auditLog.create({ data: toData(entry) })
+/** Écrit dans le client ou la transaction fournie : l'audit suit la même unité de travail. */
+export async function recordAuditWith(db: Db, entry: AuditEntry): Promise<void> {
+  await db.auditLog.create({ data: toData(entry) })
 }
 
 export async function recordAuditInTx(tx: Prisma.TransactionClient, entry: AuditEntry): Promise<void> {
-  await tx.auditLog.create({ data: toData(entry) })
+  await recordAuditWith(tx, entry)
 }
