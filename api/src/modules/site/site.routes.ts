@@ -10,12 +10,14 @@ import type {
   SiteContext,
   SiteDraftInput
 } from './site.types'
+import type { SiteTemplateDefinition } from './site.catalog'
 
 export interface SiteRoutesDependencies {
   getConfig(context: SiteContext): Promise<SiteConfigSnapshot>
   saveDraft(input: SiteDraftInput, context: SiteContext): Promise<{ versionId: string }>
   publish(context: SiteContext): Promise<{ versionId: string }>
   getPublicConfig(slug: string): Promise<PublicSiteConfig | null>
+  listTemplates(): readonly SiteTemplateDefinition[]
 }
 
 function requireSiteContext(context: TenantContext): SiteContext {
@@ -54,6 +56,9 @@ export async function siteRoutes(
     { preHandler: [authenticate, requirePermissionFor('site:publish')] },
     async (request) => deps.publish(requireSiteContext(requireTenant(request)))
   )
+
+  // Catalogue public : uniquement des identifiants et libellés.
+  app.get('/site/templates', async () => ({ templates: deps.listTemplates() }))
 
   app.get('/site/public/:slug', async (request, reply) => {
     const { slug } = parseOrThrow(siteSlugParamSchema, request.params)

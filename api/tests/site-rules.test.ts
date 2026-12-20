@@ -58,6 +58,18 @@ test('un modèle ou un thème vide est refusé', () => {
   }
 })
 
+test('un modèle inconnu ou un thème incompatible est refusé', () => {
+  for (const input of [
+    { ...INPUT, templateId: 'modele-inconnu' },
+    { ...INPUT, themeId: 'theme-inconnu' }
+  ]) {
+    assert.throws(
+      () => buildSiteDraft(input, CONTEXT, NOW),
+      (error: unknown) => (error as { code?: string }).code === 'VALIDATION_ERROR'
+    )
+  }
+})
+
 test('publier exige un brouillon', () => {
   assert.throws(
     () => assertPublishable({ draft: null, published: null }),

@@ -31,6 +31,7 @@ import { createPrismaSiteRepository } from './infrastructure/site/prisma-site-re
 import { createObjectStorage } from './infrastructure/storage/create-object-storage'
 import { siteRoutes } from './modules/site/site.routes'
 import { assertPublishable, buildSiteDraft } from './modules/site/site.service'
+import { siteTemplates } from './modules/site/site.catalog'
 import { analyticsRoutes } from './modules/analytics/analytics.routes'
 import { mediaRoutes } from './modules/media/media.routes'
 import { buildMediaDraft } from './modules/media/media.service'
@@ -456,7 +457,8 @@ export async function buildApp() {
           new Date()
         )
       },
-      getPublicConfig: async (slug) => siteRepo.findPublicConfig(slug)
+      getPublicConfig: async (slug) => siteRepo.findPublicConfig(slug),
+      listTemplates: () => siteTemplates
     })
 
     await app.register(analyticsRoutes, {

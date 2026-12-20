@@ -1,5 +1,6 @@
 import { fail } from '../../shared/errors/app-error'
 import { normalizeText } from '../../shared/utils/contact'
+import { findSiteTemplate } from './site.catalog'
 import type {
   SiteConfigSnapshot,
   SiteContext,
@@ -36,12 +37,22 @@ export function buildSiteDraft(
       `Document du site trop volumineux (${Math.round(MAX_SITE_DOCUMENT_BYTES / 1024)} Ko maximum)`
     )
   }
+  const templateId = assertIdentifier(input.templateId, 'Modèle')
+  const themeId = assertIdentifier(input.themeId, 'Thème')
+  const template = findSiteTemplate(templateId)
+  if (template === null) {
+    throw fail.validation('Modèle de site inconnu')
+  }
+  if (!template.themes.includes(themeId)) {
+    throw fail.validation('Thème incompatible avec ce modèle de site')
+  }
+
   return {
     tenantId: context.tenantId,
     establishmentId: context.establishmentId,
     document: input.document,
-    templateId: assertIdentifier(input.templateId, 'Modèle'),
-    themeId: assertIdentifier(input.themeId, 'Thème'),
+    templateId,
+    themeId,
     note: normalizeText(input.note) ?? '',
     createdByUserId: context.userId,
     createdAt: now
