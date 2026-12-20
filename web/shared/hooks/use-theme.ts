@@ -4,7 +4,9 @@ import { useEffect, useSyncExternalStore } from "react";
 import {
   applyTheme,
   readThemePreference,
+  resolveTheme,
   themeUpdatedEvent,
+  transitionTheme,
   type ThemePreference,
 } from "../lib/theme";
 
@@ -28,11 +30,16 @@ export function useThemePreference(): ThemePreference {
   );
 
   useEffect(() => {
-    applyTheme(preference);
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyTheme(preference);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
+    const syncTheme = () => {
+      const nextTheme = resolveTheme(preference, media.matches);
+      if (document.documentElement.dataset.theme !== nextTheme) {
+        transitionTheme(() => applyTheme(preference));
+      }
+    };
+    syncTheme();
+    media.addEventListener("change", syncTheme);
+    return () => media.removeEventListener("change", syncTheme);
   }, [preference]);
 
   return preference;

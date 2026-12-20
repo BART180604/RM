@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const brand = tenantBrandFromSession(session);
 
   return (
-    <div style={tenantThemeStyle(brand)}>
+    <div className="tenant-theme" style={tenantThemeStyle(brand)}>
       <AppShell
         brand={brand}
         accountEmail={session?.email ?? null}

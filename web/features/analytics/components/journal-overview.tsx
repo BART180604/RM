@@ -163,7 +163,7 @@ export function JournalOverview() {
         Écritures du jour.
       </SignalStrip>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)] xl:gap-10">
         <div className="space-y-10">
           <LedgerSection
             eyebrow="Journal"
@@ -179,22 +179,24 @@ export function JournalOverview() {
               journal.entries.map((entry) => (
                 <article
                   key={entry.id}
-                  className="grid gap-2 border-b border-border/70 py-4 last:border-b-0 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4"
+                  className="grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] gap-x-3 gap-y-2 border-b border-border/70 py-4 last:border-b-0 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-x-4"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <p className="eyebrow text-brand">{entryTime(entry.at)}</p>
                     <p className="mt-1 text-xs text-ink-soft">{sectionLabels[entry.section]}</p>
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">{entry.label}</p>
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <p className="min-w-0 flex-1 text-sm font-semibold text-ink">{entry.label}</p>
+                      {entry.amountCents !== null ? (
+                        <p className="shrink-0 font-display text-lg text-ink tabular-nums">
+                          {money(entry.amountCents)}
+                        </p>
+                      ) : null}
+                    </div>
                     <p className="mt-1 text-xs leading-5 text-ink-soft">{entry.detail}</p>
-                  </div>
-                  <div className="text-left tabular-nums sm:text-right">
-                    {entry.amountCents !== null ? (
-                      <p className="font-display text-lg text-ink">{money(entry.amountCents)}</p>
-                    ) : null}
                     {entry.quantity !== null ? (
-                      <p className="text-xs text-ink-soft">
+                      <p className="mt-1 text-xs text-ink-soft sm:text-right">
                         {countLabel(entry.quantity, "unité", "unités")}
                       </p>
                     ) : null}
@@ -278,7 +280,7 @@ export function JournalOverview() {
         </aside>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2 xl:gap-10">
         <LedgerSection eyebrow="Moyens de paiement" title="Lecture par canal">
           {journal.completeness.payments ? (
             <div className="overflow-x-auto">

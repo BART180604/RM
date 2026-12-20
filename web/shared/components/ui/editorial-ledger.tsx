@@ -48,23 +48,19 @@ export function LedgerSection({
 }) {
   return (
     <section className="ledger-panel texture-grain border-t-[3px] border-ink pt-5">
-      <div className="grid gap-5 lg:grid-cols-[7.5rem_minmax(0,1fr)] lg:gap-8">
-        <div className="flex items-baseline gap-4 lg:block">
-          <p className="eyebrow flex items-center gap-2 text-ink-soft">
-            <span className="inline-block h-1.5 w-1.5 bg-brand" aria-hidden="true" />
-            {eyebrow}
-          </p>
+      <div className="min-w-0">
+        <p className="eyebrow flex items-center gap-2 text-ink-soft">
+          <span className="inline-block h-1.5 w-1.5 bg-brand" aria-hidden="true" />
+          {eyebrow}
+        </p>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <h2 className="min-w-0 font-display text-3xl leading-[1.02] text-ink sm:text-4xl">{title}</h2>
+          {action}
         </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-display text-3xl leading-[1.02] text-ink sm:text-4xl">{title}</h2>
-            {action}
-          </div>
-          {description ? (
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-soft">{description}</p>
-          ) : null}
-          <div className="mt-6">{children}</div>
-        </div>
+        {description ? (
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-soft">{description}</p>
+        ) : null}
+        <div className="mt-6">{children}</div>
       </div>
     </section>
   );

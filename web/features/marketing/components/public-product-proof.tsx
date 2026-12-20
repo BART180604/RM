@@ -25,11 +25,14 @@ export function PublicProductProof() {
   return (
     <section ref={ref} className="product-proof" aria-labelledby="product-proof-title">
       <div className="product-proof__head">
-        <h2 id="product-proof-title" className="product-proof__title" data-reveal>
-          Votre site. Votre carte.
-          <br />
-          <em>Vos réservations.</em>
-        </h2>
+        <div>
+          <p className="product-proof__eyebrow" data-reveal>Votre présence en ligne</p>
+          <h2 id="product-proof-title" className="product-proof__title" data-reveal>
+            Votre site. Votre carte.
+            <br />
+            <em>Vos réservations.</em>
+          </h2>
+        </div>
         <p className="product-proof__intro" data-reveal>
           Une seule identité, du grand écran au téléphone du client. Tout se règle au même
           endroit, sans ressaisie.
@@ -37,7 +40,7 @@ export function PublicProductProof() {
       </div>
 
       <div className="product-proof__stage" data-reveal>
-        <div className="product-proof__browser">
+        <div className="product-proof__browser" aria-label="Aperçu du site du restaurant">
           <div className="product-proof__bar">
             <span className="product-proof__dots" aria-hidden="true">
               <span />

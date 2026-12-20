@@ -11,7 +11,7 @@ export function PublicShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="public-shell min-h-screen bg-canvas">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-pill focus:bg-forest focus:px-4 focus:text-sm focus:font-semibold focus:text-white"

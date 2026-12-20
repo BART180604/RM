@@ -23,6 +23,15 @@ function tokenBlock(selector: string): Record<string, string> {
   return tokens;
 }
 
+function ruleBody(selector: string): string {
+  const marker = `${selector} {`;
+  const start = css.indexOf(marker);
+  assert.ok(start >= 0, `règle introuvable : ${selector}`);
+  const end = css.indexOf("}", start + marker.length);
+  assert.ok(end >= 0, `règle incomplète : ${selector}`);
+  return css.slice(start + marker.length, end);
+}
+
 const light = tokenBlock(":root");
 const dark = { ...light, ...tokenBlock('html[data-theme="dark"]') };
 
@@ -68,6 +77,8 @@ const requiredTokens = [
   "--text-on-inverse",
   "--accent-primary",
   "--accent-soft",
+  "--sun-soft",
+  "--forest-strong-text",
   "--border-subtle",
   "--border-strong",
   "--success",
@@ -87,6 +98,7 @@ const contrastPairs = [
   { label: "texte discret sur fond", fg: "--text-muted", bg: "--canvas", min: 4.5 },
   { label: "accent sur carte", fg: "--accent-primary", bg: "--surface-primary", min: 4.5 },
   { label: "accent sur fond", fg: "--accent-primary", bg: "--canvas", min: 4.5 },
+  { label: "badge éditorial sur fond champagne", fg: "--forest-strong-text", bg: "--sun-soft", min: 4.5 },
   { label: "texte sur surface inversée", fg: "--text-on-inverse", bg: "--surface-inverse", min: 7 },
   { label: "titre sur accent doux", fg: "--text-primary", bg: "--accent-soft", min: 7 },
   { label: "danger sur fond danger", fg: "--danger", bg: "--danger-soft", min: 4.5 },
@@ -96,6 +108,48 @@ const contrastPairs = [
 ];
 
 describe("design system", () => {
+  it("uses theme-aware surfaces in shared operational components", () => {
+    for (const selector of [".app-shell-header", ".workspace-hero__veil"]) {
+      assert.match(ruleBody(selector), /var\(--canvas\)/);
+    }
+    for (const selector of [".ledger-panel", ".mode-atelier .ledger-panel"]) {
+      const body = ruleBody(selector);
+      assert.match(body, /var\(--surface-elevated\)/);
+      assert.match(body, /var\(--surface-secondary\)/);
+    }
+  });
+
+  it("uses semantic surfaces and readable accents in menu panels", () => {
+    for (const selector of [".menu-vitrine-card", ".menu-detail__panel", ".register-entry"]) {
+      assert.match(ruleBody(selector), /background:\s*var\(--surface-elevated\)/);
+    }
+
+    assert.match(ruleBody(".menu-vitrine-carousel"), /var\(--surface-secondary\)/);
+    assert.match(ruleBody(".menu-vitrine-carousel__arrow"), /background:\s*var\(--surface-elevated\)/);
+    assert.match(ruleBody(".menu-vitrine-card__featured"), /background:\s*var\(--sun-soft\)/);
+  });
+
+  it("resolves tenant brand aliases against each active theme", () => {
+    assert.match(ruleBody(".tenant-theme"), /--brand:\s*var\(--brand-accent/);
+    assert.match(ruleBody('html[data-theme="dark"] .tenant-theme'), /--brand:\s*color-mix/);
+    assert.match(ruleBody('html[data-theme="dark"] .tenant-theme'), /--brand-tint:\s*color-mix/);
+  });
+
+  it("supports a reduced-motion-aware theme reveal and a CSS fallback", () => {
+    assert.match(css, /::view-transition-new\(root\)/);
+    assert.match(css, /clip-path:\s*circle/);
+    assert.match(css, /html\.theme-transition \*/);
+    assert.match(css, /prefers-reduced-motion:\s*no-preference/);
+  });
+
+  it("builds the marketing hero from theme tokens at desktop and mobile sizes", () => {
+    assert.match(ruleBody(".public-shell"), /--brand-accent:\s*var\(--brand\)/);
+    assert.match(ruleBody(".marketing-hero__primary"), /var\(--surface-inverse\)/);
+    assert.match(ruleBody(".marketing-hero__primary"), /var\(--text-on-inverse\)/);
+    assert.match(ruleBody(".marketing-hero__preview"), /var\(--surface-elevated\)/);
+    assert.match(css, /@media \(max-width: 520px\)[\s\S]*\.marketing-hero__photo/);
+  });
+
   it("expose tous les tokens sémantiques dans les deux thèmes", () => {
     for (const name of requiredTokens) {
       assert.ok(light[name] !== undefined, `token clair manquant : ${name}`);
