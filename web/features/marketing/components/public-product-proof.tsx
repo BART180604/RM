@@ -3,18 +3,22 @@
 import Image from "next/image";
 import { useRevealOnScroll } from "../hooks/use-reveal-on-scroll";
 
-const dishes = [
-  { name: "Poulet braisé", price: "2 500 F", image: "/images/chicken-braise-demo-plate.jpg" },
-  { name: "Salade du jardin", price: "1 800 F", image: "/images/menu-salade-demo.jpg" },
+const menuRows = [
+  { name: "Poulet braisé", detail: "Attiéké, sauce maison", price: "2 500 F" },
+  { name: "Salade du jardin", detail: "Herbes fraîches, citron", price: "1 800 F" },
+  { name: "Poisson grillé", detail: "Riz parfumé, légumes", price: "3 200 F" },
 ];
 
-const phoneFields = [
-  ["Date", "20 déc."],
-  ["Heure", "19:30"],
-  ["Couverts", "2"],
+const legend = [
+  ["01", "Identité"],
+  ["02", "Carte"],
+  ["03", "Réservation"],
 ];
 
-/** Preuve produit : le site, la carte et la réservation sur un même écran. */
+/**
+ * Scène produit : une seule photo, le reste en typographie et en
+ * composants d'interface. Aucun avis, aucune capture inventée.
+ */
 export function PublicProductProof() {
   const ref = useRevealOnScroll<HTMLElement>();
 
@@ -41,34 +45,32 @@ export function PublicProductProof() {
               <span />
             </span>
             <span className="product-proof__url">le-palmier.mijora.app</span>
-            <span className="stamp text-forest-text">Aperçu</span>
+            <span className="product-proof__seal">Aperçu</span>
           </div>
 
           <div className="product-proof__screen">
-            <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3">
-              <p className="font-display text-xl text-ink">Le Palmier</p>
-              <nav className="hidden gap-3 text-[0.65rem] font-semibold text-ink-soft sm:flex">
+            <div className="product-proof__site-head">
+              <p className="product-proof__site-name">Le Palmier</p>
+              <nav className="product-proof__site-nav" aria-hidden="true">
                 <span>La maison</span>
                 <span>La carte</span>
                 <span>Réserver</span>
               </nav>
             </div>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-[1.1fr_0.9fr] sm:items-center">
-              <div>
-                <p className="font-display text-3xl leading-[1.02] text-ink sm:text-4xl">
+            <div className="product-proof__hero">
+              <div className="product-proof__hero-copy">
+                <p className="product-proof__hero-title">
                   Une cuisine de saison,
                   <br />
-                  <em className="italic text-brand">servie sans détour.</em>
+                  <em>servie sans détour.</em>
                 </p>
-                <p className="mt-2 max-w-xs text-xs leading-5 text-ink-soft">
+                <p className="product-proof__hero-text">
                   Le service, la carte et les réservations au même endroit.
                 </p>
-                <span className="mt-3 inline-flex rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white">
-                  Voir la carte
-                </span>
+                <span className="product-proof__hero-cta">Voir la carte</span>
               </div>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
+              <div className="product-proof__hero-media">
                 <Image
                   src="/images/chicken-braise-demo-plate.jpg"
                   alt=""
@@ -79,36 +81,21 @@ export function PublicProductProof() {
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {dishes.map((dish) => (
-                <div
-                  key={dish.name}
-                  className="rounded-xl border border-border/60 bg-surface p-2"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
-                    <Image
-                      src={dish.image}
-                      alt=""
-                      fill
-                      sizes="(max-width: 1024px) 30vw, 12vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="mt-2 flex items-baseline justify-between gap-2">
-                    <p className="truncate text-[0.7rem] font-semibold text-ink">{dish.name}</p>
-                    <p className="shrink-0 text-[0.65rem] text-ink-soft tabular-nums">
-                      {dish.price}
-                    </p>
-                  </div>
-                </div>
+            <ul className="product-proof__rows">
+              {menuRows.map((row) => (
+                <li key={row.name} className="product-proof__row">
+                  <span className="product-proof__row-main">
+                    <span className="product-proof__row-name">{row.name}</span>
+                    <span className="product-proof__row-detail">{row.detail}</span>
+                  </span>
+                  <span className="product-proof__row-price">{row.price}</span>
+                </li>
               ))}
-            </div>
+            </ul>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-forest px-3 py-2.5 text-white">
-              <p className="text-[0.7rem] font-semibold">Réserver une table</p>
-              <span className="rounded-full bg-sun-soft px-3 py-1 text-[0.65rem] font-semibold text-forest-strong-text">
-                Ce soir · 19:30
-              </span>
+            <div className="product-proof__reserve">
+              <span>Réserver une table</span>
+              <span className="product-proof__reserve-slot">Ce soir · 19:30</span>
             </div>
           </div>
         </div>
@@ -116,29 +103,35 @@ export function PublicProductProof() {
         <div className="product-proof__phone" aria-hidden="true">
           <span className="product-proof__phone-notch" />
           <div className="product-proof__phone-screen">
-            <p className="text-[0.55rem] font-semibold text-ink-soft">Le Palmier</p>
-            <p className="mt-1 font-display text-lg leading-tight text-ink">
-              Réserver une table
-            </p>
-            <div className="mt-2 grid gap-1.5">
-              {phoneFields.map(([label, value]) => (
-                <div
-                  key={label}
-                  className="flex items-center justify-between rounded-lg border border-border/70 bg-surface px-2 py-1.5 text-[0.6rem]"
-                >
-                  <span className="text-ink-soft">{label}</span>
-                  <span className="font-semibold text-ink">{value}</span>
+            <p className="product-proof__phone-brand">Le Palmier</p>
+            <p className="product-proof__phone-title">Réserver une table</p>
+            <div className="product-proof__phone-fields">
+              {[
+                ["Date", "20 déc."],
+                ["Heure", "19:30"],
+                ["Couverts", "2"],
+              ].map(([label, value]) => (
+                <div key={label} className="product-proof__phone-field">
+                  <span>{label}</span>
+                  <strong>{value}</strong>
                 </div>
               ))}
             </div>
-            <span className="mt-2 flex justify-center rounded-full bg-brand px-2 py-1.5 text-[0.6rem] font-semibold text-white">
-              Demander une table
-            </span>
-            <p className="mt-1.5 text-center text-[0.52rem] leading-4 text-ink-soft">
+            <span className="product-proof__phone-cta">Demander une table</span>
+            <p className="product-proof__phone-note">
               La maison confirme avant préparation.
             </p>
           </div>
         </div>
+
+        <ul className="product-proof__legend" aria-hidden="true">
+          {legend.map(([index, label]) => (
+            <li key={index}>
+              <span>{index}</span>
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <p className="product-proof__caption">
