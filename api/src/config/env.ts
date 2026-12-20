@@ -21,11 +21,19 @@ const envSchema = z
     PREVIEW_OWNER_PASSWORD: z.string().min(12).optional(),
     // Invitations : durée de vie du lien d'activation.
     INVITATION_TTL_HOURS: z.coerce.number().int().positive().max(720).default(72),
-    // Envoi d'e-mail : "log" en développement, "http" en production.
-    MAIL_DRIVER: z.enum(['log', 'http']).default('log'),
+    // Envoi d'e-mail : "log" en développement, "http" ou "smtp" en production.
+    MAIL_DRIVER: z.enum(['log', 'http', 'smtp']).default('log'),
     MAIL_API_URL: optional(z.string().url()),
     MAIL_API_KEY: optional(z.string().min(1)),
     MAIL_FROM: optional(z.string().min(3)),
+    SMTP_HOST: optional(z.string().min(1)),
+    SMTP_PORT: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().max(65535).default(587)
+    ),
+    SMTP_SECURE: z.enum(['true', 'false']).default('false'),
+    SMTP_USER: optional(z.string().min(1)),
+    SMTP_PASSWORD: optional(z.string().min(1)),
     // Médias : stockage objet et taille maximale d'un fichier.
     MEDIA_DRIVER: z.enum(['disabled', 'cloudinary']).default('disabled'),
     MEDIA_MAX_BYTES: z.coerce
@@ -40,12 +48,24 @@ const envSchema = z
     CLOUDINARY_FOLDER: z.string().trim().min(1).max(120).default('restaumanager')
   })
   .superRefine((value, ctx) => {
-    if (value.MAIL_DRIVER !== 'http') return
-    if (value.MAIL_API_URL === undefined) {
-      ctx.addIssue({ code: 'custom', path: ['MAIL_API_URL'], message: 'MAIL_API_URL requis avec MAIL_DRIVER=http' })
+    if (value.MAIL_DRIVER === 'http') {
+      if (value.MAIL_API_URL === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['MAIL_API_URL'], message: 'MAIL_API_URL requis avec MAIL_DRIVER=http' })
+      }
+      if (value.MAIL_FROM === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['MAIL_FROM'], message: 'MAIL_FROM requis avec MAIL_DRIVER=http' })
+      }
     }
-    if (value.MAIL_FROM === undefined) {
-      ctx.addIssue({ code: 'custom', path: ['MAIL_FROM'], message: 'MAIL_FROM requis avec MAIL_DRIVER=http' })
+    if (value.MAIL_DRIVER === 'smtp') {
+      if (value.SMTP_HOST === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'SMTP_HOST requis avec MAIL_DRIVER=smtp' })
+      }
+      if (value.MAIL_FROM === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['MAIL_FROM'], message: 'MAIL_FROM requis avec MAIL_DRIVER=smtp' })
+      }
+      if ((value.SMTP_USER === undefined) !== (value.SMTP_PASSWORD === undefined)) {
+        ctx.addIssue({ code: 'custom', path: ['SMTP_USER'], message: 'SMTP_USER et SMTP_PASSWORD vont ensemble' })
+      }
     }
     if (value.MEDIA_DRIVER !== 'cloudinary') return
     for (const key of ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'] as const) {

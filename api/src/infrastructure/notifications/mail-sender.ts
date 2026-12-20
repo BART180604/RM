@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer'
 import { env } from '../../config/env'
 import { fail } from '../../shared/errors/app-error'
 
@@ -19,6 +20,32 @@ export interface MailSender {
  * être ajusté. En développement, le mode « log » n'écrit jamais le jeton.
  */
 export function createMailSender(): MailSender {
+  if (env.MAIL_DRIVER === 'smtp') {
+    const transporter = nodemailer.createTransport({
+      host: env.SMTP_HOST!,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_SECURE === 'true',
+      ...(env.SMTP_USER !== undefined && env.SMTP_PASSWORD !== undefined
+        ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } }
+        : {})
+    })
+    return {
+      canDeliver: true,
+      async send(message) {
+        try {
+          await transporter.sendMail({
+            from: env.MAIL_FROM,
+            to: message.to,
+            subject: message.subject,
+            text: message.text
+          })
+        } catch {
+          throw fail.internal("L'envoi de l'e-mail a échoué")
+        }
+      }
+    }
+  }
+
   if (env.MAIL_DRIVER === 'http') {
     return {
       canDeliver: true,
