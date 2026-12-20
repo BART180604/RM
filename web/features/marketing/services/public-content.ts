@@ -15,8 +15,9 @@ import type {
 
 export const publicNavigation: PublicLink[] = [
   { href: "/", label: "Accueil" },
-  { href: "/fonctionnalites", label: "Les écrans" },
-  { href: "/onboarding", label: "Configuration" },
+  { href: "/fonctionnalites", label: "La plateforme" },
+  { href: "/#identite", label: "Votre identité" },
+  { href: "/onboarding", label: "Mise en route" },
 ];
 
 export const publicEntryLinks = {

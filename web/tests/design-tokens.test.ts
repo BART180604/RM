@@ -164,8 +164,11 @@ describe("design system", () => {
   it("donne au téléphone une présence physique sans multiplier les titres", () => {
     assert.match(ruleBody(".product-proof__phone"), /aspect-ratio:\s*9\s*\/\s*19/);
     assert.match(ruleBody(".product-proof__phone"), /transform:\s*perspective/);
-    assert.match(ruleBody(".product-proof__phone"), /0 12px 26px -14px/);
+    assert.match(ruleBody(".product-proof__phone"), /0 18px 34px -18px/);
     assert.match(proofCss, /\.product-proof__phone-island\b/);
+    assert.match(proofCss, /\.product-proof__phone-home\b/);
+    assert.match(proofCss, /\.product-proof__device-field--active\b/);
+    assert.match(proofCss, /proof-cta-sheen/);
     assert.match(proofCss, /@keyframes proof-sway/);
     assert.match(ruleBody(".product-proof__site-title"), /font-size:\s*clamp\(1\.25rem/);
     assert.match(ruleBody(".product-proof__menu-title"), /font-size:\s*1\.1rem/);

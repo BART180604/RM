@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
@@ -134,7 +134,19 @@ describe("site public — contenu", () => {
     const navigationHrefs = publicNavigation.map((link) => link.href);
     assert.ok(navigationHrefs.includes("/"));
     assert.ok(navigationHrefs.includes("/fonctionnalites"));
+    assert.ok(navigationHrefs.includes("/#identite"));
     assert.ok(navigationHrefs.includes("/onboarding"));
+    assert.deepEqual(publicNavigation.map((link) => link.label), [
+      "Accueil",
+      "La plateforme",
+      "Votre identité",
+      "Mise en route",
+    ]);
+    const proof = readFileSync(
+      new URL("../features/marketing/components/public-product-proof.tsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(proof, /id="identite"/);
   });
 
   it("garde les trois états lisibles en toutes lettres", () => {

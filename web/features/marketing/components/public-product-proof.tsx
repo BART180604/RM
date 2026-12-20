@@ -17,9 +17,9 @@ const swatches = [
 ];
 
 const bookingFields = [
-  ["Date", "20 déc."],
-  ["Heure", "19:30"],
-  ["Couverts", "2"],
+  { label: "Date", value: "20 déc.", active: false },
+  { label: "Heure", value: "19:30", active: true },
+  { label: "Couverts", value: "2", active: false },
 ];
 
 /**
@@ -31,7 +31,7 @@ export function PublicProductProof() {
   const ref = useRevealOnScroll<HTMLElement>();
 
   return (
-    <section ref={ref} className="product-proof" aria-labelledby="product-proof-title">
+    <section ref={ref} id="identite" className="product-proof" aria-labelledby="product-proof-title">
       <div className="product-proof__head">
         <h2 id="product-proof-title" className="product-proof__title" data-reveal>
           Votre site. Votre carte.
@@ -115,12 +115,21 @@ export function PublicProductProof() {
                 </span>
               </div>
               <div className="product-proof__phone-screen">
+                <p className="product-proof__device-status">
+                  <span>Réservation</span>
+                  <i aria-hidden="true" />
+                </p>
                 <p className="product-proof__device-title">Une table, en deux gestes.</p>
                 <div className="product-proof__device-fields">
-                  {bookingFields.map(([label, value]) => (
-                    <div key={label} className="product-proof__device-field">
-                      <span>{label}</span>
-                      <strong>{value}</strong>
+                  {bookingFields.map((field) => (
+                    <div
+                      key={field.label}
+                      className={`product-proof__device-field ${
+                        field.active ? "product-proof__device-field--active" : ""
+                      }`}
+                    >
+                      <span>{field.label}</span>
+                      <strong>{field.value}</strong>
                     </div>
                   ))}
                 </div>
@@ -129,6 +138,7 @@ export function PublicProductProof() {
                   La maison confirme avant préparation.
                 </p>
               </div>
+              <span className="product-proof__phone-home" />
             </div>
           </div>
           <p className="product-proof__device-url">le-palmier.mijora.app · aperçu</p>

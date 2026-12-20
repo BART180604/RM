@@ -88,7 +88,7 @@ export function PublicShell({
           <div className="flex flex-col gap-6 sm:flex-row sm:gap-12">
             <nav aria-label="Liens de pied de page" className="flex flex-col gap-y-1">
               <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-sun-soft">
-                Le service
+                Découvrir
               </p>
               {publicNavigation.map((link) => (
                 <Link
