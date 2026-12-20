@@ -15,6 +15,13 @@ const legend = [
   ["03", "Réservation"],
 ];
 
+const swatches = [
+  "var(--forest)",
+  "var(--brand)",
+  "var(--sun-soft)",
+  "var(--canvas)",
+];
+
 /**
  * Scène produit : une seule photo, le reste en typographie et en
  * composants d'interface. Aucun avis, aucune capture inventée.
@@ -25,22 +32,19 @@ export function PublicProductProof() {
   return (
     <section ref={ref} className="product-proof" aria-labelledby="product-proof-title">
       <div className="product-proof__head">
-        <div>
-          <p className="product-proof__eyebrow" data-reveal>Votre présence en ligne</p>
-          <h2 id="product-proof-title" className="product-proof__title" data-reveal>
-            Votre site. Votre carte.
-            <br />
-            <em>Vos réservations.</em>
-          </h2>
-        </div>
+        <h2 id="product-proof-title" className="product-proof__title" data-reveal>
+          Votre site. Votre carte.
+          <br />
+          <em>Vos réservations.</em>
+        </h2>
         <p className="product-proof__intro" data-reveal>
           Une seule identité, du grand écran au téléphone du client. Tout se règle au même
           endroit, sans ressaisie.
         </p>
       </div>
 
-      <div className="product-proof__stage" data-reveal>
-        <div className="product-proof__browser" aria-label="Aperçu du site du restaurant">
+      <div className="product-proof__stage">
+        <div className="product-proof__browser" data-reveal="scale">
           <div className="product-proof__bar">
             <span className="product-proof__dots" aria-hidden="true">
               <span />
@@ -103,7 +107,7 @@ export function PublicProductProof() {
           </div>
         </div>
 
-        <div className="product-proof__phone" aria-hidden="true">
+        <div className="product-proof__phone" data-reveal="right" aria-hidden="true">
           <span className="product-proof__phone-notch" />
           <div className="product-proof__phone-screen">
             <p className="product-proof__phone-brand">Le Palmier</p>
@@ -127,6 +131,21 @@ export function PublicProductProof() {
           </div>
         </div>
 
+        <aside className="product-proof__brand" data-reveal aria-hidden="true">
+          <span className="product-proof__brand-mark">LP</span>
+          <span className="product-proof__brand-copy">
+            <span className="product-proof__brand-name">Le Palmier</span>
+            <span className="product-proof__brand-type">Instrument Serif · DM Sans</span>
+          </span>
+          <span className="product-proof__swatches">
+            {swatches.map((color) => (
+              <i key={color} style={{ background: color }} />
+            ))}
+          </span>
+        </aside>
+      </div>
+
+      <div className="product-proof__meta">
         <ul className="product-proof__legend" aria-hidden="true">
           {legend.map(([index, label]) => (
             <li key={index}>
@@ -135,12 +154,10 @@ export function PublicProductProof() {
             </li>
           ))}
         </ul>
+        <p className="product-proof__caption">
+          Aperçu d’interface · données illustratives, aucune réservation n’est transmise.
+        </p>
       </div>
-
-      <p className="product-proof__caption">
-        Aperçu d’interface · données illustratives, aucune réservation n’est transmise depuis
-        cette image.
-      </p>
     </section>
   );
 }

@@ -150,6 +150,16 @@ describe("design system", () => {
     assert.match(css, /@media \(max-width: 520px\)[\s\S]*\.marketing-hero__photo/);
   });
 
+  it("keeps the product proof compact and proportional across breakpoints", () => {
+    assert.match(ruleBody(".product-proof__stage"), /grid-template-columns:\s*minmax\(0,\s*44rem\)\s*11rem/);
+    assert.match(ruleBody(".product-proof__browser"), /max-width:\s*44rem/);
+    assert.match(ruleBody(".product-proof__phone"), /min-height:\s*22\.5rem/);
+    assert.match(ruleBody(".product-proof__phone"), /margin-left:\s*-2\.5rem/);
+    assert.match(css, /@media \(max-width: 720px\)[\s\S]*padding:\s*1\.25rem 1rem/);
+    assert.doesNotMatch(css, /\.product-proof__menu\b/);
+    assert.doesNotMatch(css, /\.product-proof__eyebrow\b/);
+  });
+
   it("expose tous les tokens sémantiques dans les deux thèmes", () => {
     for (const name of requiredTokens) {
       assert.ok(light[name] !== undefined, `token clair manquant : ${name}`);
