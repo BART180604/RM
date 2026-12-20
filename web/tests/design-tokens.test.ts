@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const proofCss = css.slice(css.indexOf("/* Preuve produit :"), css.indexOf(".public-shell {"));
 
 function tokenBlock(selector: string): Record<string, string> {
   const marker = `${selector} {`;
@@ -150,14 +151,25 @@ describe("design system", () => {
     assert.match(css, /@media \(max-width: 520px\)[\s\S]*\.marketing-hero__photo/);
   });
 
-  it("keeps the product proof compact and proportional across breakpoints", () => {
-    assert.match(ruleBody(".product-proof__stage"), /grid-template-columns:\s*minmax\(0,\s*44rem\)\s*11rem/);
-    assert.match(ruleBody(".product-proof__browser"), /max-width:\s*44rem/);
-    assert.match(ruleBody(".product-proof__phone"), /min-height:\s*22\.5rem/);
-    assert.match(ruleBody(".product-proof__phone"), /margin-left:\s*-2\.5rem/);
-    assert.match(css, /@media \(max-width: 720px\)[\s\S]*padding:\s*1\.25rem 1rem/);
-    assert.doesNotMatch(css, /\.product-proof__menu\b/);
-    assert.doesNotMatch(css, /\.product-proof__eyebrow\b/);
+  it("tient la preuve produit sans filets ni surtitres", () => {
+    assert.doesNotMatch(proofCss, /\bborder(?!-radius)[a-z-]*\s*:/);
+    assert.doesNotMatch(proofCss, /product-proof__(kicker|tag|rail|topline|menu-leader)\b/);
+    assert.match(ruleBody(".product-proof__menu-row"), /grid-template-columns:\s*minmax\(0, 1fr\) auto/);
+    assert.match(ruleBody(".product-proof__site-link"), /text-decoration:\s*underline/);
+    assert.match(ruleBody(".product-proof__device"), /grid-row:\s*2/);
+    assert.match(ruleBody(".product-proof__device"), /margin-top:\s*-9rem/);
+    assert.match(proofCss, /@media \(max-width: 900px\)[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  });
+
+  it("donne au téléphone une présence physique sans multiplier les titres", () => {
+    assert.match(ruleBody(".product-proof__phone"), /aspect-ratio:\s*9\s*\/\s*19/);
+    assert.match(ruleBody(".product-proof__phone"), /transform:\s*perspective/);
+    assert.match(ruleBody(".product-proof__phone"), /0 12px 26px -14px/);
+    assert.match(proofCss, /\.product-proof__phone-island\b/);
+    assert.match(proofCss, /@keyframes proof-sway/);
+    assert.match(ruleBody(".product-proof__site-title"), /font-size:\s*clamp\(1\.25rem/);
+    assert.match(ruleBody(".product-proof__menu-title"), /font-size:\s*1\.1rem/);
+    assert.match(ruleBody(".product-proof__folio"), /clamp\(7rem, 14vw, 11rem\)/);
   });
 
   it("expose tous les tokens sémantiques dans les deux thèmes", () => {

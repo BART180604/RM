@@ -9,12 +9,6 @@ const menuRows = [
   { name: "Poisson grillé", detail: "Riz parfumé, légumes", price: "3 200 F" },
 ];
 
-const legend = [
-  ["01", "Identité"],
-  ["02", "Carte"],
-  ["03", "Réservation"],
-];
-
 const swatches = [
   "var(--forest)",
   "var(--brand)",
@@ -22,9 +16,16 @@ const swatches = [
   "var(--canvas)",
 ];
 
+const bookingFields = [
+  ["Date", "20 déc."],
+  ["Heure", "19:30"],
+  ["Couverts", "2"],
+];
+
 /**
- * Scène produit : une seule photo, le reste en typographie et en
- * composants d'interface. Aucun avis, aucune capture inventée.
+ * Une page de marque tenue par un seul titre. Le téléphone est traité
+ * comme un objet physique posé sur la photo, pas comme une vignette
+ * dessinée. Aucune capture réelle n'est simulée.
  */
 export function PublicProductProof() {
   const ref = useRevealOnScroll<HTMLElement>();
@@ -38,126 +39,105 @@ export function PublicProductProof() {
           <em>Vos réservations.</em>
         </h2>
         <p className="product-proof__intro" data-reveal>
-          Une seule identité, du grand écran au téléphone du client. Tout se règle au même
-          endroit, sans ressaisie.
+          Une seule identité, du grand écran au téléphone du client.
         </p>
       </div>
 
-      <div className="product-proof__stage">
-        <div className="product-proof__browser" data-reveal="scale">
-          <div className="product-proof__bar">
-            <span className="product-proof__dots" aria-hidden="true">
-              <span />
-              <span />
-              <span />
+      <div className="product-proof__spread">
+        <span className="product-proof__folio" aria-hidden="true">
+          03
+        </span>
+
+        <div className="product-proof__editorial" data-reveal>
+          <p className="product-proof__site-title">
+            Une cuisine de saison,
+            <br />
+            <em>servie sans détour.</em>
+          </p>
+          <p className="product-proof__site-note">
+            La carte, le service et les réservations au même endroit.
+          </p>
+          <span className="product-proof__site-link">Voir la carte</span>
+
+          <div className="product-proof__identity" data-reveal aria-hidden="true">
+            <span className="product-proof__identity-mark">LP</span>
+            <span className="product-proof__identity-name">Le Palmier</span>
+            <span className="product-proof__swatches">
+              {swatches.map((color) => (
+                <i key={color} style={{ background: color }} />
+              ))}
             </span>
-            <span className="product-proof__url">le-palmier.mijora.app</span>
-            <span className="product-proof__seal">Aperçu</span>
-          </div>
-
-          <div className="product-proof__screen">
-            <div className="product-proof__site-head">
-              <p className="product-proof__site-name">Le Palmier</p>
-              <nav className="product-proof__site-nav" aria-hidden="true">
-                <span>La maison</span>
-                <span>La carte</span>
-                <span>Réserver</span>
-              </nav>
-            </div>
-
-            <div className="product-proof__hero">
-              <div className="product-proof__hero-copy">
-                <p className="product-proof__hero-title">
-                  Une cuisine de saison,
-                  <br />
-                  <em>servie sans détour.</em>
-                </p>
-                <p className="product-proof__hero-text">
-                  Le service, la carte et les réservations au même endroit.
-                </p>
-                <span className="product-proof__hero-cta">Voir la carte</span>
-              </div>
-              <div className="product-proof__hero-media">
-                <Image
-                  src="/images/chicken-braise-demo-plate.jpg"
-                  alt=""
-                  fill
-                  sizes="(max-width: 1024px) 40vw, 18vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-
-            <ul className="product-proof__rows">
-              {menuRows.map((row) => (
-                <li key={row.name} className="product-proof__row">
-                  <span className="product-proof__row-main">
-                    <span className="product-proof__row-name">{row.name}</span>
-                    <span className="product-proof__row-detail">{row.detail}</span>
-                  </span>
-                  <span className="product-proof__row-price">{row.price}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="product-proof__reserve">
-              <span>Réserver une table</span>
-              <span className="product-proof__reserve-slot">Ce soir · 19:30</span>
-            </div>
           </div>
         </div>
 
-        <div className="product-proof__phone" data-reveal="right" aria-hidden="true">
-          <span className="product-proof__phone-notch" />
-          <div className="product-proof__phone-screen">
-            <p className="product-proof__phone-brand">Le Palmier</p>
-            <p className="product-proof__phone-title">Réserver une table</p>
-            <div className="product-proof__phone-fields">
-              {[
-                ["Date", "20 déc."],
-                ["Heure", "19:30"],
-                ["Couverts", "2"],
-              ].map(([label, value]) => (
-                <div key={label} className="product-proof__phone-field">
-                  <span>{label}</span>
-                  <strong>{value}</strong>
-                </div>
-              ))}
-            </div>
-            <span className="product-proof__phone-cta">Demander une table</span>
-            <p className="product-proof__phone-note">
-              La maison confirme avant préparation.
-            </p>
-          </div>
-        </div>
-
-        <aside className="product-proof__brand" data-reveal aria-hidden="true">
-          <span className="product-proof__brand-mark">LP</span>
-          <span className="product-proof__brand-copy">
-            <span className="product-proof__brand-name">Le Palmier</span>
-            <span className="product-proof__brand-type">Instrument Serif · DM Sans</span>
+        <figure className="product-proof__plate" data-reveal="clip">
+          <span className="product-proof__plate-image">
+            <Image
+              src="/images/chicken-braise-demo-plate.jpg"
+              alt=""
+              fill
+              sizes="(max-width: 900px) 90vw, 30rem"
+              className="object-cover"
+            />
           </span>
-          <span className="product-proof__swatches">
-            {swatches.map((color) => (
-              <i key={color} style={{ background: color }} />
+        </figure>
+
+        <div className="product-proof__menu" data-reveal>
+          <p className="product-proof__menu-title">
+            La carte <em>du soir</em>
+          </p>
+          <ul className="product-proof__menu-list">
+            {menuRows.map((row) => (
+              <li key={row.name} className="product-proof__menu-row">
+                <span className="product-proof__menu-label">
+                  <strong>{row.name}</strong>
+                  <span>{row.detail}</span>
+                </span>
+                <span className="product-proof__menu-price">{row.price}</span>
+              </li>
             ))}
-          </span>
-        </aside>
+          </ul>
+        </div>
+
+        <div className="product-proof__device" data-reveal="drift" aria-hidden="true">
+          <div className="product-proof__phone">
+            <span className="product-proof__phone-button product-proof__phone-button--volume" />
+            <span className="product-proof__phone-button product-proof__phone-button--power" />
+            <div className="product-proof__phone-glass">
+              <span className="product-proof__phone-island" />
+              <div className="product-proof__phone-status">
+                <span>19:24</span>
+                <span className="product-proof__phone-signal">
+                  <i />
+                  <i />
+                  <i />
+                  <b />
+                </span>
+              </div>
+              <div className="product-proof__phone-screen">
+                <p className="product-proof__device-title">Une table, en deux gestes.</p>
+                <div className="product-proof__device-fields">
+                  {bookingFields.map(([label, value]) => (
+                    <div key={label} className="product-proof__device-field">
+                      <span>{label}</span>
+                      <strong>{value}</strong>
+                    </div>
+                  ))}
+                </div>
+                <span className="product-proof__device-cta">Demander une table</span>
+                <p className="product-proof__device-note">
+                  La maison confirme avant préparation.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p className="product-proof__device-url">le-palmier.mijora.app · aperçu</p>
+        </div>
       </div>
 
-      <div className="product-proof__meta">
-        <ul className="product-proof__legend" aria-hidden="true">
-          {legend.map(([index, label]) => (
-            <li key={index}>
-              <span>{index}</span>
-              {label}
-            </li>
-          ))}
-        </ul>
-        <p className="product-proof__caption">
-          Aperçu d’interface · données illustratives, aucune réservation n’est transmise.
-        </p>
-      </div>
+      <p className="product-proof__caption" data-reveal>
+        Données illustratives, aucune réservation n’est transmise.
+      </p>
     </section>
   );
 }
