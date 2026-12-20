@@ -23,6 +23,7 @@ export interface UserMembership {
   establishmentId: string | null
   roles: readonly string[]
   tenantName?: string
+  tenantSlug?: string
 }
 
 export interface AuthenticatedUser {

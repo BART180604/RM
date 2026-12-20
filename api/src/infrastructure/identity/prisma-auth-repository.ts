@@ -40,13 +40,14 @@ function toMembership(row: {
   tenantId: string
   establishmentId: string | null
   role: { name: string }
-  tenant: { name: string }
+  tenant: { name: string; slug: string }
 }): UserMembership {
   return {
     tenantId: row.tenantId,
     establishmentId: row.establishmentId,
     roles: [row.role.name],
-    tenantName: row.tenant.name
+    tenantName: row.tenant.name,
+    tenantSlug: row.tenant.slug
   }
 }
 
@@ -56,7 +57,7 @@ async function loadUser(db: PrismaClient, where: { id: string } | { email: strin
     include: {
       memberships: {
         where: { status: 'ACTIVE' },
-        include: { role: { select: { name: true } }, tenant: { select: { name: true } } }
+        include: { role: { select: { name: true } }, tenant: { select: { name: true, slug: true } } }
       }
     }
   })
