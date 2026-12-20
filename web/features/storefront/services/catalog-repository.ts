@@ -1,4 +1,6 @@
 import { createDevCatalogRepository } from "./catalog-repository.dev";
+import { mapApiMenu, type ApiMenu } from "./api-catalog";
+import { publicApiUrl } from "./public-api";
 import type { CatalogSource } from "../types/catalog.types";
 
 /**
@@ -7,16 +9,34 @@ import type { CatalogSource } from "../types/catalog.types";
  * aucun identifiant de restaurant ne vient du navigateur.
  */
 export interface CatalogRepository {
-  load(tenantId: string): Promise<CatalogSource>;
+  load(context: { tenantId: string; slug: string }): Promise<CatalogSource>;
 }
 
 let repository: CatalogRepository | null = null;
 
-/**
- * Tant que la tranche API verticale est bloquée (DEC-06), le storefront lit
- * l'adaptateur de développement. Il sera remplacé par l'adaptateur API.
- */
+/** API d'abord ; en développement seulement, repli sur l'aperçu local. */
 export function getCatalogRepository(): CatalogRepository {
-  repository ??= createDevCatalogRepository();
+  repository ??= (() => {
+    const dev = createDevCatalogRepository();
+    return {
+      async load(context) {
+        try {
+          const response = await fetch(
+            `${publicApiUrl()}/site/public/${encodeURIComponent(context.slug)}/menu`,
+            { cache: "no-store" },
+          );
+          if (!response.ok) {
+            throw new Error("La carte publique est indisponible.");
+          }
+          return mapApiMenu((await response.json()) as ApiMenu);
+        } catch (error) {
+          if (process.env.NODE_ENV !== "production") {
+            return dev.load(context);
+          }
+          throw error;
+        }
+      },
+    };
+  })();
   return repository;
 }

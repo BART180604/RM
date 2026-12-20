@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
-import { SiteNotice } from "@/features/site-config/components/site-notice";
 import { SiteFrame } from "@/features/site-templates/components/site-frame";
-import { SiteTracking } from "@/features/storefront/components/site-tracking";
-import { getOrderRepository } from "@/features/storefront/services/order-repository";
-import { isTrackingExpired } from "@/features/storefront/services/order-rules";
-import { resolveSiteTheme } from "@/features/site-themes/services/site-theme";
+import { SiteTrackingLive } from "@/features/storefront/components/site-tracking";
+import { fetchPublicOrder } from "@/features/storefront/services/public-order-api";
+import { resolvePublishedSite } from "@/features/storefront/services/site-context";
 import { SiteSurface } from "@/features/site-themes/components/site-surface";
-import { resolveTenantBySlug } from "@/features/tenants/services/tenants.service";
 
 type TrackingParams = { params: Promise<{ slug: string; token: string }> };
 
@@ -23,44 +19,28 @@ export const metadata: Metadata = {
  */
 export default async function SiteTrackingRoute({ params }: TrackingParams) {
   const { slug, token } = await params;
-  const tenant = await resolveTenantBySlug(slug);
-  if (!tenant) {
+  const resolved = await resolvePublishedSite(slug);
+  if (!resolved) {
     notFound();
   }
-  const order = await getOrderRepository().findByTrackingToken(tenant.tenantId, token);
+  const order = await fetchPublicOrder(slug, token);
   if (!order) {
     notFound();
   }
 
-  const published = await getSiteConfigRepository().getPublished(tenant.tenantId);
-  const config = published?.document ?? null;
-  const theme = config
-    ? resolveSiteTheme(config.theme.themeId, config.theme.typographyId, config.theme.accentOverride)
-    : resolveSiteTheme("pure-white-gold", "instrument-dm");
-
-  if (isTrackingExpired(order)) {
+  if (!resolved.site) {
     return (
-      <SiteSurface theme={theme}>
-        <SiteNotice
-          eyebrow="Suivi de commande"
-          title="Ce lien de suivi a expiré."
-          text="Pour des raisons de confidentialité, un lien de suivi ne reste valable qu'un temps limité. Demandez un nouveau lien à la maison."
-        />
-      </SiteSurface>
+      <main id="contenu" className="site-tenant">
+        <SiteTrackingLive order={order} slug={slug} />
+      </main>
     );
   }
 
   return (
-    <SiteSurface theme={theme}>
-      {config ? (
-        <SiteFrame config={config} slug={slug}>
-          <SiteTracking order={order} slug={slug} />
-        </SiteFrame>
-      ) : (
-        <main id="contenu">
-          <SiteTracking order={order} slug={slug} />
-        </main>
-      )}
+    <SiteSurface theme={resolved.site.theme}>
+      <SiteFrame config={resolved.site.config} slug={slug}>
+        <SiteTrackingLive order={order} slug={slug} />
+      </SiteFrame>
     </SiteSurface>
   );
 }

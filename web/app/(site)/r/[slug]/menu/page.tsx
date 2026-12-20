@@ -30,7 +30,7 @@ export default async function SiteMenuPage({ params }: SiteParams) {
   }
 
   const { config, theme } = resolved.site;
-  const source = await getCatalogRepository().load(resolved.tenant.tenantId);
+  const source = await getCatalogRepository().load({ tenantId: resolved.tenant.tenantId, slug });
   const catalog = buildPublicCatalog(source, {
     showUnavailable: config.menu.showUnavailable,
   });

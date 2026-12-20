@@ -34,7 +34,7 @@ export function createDevCatalogRepository(
   sources: Record<string, CatalogSource> = catalogs,
 ): CatalogRepository {
   return {
-    async load(tenantId) {
+    async load({ tenantId }) {
       const source = sources[tenantId];
       if (!source) {
         return { categories: [], items: [] };

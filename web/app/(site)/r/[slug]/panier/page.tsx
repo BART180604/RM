@@ -25,7 +25,7 @@ export default async function SiteCartRoute({ params }: SiteParams) {
     return <UnpublishedSite tenantName={resolved.tenant.name} />;
   }
 
-  const source = await getCatalogRepository().load(resolved.tenant.tenantId);
+  const source = await getCatalogRepository().load({ tenantId: resolved.tenant.tenantId, slug });
   const catalog = buildPublicCatalog(source, {
     showUnavailable: resolved.site.config.menu.showUnavailable,
   });

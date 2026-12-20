@@ -1,16 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { buildPublicCatalog } from "@/features/storefront/services/catalog-rules";
-import { getCatalogRepository } from "@/features/storefront/services/catalog-repository";
-import { getOrderRepository } from "@/features/storefront/services/order-repository";
-import {
-  buildOrder,
-  createTrackingToken,
-  parseSubmittedLines,
-  rebuildLines,
-  validateCheckout,
-} from "@/features/storefront/services/order-rules";
+import { createPublicOrder } from "@/features/storefront/services/public-order-api";
+import { parseSubmittedLines, validateCheckout } from "@/features/storefront/services/order-rules";
 import { resolvePublishedSite } from "@/features/storefront/services/site-context";
 import {
   orderChannels,
@@ -32,7 +24,7 @@ function channelOf(value: string): OrderChannel {
 
 /**
  * Le navigateur ne soumet que des identifiants de plats et de choix :
- * les prix sont reconstruits depuis le catalogue du tenant, jamais reçus.
+ * l'API publique reconstruit prix et noms depuis le catalogue serveur.
  */
 export async function createOrderAction(
   slug: string,
@@ -47,49 +39,40 @@ export async function createOrderAction(
     return { error: "Le site de ce restaurant n'est pas publié." };
   }
 
-  let trackingToken: string;
-  try {
-    const source = await getCatalogRepository().load(resolved.tenant.tenantId);
-    const catalog = buildPublicCatalog(source, {
-      showUnavailable: resolved.site.config.menu.showUnavailable,
-    });
-    const lines = rebuildLines(parseSubmittedLines(formData.get("lines")), catalog, () =>
-      crypto.randomUUID(),
-    );
-    const checkout: CheckoutInput = {
-      customerName: text(formData, "customerName"),
-      customerPhone: text(formData, "customerPhone"),
-      channel: channelOf(text(formData, "channel")),
-      tableLabel: text(formData, "tableLabel"),
-      deliveryAddress: text(formData, "deliveryAddress"),
-      note: text(formData, "note"),
-    };
-    const errors = validateCheckout(checkout);
-    if (Object.keys(errors).length > 0) {
-      return { error: Object.values(errors)[0] };
-    }
-    const idempotencyKey = text(formData, "idempotencyKey");
-    if (idempotencyKey.length < 8) {
-      return { error: "Formulaire expiré : rechargez la page avant d'envoyer." };
-    }
-    const order = buildOrder({
-      tenantSlug: slug,
-      lines,
-      checkout,
-      trackingToken: createTrackingToken(),
-      idempotencyKey,
-      createdAt: new Date().toISOString(),
-    });
-    const saved = await getOrderRepository().create(resolved.tenant.tenantId, order);
-    trackingToken = saved.trackingToken;
-  } catch (caught) {
-    return {
-      error:
-        caught instanceof Error
-          ? caught.message
-          : "La commande n'a pas pu être enregistrée.",
-    };
+  const checkout: CheckoutInput = {
+    customerName: text(formData, "customerName"),
+    customerPhone: text(formData, "customerPhone"),
+    channel: channelOf(text(formData, "channel")),
+    tableLabel: text(formData, "tableLabel"),
+    deliveryAddress: text(formData, "deliveryAddress"),
+    note: text(formData, "note"),
+  };
+  const errors = validateCheckout(checkout);
+  if (Object.keys(errors).length > 0) {
+    return { error: Object.values(errors)[0] };
   }
 
-  redirect(`/r/${slug}/suivi/${trackingToken}`);
+  const idempotencyKey = text(formData, "idempotencyKey");
+  if (idempotencyKey.length < 8) {
+    return { error: "Formulaire expiré : rechargez la page avant d'envoyer." };
+  }
+  const lines = parseSubmittedLines(formData.get("lines"));
+  if (lines.length === 0) {
+    return { error: "Votre panier est vide." };
+  }
+
+  const result = await createPublicOrder(slug, {
+    channel: checkout.channel,
+    customerName: checkout.customerName,
+    customerPhone: checkout.customerPhone,
+    tableLabel: checkout.tableLabel,
+    deliveryAddress: checkout.deliveryAddress,
+    notes: checkout.note,
+    lines,
+    idempotencyKey,
+  });
+  if (!result.ok) {
+    return { error: result.message };
+  }
+  redirect(`/r/${slug}/suivi/${result.trackingToken}`);
 }

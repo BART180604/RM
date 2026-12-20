@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: DishParams): Promise<Metadata
   if (!resolved?.site) {
     return { title: resolved ? resolved.tenant.name : "Restaurant introuvable" };
   }
-  const source = await getCatalogRepository().load(resolved.tenant.tenantId);
+  const source = await getCatalogRepository().load({ tenantId: resolved.tenant.tenantId, slug });
   const catalog = buildPublicCatalog(source, {
     showUnavailable: resolved.site.config.menu.showUnavailable,
   });
@@ -38,7 +38,7 @@ export default async function SiteDishPage({ params }: DishParams) {
   }
 
   const { config, theme } = resolved.site;
-  const source = await getCatalogRepository().load(resolved.tenant.tenantId);
+  const source = await getCatalogRepository().load({ tenantId: resolved.tenant.tenantId, slug });
   const catalog = buildPublicCatalog(source, {
     showUnavailable: config.menu.showUnavailable,
   });
