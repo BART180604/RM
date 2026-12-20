@@ -5,6 +5,7 @@ import { fail } from '../../shared/errors/app-error'
 import { parseOrThrow } from '../../shared/validation/schemas'
 import { saveSiteDraftSchema, siteSlugParamSchema } from './site.schema'
 import type {
+  PublicMenu,
   PublicSiteConfig,
   SiteConfigSnapshot,
   SiteContext,
@@ -17,6 +18,7 @@ export interface SiteRoutesDependencies {
   saveDraft(input: SiteDraftInput, context: SiteContext): Promise<{ versionId: string }>
   publish(context: SiteContext): Promise<{ versionId: string }>
   getPublicConfig(slug: string): Promise<PublicSiteConfig | null>
+  getPublicMenu(slug: string): Promise<PublicMenu | null>
   listTemplates(): readonly SiteTemplateDefinition[]
 }
 
@@ -69,5 +71,16 @@ export async function siteRoutes(
       })
     }
     return reply.code(200).send(site)
+  })
+
+  app.get('/site/public/:slug/menu', async (request, reply) => {
+    const { slug } = parseOrThrow(siteSlugParamSchema, request.params)
+    const menu = await deps.getPublicMenu(slug)
+    if (menu === null) {
+      return reply.code(404).send({
+        error: { code: 'NOT_FOUND', message: 'Aucun menu public pour ce restaurant' }
+      })
+    }
+    return reply.code(200).send(menu)
   })
 }

@@ -1755,6 +1755,27 @@ test('intégration DB (rollback): site brouillon → publication → lecture pub
       assert.deepEqual(publicSite?.document, { hero: { title: 'Bienvenue au Palmier' } })
       assert.equal(await siteRepo.findPublicConfig(`inconnu-${Date.now()}`), null)
 
+      // Menu digital public : seuls les plats disponibles des catégories ouvertes.
+      const category = await tdb.category.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, name: 'Plats', sortOrder: 1, isOpen: true },
+        select: { id: true }
+      })
+      await tdb.category.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, name: 'Fermée', sortOrder: 2, isOpen: false }
+      })
+      await tdb.product.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, categoryId: category.id, name: 'Poulet braisé', priceCents: 2500, isAvailable: true }
+      })
+      await tdb.product.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, categoryId: category.id, name: 'Plat épuisé', priceCents: 3000, isAvailable: false }
+      })
+      const publicMenu = await siteRepo.findPublicMenu(slug)
+      assert.equal(publicMenu?.tenantName, 'Tenant Site')
+      assert.equal(publicMenu?.currency, 'XOF')
+      assert.equal(publicMenu?.categories.length, 1)
+      assert.deepEqual(publicMenu?.categories[0]?.items.map((item) => item.name), ['Poulet braisé'])
+      assert.equal(await siteRepo.findPublicMenu(`inconnu-${Date.now()}`), null)
+
       // Sans brouillon, publier est refusé.
       await assert.rejects(
         siteRepo.publish(tenant.id, est.id, user.id, new Date()),

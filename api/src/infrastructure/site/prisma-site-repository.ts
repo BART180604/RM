@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
 import { recordAuditWith } from '../../shared/audit/audit.service'
 import type {
+  PublicMenu,
   PublicSiteConfig,
   SiteConfigSnapshot,
   SiteDraft,
@@ -15,6 +16,7 @@ type Db = PrismaClient | Prisma.TransactionClient
 export interface SiteRepository extends SitePersistencePort {
   findConfig(tenantId: string, establishmentId: string): Promise<SiteConfigSnapshot>
   findPublicConfig(slug: string): Promise<PublicSiteConfig | null>
+  findPublicMenu(slug: string): Promise<PublicMenu | null>
 }
 
 type VersionRow = {
@@ -78,6 +80,57 @@ export function createPrismaSiteRepository(db: Db): SiteRepository {
         themeId: version.themeId,
         document: version.document,
         publishedAt: version.createdAt
+      }
+    },
+
+    async findPublicMenu(slug) {
+      const tenant = await db.tenant.findUnique({
+        where: { slug },
+        select: { id: true, name: true, currency: true, status: true }
+      })
+      if (!tenant || tenant.status !== 'ACTIVE') return null
+      // V1 : un seul site public par tenant, servi par son premier établissement actif.
+      const establishment = await db.establishment.findFirst({
+        where: { tenantId: tenant.id, isActive: true },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true }
+      })
+      if (!establishment) return null
+      const categories = await db.category.findMany({
+        where: {
+          tenantId: tenant.id,
+          establishmentId: establishment.id,
+          isOpen: true
+        },
+        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        select: {
+          id: true,
+          name: true,
+          products: {
+            where: { isAvailable: true },
+            orderBy: { name: 'asc' },
+            select: {
+              id: true,
+              name: true,
+              description: true,
+              priceCents: true,
+              photoUrl: true,
+              allergens: true
+            }
+          }
+        }
+      })
+      return {
+        tenantName: tenant.name,
+        tenantSlug: slug,
+        currency: tenant.currency,
+        categories: categories
+          .filter((category) => category.products.length > 0)
+          .map((category) => ({
+            id: category.id,
+            name: category.name,
+            items: category.products
+          }))
       }
     },
 

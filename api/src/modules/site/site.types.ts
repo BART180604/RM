@@ -50,6 +50,24 @@ export interface PublicSiteConfig {
   publishedAt: Date
 }
 
+export interface PublicMenu {
+  tenantName: string
+  tenantSlug: string
+  currency: string
+  categories: Array<{
+    id: string
+    name: string
+    items: Array<{
+      id: string
+      name: string
+      description: string | null
+      priceCents: number
+      photoUrl: string | null
+      allergens: string | null
+    }>
+  }>
+}
+
 export interface SitePersistencePort {
   saveDraft(draft: SiteDraft): Promise<{ versionId: string }>
   publish(

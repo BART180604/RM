@@ -458,6 +458,7 @@ export async function buildApp() {
         )
       },
       getPublicConfig: async (slug) => siteRepo.findPublicConfig(slug),
+      getPublicMenu: async (slug) => siteRepo.findPublicMenu(slug),
       listTemplates: () => siteTemplates
     })
 
