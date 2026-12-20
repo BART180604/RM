@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SiteBuilder } from "@/features/site-config/components/site-builder";
 import { SitePreviewPanel } from "@/features/site-templates/components/site-preview-panel";
 import { createDefaultSiteConfig } from "@/features/site-config/services/site-config-defaults";
 import { publishReadiness } from "@/features/site-config/services/site-config-editor";
-import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
-import { demoTenantBrand } from "@/features/tenants/services/tenant-brand";
-import { getTenantRepository } from "@/features/tenants/services/tenant-repository";
+import { normalizeSiteConfig } from "@/features/site-config/services/site-config-normalize";
+import { readSiteConfig } from "@/features/site-config/services/site-config-api";
+import { readWebSession } from "@/features/identity/services/session";
 import { EditorialHeader } from "@/shared/components/ui";
-import { restoreSiteConfigAction, saveSiteConfigAction } from "./actions";
+import { accessCookieName, readSessionCookie } from "@/shared/lib/session-cookies";
+import { saveSiteConfigAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Mon site internet",
@@ -16,22 +18,25 @@ export const metadata: Metadata = {
 };
 
 export default async function SiteSettingsPage() {
-  // En attendant la session de gestion : tenant actif de l'aperçu.
-  const tenantId = demoTenantBrand.tenantId;
-  const tenant = await getTenantRepository().findById(tenantId);
-  const repository = getSiteConfigRepository();
-  const draft = await repository.getDraft(tenantId);
-  const published = await repository.getPublished(tenantId);
-  const versions = await repository.listVersions(tenantId);
+  const session = await readWebSession();
+  if (!session) {
+    redirect("/connexion?suite=/parametres/site");
+  }
+  const accessToken = await readSessionCookie(accessCookieName);
+  if (!accessToken) {
+    redirect("/connexion?suite=/parametres/site");
+  }
 
-  const config =
-    draft?.document ??
-    createDefaultSiteConfig({
-      tenantId,
-      establishmentId: tenant?.mainEstablishmentId ?? null,
-      name: tenant?.name ?? demoTenantBrand.displayName,
-      monogram: demoTenantBrand.monogram,
-    });
+  const snapshot = await readSiteConfig(accessToken);
+  const fallback = {
+    tenantId: session.tenantId,
+    establishmentId: session.establishmentId,
+    name: session.tenantName ?? "Mon restaurant",
+    monogram: (session.tenantName ?? "RM").slice(0, 2).toUpperCase(),
+  };
+  const config = snapshot.draft
+    ? normalizeSiteConfig(snapshot.draft.document, fallback)
+    : createDefaultSiteConfig(fallback);
 
   return (
     <div className="space-y-8">
@@ -47,22 +52,16 @@ export default async function SiteSettingsPage() {
       />
 
       <SiteBuilder
-        key={draft?.id ?? "initial"}
+        key={snapshot.draft?.id ?? "initial"}
         config={config}
-        tenantSlug={tenant?.slug ?? null}
-        hasPublished={published !== null}
+        tenantSlug={session.tenantSlug}
+        hasPublished={snapshot.published !== null}
         readiness={publishReadiness(config)}
-        versions={versions.slice(0, 8).map((version) => ({
-          id: version.id,
-          status: version.status,
-          note: version.note,
-          createdAt: version.createdAt,
-          restore: restoreSiteConfigAction.bind(null, version.id),
-        }))}
+        versions={[]}
         saveAction={saveSiteConfigAction}
       />
 
-      <SitePreviewPanel config={config} slug={tenant?.slug ?? "rive-dore"} />
+      <SitePreviewPanel config={config} slug={session.tenantSlug ?? "rive-dore"} />
     </div>
   );
 }

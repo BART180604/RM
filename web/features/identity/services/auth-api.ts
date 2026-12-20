@@ -106,6 +106,7 @@ export type ApiSession = {
   establishmentId: string | null;
   roles: readonly string[];
   tenantName: string | null;
+  tenantSlug: string | null;
 };
 
 export async function apiMe(accessToken: string): Promise<ApiSession | null> {
@@ -125,6 +126,7 @@ export async function apiMe(accessToken: string): Promise<ApiSession | null> {
         establishmentId?: unknown;
         roles?: unknown;
         tenantName?: unknown;
+        tenantSlug?: unknown;
       };
     };
     const membership = data.membership;
@@ -141,6 +143,7 @@ export async function apiMe(accessToken: string): Promise<ApiSession | null> {
         ? membership.roles.filter((role): role is string => typeof role === "string")
         : [],
       tenantName: typeof membership.tenantName === "string" ? membership.tenantName : null,
+      tenantSlug: typeof membership.tenantSlug === "string" ? membership.tenantSlug : null,
     };
   } catch {
     return null;

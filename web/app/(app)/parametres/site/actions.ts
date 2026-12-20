@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { readWebSession } from "@/features/identity/services/session";
 import {
   applySiteConfigPatch,
   editableSectionFields,
@@ -9,7 +10,13 @@ import {
   setSectionContent,
   setSectionVisibility,
 } from "@/features/site-config/services/site-config-editor";
-import { getSiteConfigRepository } from "@/features/site-config/services/site-config-repository.factory";
+import {
+  publishSite,
+  readSiteConfig,
+  saveSiteDraft,
+} from "@/features/site-config/services/site-config-api";
+import { createDefaultSiteConfig } from "@/features/site-config/services/site-config-defaults";
+import { normalizeSiteConfig } from "@/features/site-config/services/site-config-normalize";
 import type { SiteBuilderState } from "@/features/site-config/types/site-builder.types";
 import {
   siteSectionIds,
@@ -19,8 +26,7 @@ import {
   type SiteSectionId,
   type ThemeId,
 } from "@/features/site-config/types/site-config.types";
-import { demoTenantBrand } from "@/features/tenants/services/tenant-brand";
-import { getTenantRepository } from "@/features/tenants/services/tenant-repository";
+import { accessCookieName, readSessionCookie } from "@/shared/lib/session-cookies";
 
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -36,24 +42,34 @@ function oneOf<T extends string>(values: readonly T[], raw: string, fallback: T)
   return (values as readonly string[]).includes(raw) ? (raw as T) : fallback;
 }
 
-/**
- * En attendant la session de gestion, le tenant actif de l'aperçu vient de
- * la marque de démonstration côté serveur : jamais d'un champ du formulaire.
- */
 export async function saveSiteConfigAction(
   _state: SiteBuilderState,
   formData: FormData,
 ): Promise<SiteBuilderState> {
-  const tenantId = demoTenantBrand.tenantId;
-  const repository = getSiteConfigRepository();
-  const current = await repository.getDraft(tenantId);
-  if (!current) {
-    return { status: "error", message: "Aucun brouillon pour ce restaurant. Rechargez la page." };
+  const session = await readWebSession();
+  if (!session) {
+    return { status: "error", message: "Session expirée : reconnectez-vous." };
+  }
+  const accessToken = await readSessionCookie(accessCookieName);
+  if (!accessToken) {
+    return { status: "error", message: "Session expirée : reconnectez-vous." };
   }
 
+  const fallback = {
+    tenantId: session.tenantId,
+    establishmentId: session.establishmentId,
+    name: session.tenantName ?? "Mon restaurant",
+    monogram: (session.tenantName ?? "RM").slice(0, 2).toUpperCase(),
+  };
+
   try {
+    const snapshot = await readSiteConfig(accessToken);
+    const current = snapshot.draft
+      ? normalizeSiteConfig(snapshot.draft.document, fallback)
+      : createDefaultSiteConfig(fallback);
+
     const darkThemeRaw = text(formData, "darkThemeId");
-    let config = applySiteConfigPatch(current.document, {
+    let config = applySiteConfigPatch(current, {
       identity: {
         name: text(formData, "name"),
         tagline: text(formData, "tagline"),
@@ -82,7 +98,7 @@ export async function saveSiteConfigAction(
         imagePath: optionalText(formData, "heroImagePath"),
       },
       theme: {
-        themeId: oneOf(siteThemeIds, text(formData, "themeId"), current.document.theme.themeId),
+        themeId: oneOf(siteThemeIds, text(formData, "themeId"), current.theme.themeId),
         darkThemeId:
           darkThemeRaw === ""
             ? null
@@ -91,14 +107,14 @@ export async function saveSiteConfigAction(
         typographyId: oneOf(
           typographyIds,
           text(formData, "typographyId"),
-          current.document.theme.typographyId,
+          current.theme.typographyId,
         ),
         accentOverride:
           formData.get("useCustomAccent") === "on"
             ? text(formData, "accentColor")
             : null,
       },
-      templateId: oneOf(siteTemplateIds, text(formData, "templateId"), current.document.templateId),
+      templateId: oneOf(siteTemplateIds, text(formData, "templateId"), current.templateId),
       menu: {
         showPrices: formData.get("showPrices") === "on",
         showUnavailable: formData.get("showUnavailable") === "on",
@@ -125,24 +141,31 @@ export async function saveSiteConfigAction(
       }
     }
 
-    if (text(formData, "intent") === "publish") {
+    const publishing = text(formData, "intent") === "publish";
+    if (publishing) {
       const readiness = publishReadiness(config);
       if (!readiness.ready) {
         return { status: "error", message: readiness.issues.join(" ") };
       }
-      await repository.saveDraft(tenantId, config, "Propriétaire");
-      await repository.publish(tenantId, "Propriétaire", "Publication depuis les paramètres");
-      // Seul le site du restaurant concerné est invalidé.
-      const tenant = await getTenantRepository().findById(tenantId);
-      if (tenant) {
-        revalidatePath(`/r/${tenant.slug}`);
-        revalidatePath(`/r/${tenant.slug}/menu`);
+    }
+
+    await saveSiteDraft(accessToken, {
+      document: config,
+      templateId: config.templateId,
+      themeId: config.theme.themeId,
+      note: "Enregistrement depuis les paramètres",
+    });
+
+    if (publishing) {
+      await publishSite(accessToken);
+      if (session.tenantSlug) {
+        revalidatePath(`/r/${session.tenantSlug}`);
+        revalidatePath(`/r/${session.tenantSlug}/menu`);
       }
       revalidatePath("/parametres/site");
       return { status: "published", message: "Site publié avec la configuration enregistrée." };
     }
 
-    await repository.saveDraft(tenantId, config, "Propriétaire");
     revalidatePath("/parametres/site");
     return {
       status: "saved",
@@ -154,10 +177,4 @@ export async function saveSiteConfigAction(
       message: caught instanceof Error ? caught.message : "Enregistrement impossible.",
     };
   }
-}
-
-export async function restoreSiteConfigAction(versionId: string): Promise<void> {
-  const tenantId = demoTenantBrand.tenantId;
-  await getSiteConfigRepository().restore(tenantId, versionId, "Propriétaire");
-  revalidatePath("/parametres/site");
 }
