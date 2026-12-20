@@ -4,6 +4,7 @@ import { PublicClosing } from "./public-closing";
 import { PublicFeatureBand } from "./public-feature-band";
 import { PublicManifesto } from "./public-manifesto";
 import { PublicOriginStory } from "./public-origin-story";
+import { PublicProductProof } from "./public-product-proof";
 import { FoodFrame, LedgerSection } from "@/shared/components/ui";
 import {
   publicBuilderPoints,
@@ -18,6 +19,7 @@ export function PublicProblems() {
     <>
       <PublicManifesto href={publicEntryLinks.capabilities} />
       <PublicFeatureBand />
+      <PublicProductProof />
       <PublicOriginStory />
     </>
   );
