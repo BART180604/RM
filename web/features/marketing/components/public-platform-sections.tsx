@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon } from "@/shared/components/icons";
+import { PublicManifesto } from "./public-manifesto";
 import { FoodFrame, LedgerSection } from "@/shared/components/ui";
 import {
   publicBuilderPoints,
@@ -12,20 +13,23 @@ import {
 
 export function PublicProblems() {
   return (
-    <LedgerSection
-      eyebrow="Le quotidien"
-      title="Ce qui coince dans un service."
-      description="Des problèmes connus de tous les restaurateurs, pas des slogans."
-    >
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {publicProblems.map((problem) => (
-          <li key={problem.id} className="border-l-[3px] border-brand bg-surface p-4">
-            <p className="text-sm font-bold text-ink">{problem.title}</p>
-            <p className="mt-1 text-sm leading-6 text-ink-soft">{problem.detail}</p>
-          </li>
-        ))}
-      </ul>
-    </LedgerSection>
+    <>
+      <PublicManifesto href={publicEntryLinks.capabilities} />
+      <LedgerSection
+        eyebrow="Le quotidien"
+        title="Ce qui coince dans un service."
+        description="Des problèmes connus de tous les restaurateurs, pas des slogans."
+      >
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {publicProblems.map((problem) => (
+            <li key={problem.id} className="border-l-[3px] border-brand bg-surface p-4">
+              <p className="text-sm font-bold text-ink">{problem.title}</p>
+              <p className="mt-1 text-sm leading-6 text-ink-soft">{problem.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </LedgerSection>
+    </>
   );
 }
 
