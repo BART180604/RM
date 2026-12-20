@@ -46,6 +46,38 @@ export const reservationAssignmentSchema = z
   })
   .strict()
 
+export const publicReservationParamsSchema = z
+  .object({
+    slug: z
+      .string()
+      .trim()
+      .min(2)
+      .max(80)
+      .regex(/^[a-z0-9-]+$/, 'Slug invalide')
+  })
+  .strict()
+
+/** Réservation depuis le site public : pas de table, pas de client existant. */
+export const publicReservationSchema = z
+  .object({
+    clientName: z.string().trim().min(2).max(120),
+    phone: phoneSchema,
+    reservedAt: isoDateTimeSchema,
+    durationMinutes: z
+      .number()
+      .int()
+      .min(MIN_RESERVATION_DURATION_MINUTES)
+      .max(MAX_RESERVATION_DURATION_MINUTES)
+      .optional(),
+    covers: z.number().int().min(1).max(MAX_COVERS),
+    preferences: z.string().trim().max(500).optional(),
+    notes: z.string().trim().max(500).optional(),
+    idempotencyKey: idempotencyKeySchema,
+    // Champ piège : un formulaire humain le laisse vide.
+    company: z.string().max(200).optional()
+  })
+  .strict()
+
 export const createZoneSchema = z
   .object({
     name: z.string().trim().min(2).max(80)

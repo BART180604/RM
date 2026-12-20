@@ -1181,6 +1181,18 @@ test('intégration DB (rollback): réservation idempotente, affectation, histori
       assert.equal(row?.phone, '2290123456789')
       assert.equal(row?.zoneId, zone.id)
 
+      // Réservation publique : aucun utilisateur auteur, la ligne reste traçable.
+      const publicCreated = await reservationRepo.create(buildReservationDraft({
+        clientName: 'Client Public',
+        phone: '+229 01 11 22 33 44',
+        reservedAt: new Date(Date.now() + 6 * 60 * 60_000).toISOString(),
+        covers: 2,
+        idempotencyKey: 'resa-public-1'
+      }, { tenantId: tenant.id, establishmentId: est.id, userId: null }))
+      const publicRow = await tdb.reservation.findUnique({ where: { id: publicCreated.id } })
+      assert.equal(publicRow?.createdById, null)
+      assert.equal(publicRow?.status, 'PENDING')
+
       const found = await reservationRepo.findReservation(tenant.id, est.id, created.id)
       assert.ok(found)
       const tables = await reservationRepo.listTables(tenant.id, est.id)
@@ -1769,6 +1781,12 @@ test('intégration DB (rollback): site brouillon → publication → lecture pub
       await tdb.product.create({
         data: { tenantId: tenant.id, establishmentId: est.id, categoryId: category.id, name: 'Plat épuisé', priceCents: 3000, isAvailable: false }
       })
+      assert.deepEqual(await siteRepo.resolvePublicEstablishment(slug), {
+        tenantId: tenant.id,
+        establishmentId: est.id
+      })
+      assert.equal(await siteRepo.resolvePublicEstablishment(`inconnu-${Date.now()}`), null)
+
       const publicMenu = await siteRepo.findPublicMenu(slug)
       assert.equal(publicMenu?.tenantName, 'Tenant Site')
       assert.equal(publicMenu?.currency, 'XOF')

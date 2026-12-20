@@ -17,6 +17,9 @@ export interface SiteRepository extends SitePersistencePort {
   findConfig(tenantId: string, establishmentId: string): Promise<SiteConfigSnapshot>
   findPublicConfig(slug: string): Promise<PublicSiteConfig | null>
   findPublicMenu(slug: string): Promise<PublicMenu | null>
+  resolvePublicEstablishment(
+    slug: string
+  ): Promise<{ tenantId: string; establishmentId: string } | null>
 }
 
 type VersionRow = {
@@ -81,6 +84,22 @@ export function createPrismaSiteRepository(db: Db): SiteRepository {
         document: version.document,
         publishedAt: version.createdAt
       }
+    },
+
+    async resolvePublicEstablishment(slug) {
+      const tenant = await db.tenant.findUnique({
+        where: { slug },
+        select: { id: true, status: true }
+      })
+      if (!tenant || tenant.status !== 'ACTIVE') return null
+      const establishment = await db.establishment.findFirst({
+        where: { tenantId: tenant.id, isActive: true },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true }
+      })
+      return establishment
+        ? { tenantId: tenant.id, establishmentId: establishment.id }
+        : null
     },
 
     async findPublicMenu(slug) {

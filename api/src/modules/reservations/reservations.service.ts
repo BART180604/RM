@@ -8,6 +8,7 @@ import type {
   ReservationAssignment,
   ReservationContext,
   ReservationDraft,
+  ReservationIntakeContext,
   ReservationEvent,
   ReservationRecord,
   ReservationState,
@@ -95,7 +96,7 @@ function assertCovers(value: number): number {
 
 export function buildReservationDraft(
   input: CreateReservationInput,
-  context: ReservationContext,
+  context: ReservationIntakeContext,
   now = new Date()
 ): ReservationDraft {
   const clientName = normalizeText(input.clientName)

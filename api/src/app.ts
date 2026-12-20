@@ -140,6 +140,7 @@ import {
 } from './modules/identity/identity.service'
 import { createMailSender } from './infrastructure/notifications/mail-sender'
 import { createOpaqueToken } from './shared/utils/opaque-token'
+import { createRateLimiter } from './shared/utils/rate-limiter'
 import type { IdentityDependencies } from './modules/identity/identity.types'
 import { AppError, fail } from './shared/errors/app-error'
 
@@ -154,6 +155,11 @@ export async function buildApp() {
     logger: { level: env.NODE_ENV === 'production' ? 'warn' : 'info' },
     trustProxy: true
   })
+
+  const publicReservationLimiter = createRateLimiter(
+    env.PUBLIC_RESERVATION_RATE_LIMIT,
+    env.PUBLIC_RESERVATION_WINDOW_MINUTES * 60_000
+  )
 
   await app.register(fastifyJwt, { secret: env.JWT_SECRET })
   await app.register(fastifyCors, { origin: env.WEB_URL, credentials: true })
@@ -392,6 +398,26 @@ export async function buildApp() {
           reservationRepo.listZones(scoped.tenantId, scoped.establishmentId)
         ])
         return reservationRepo.createTable(buildTableDraft(input, scoped, tables, zones))
+      },
+      resolvePublicEstablishment: async (slug) =>
+        siteRepo.resolvePublicEstablishment(slug),
+      createPublicReservation: async (input, context, meta) => {
+        const decision = publicReservationLimiter.take(`${context.tenantId}:${meta.ip}`)
+        if (!decision.allowed) throw fail.rateLimited()
+        const draft = buildReservationDraft(input, { ...context, userId: null })
+        const created = await reservationRepo.create(draft)
+        const record = await reservationRepo.findReservation(
+          context.tenantId,
+          context.establishmentId,
+          created.id
+        )
+        return {
+          id: created.id,
+          reservedAt: (record?.reservedAt ?? draft.reservedAt).toISOString(),
+          durationMinutes: record?.durationMinutes ?? draft.durationMinutes,
+          covers: record?.covers ?? draft.covers,
+          state: record?.state ?? draft.state
+        }
       }
     })
 

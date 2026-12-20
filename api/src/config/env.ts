@@ -34,6 +34,15 @@ const envSchema = z
     SMTP_SECURE: z.enum(['true', 'false']).default('false'),
     SMTP_USER: optional(z.string().min(1)),
     SMTP_PASSWORD: optional(z.string().min(1)),
+    // Réservation publique : limite par tenant + IP, en mémoire de l'instance.
+    PUBLIC_RESERVATION_RATE_LIMIT: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().max(100).default(5)
+    ),
+    PUBLIC_RESERVATION_WINDOW_MINUTES: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().max(1440).default(10)
+    ),
     // Médias : stockage objet et taille maximale d'un fichier.
     MEDIA_DRIVER: z.enum(['disabled', 'cloudinary']).default('disabled'),
     MEDIA_MAX_BYTES: z.coerce

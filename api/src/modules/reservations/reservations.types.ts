@@ -49,6 +49,13 @@ export interface ReservationContext {
   userId: string
 }
 
+/** Prise de réservation sans compte (site public) : aucun utilisateur auteur. */
+export interface ReservationIntakeContext {
+  tenantId: string
+  establishmentId: string
+  userId: string | null
+}
+
 export interface ReservationDraft {
   tenantId: string
   establishmentId: string
@@ -63,7 +70,7 @@ export interface ReservationDraft {
   zoneId: string | null
   preferences: string | null
   notes: string | null
-  createdByUserId: string
+  createdByUserId: string | null
   createdAt: Date
   idempotencyKey: string
 }

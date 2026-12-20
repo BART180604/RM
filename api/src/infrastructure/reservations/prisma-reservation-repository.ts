@@ -181,7 +181,7 @@ export function createPrismaReservationRepository(db: Db): ReservationRepository
           })
           await recordAuditInTx(tx, {
             tenantId: draft.tenantId,
-            actorId: draft.createdByUserId,
+            actorId: draft.createdByUserId ?? undefined,
             action: 'RESERVATION_CREATED',
             entityType: 'Reservation',
             entityId: reservation.id,

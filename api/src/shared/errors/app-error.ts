@@ -9,6 +9,7 @@ export type ErrorCode =
   | 'IDEMPOTENCY_CONFLICT'
   | 'PAYMENT_NOT_CONFIRMED'
   | 'STATE_TRANSITION_FORBIDDEN'
+  | 'RATE_LIMITED'
   | 'INTERNAL_ERROR'
 
 export class AppError extends Error {
@@ -36,5 +37,7 @@ export const fail = {
   idempotencyConflict: () => new AppError('IDEMPOTENCY_CONFLICT', 'Cette opération a déjà été traitée', 409),
   paymentNotConfirmed: () => new AppError('PAYMENT_NOT_CONFIRMED', 'Paiement non confirmé par le prestataire', 409),
   transition: (message: string) => new AppError('STATE_TRANSITION_FORBIDDEN', message, 409),
+  rateLimited: (message = 'Trop de demandes, réessayez dans un instant') =>
+    new AppError('RATE_LIMITED', message, 429),
   internal: (message = 'Erreur interne') => new AppError('INTERNAL_ERROR', message, 500)
 }
