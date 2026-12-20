@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { idempotencyKeySchema, minorUnitsSchema, phoneSchema, quantitySchema, signedMinorUnitsSchema, uuidSchema } from '../../shared/validation/schemas'
-import { ORDER_CHANNELS, TRANSITION_DIMENSIONS } from './orders.types'
+import { ORDER_CHANNELS, ORDER_STATES, TRANSITION_DIMENSIONS } from './orders.types'
 
 const isoDateTimeSchema = z.string().regex(
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/,
@@ -37,6 +37,13 @@ export const createOrderSchema = z
     taxCents: minorUnitsSchema.default(0),
     tipCents: minorUnitsSchema.default(0),
     idempotencyKey: idempotencyKeySchema
+  })
+  .strict()
+
+export const listOrdersQuerySchema = z
+  .object({
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+    orderState: z.enum(ORDER_STATES).optional()
   })
   .strict()
 

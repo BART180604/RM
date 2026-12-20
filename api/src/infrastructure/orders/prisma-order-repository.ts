@@ -3,8 +3,11 @@ import type { PrismaClient } from '../../../generated/prisma/client'
 import { fail } from '../../shared/errors/app-error'
 import { recordAuditInTx } from '../../shared/audit/audit.service'
 import type {
+  OrderDetail,
   OrderDraft,
   OrderPersistencePort,
+  OrderState,
+  OrderSummary,
   OrderTransitionResult,
   PublicCatalogProduct,
   PublicOrderTracking
@@ -22,6 +25,16 @@ export interface OrderRepository extends OrderPersistencePort {
     totalCents: number
   } | null>
   findByIdempotencyKey(tenantId: string, establishmentId: string, key: string): Promise<{ id: string } | null>
+  list(
+    tenantId: string,
+    establishmentId: string,
+    filters: { limit: number; orderState?: OrderState }
+  ): Promise<OrderSummary[]>
+  findDetail(
+    tenantId: string,
+    establishmentId: string,
+    orderId: string
+  ): Promise<OrderDetail | null>
   loadPublicProducts(
     tenantId: string,
     establishmentId: string,
@@ -68,6 +81,111 @@ export function createPrismaOrderRepository(db: Db): OrderRepository {
         select: { id: true }
       })
       return row ?? null
+    },
+
+    async list(tenantId, establishmentId, filters) {
+      const rows = await db.order.findMany({
+        where: {
+          tenantId,
+          establishmentId,
+          ...(filters.orderState ? { orderState: filters.orderState } : {})
+        },
+        orderBy: { createdAt: 'desc' },
+        take: filters.limit,
+        select: {
+          id: true,
+          number: true,
+          channel: true,
+          orderState: true,
+          preparationState: true,
+          fulfilmentState: true,
+          paymentState: true,
+          totalCents: true,
+          createdAt: true,
+          customer: { select: { name: true } }
+        }
+      })
+      return rows.map((row) => ({
+        id: row.id,
+        number: row.number,
+        channel: row.channel as OrderSummary['channel'],
+        states: {
+          orderState: row.orderState as OrderSummary['states']['orderState'],
+          preparationState:
+            row.preparationState as OrderSummary['states']['preparationState'],
+          fulfilmentState: row.fulfilmentState as OrderSummary['states']['fulfilmentState'],
+          paymentState: row.paymentState as OrderSummary['states']['paymentState']
+        },
+        totalCents: row.totalCents,
+        createdAt: row.createdAt,
+        customerName: row.customer?.name ?? null
+      }))
+    },
+
+    async findDetail(tenantId, establishmentId, orderId) {
+      const row = await db.order.findFirst({
+        where: { id: orderId, tenantId, establishmentId },
+        select: {
+          id: true,
+          number: true,
+          channel: true,
+          orderState: true,
+          preparationState: true,
+          fulfilmentState: true,
+          paymentState: true,
+          totalCents: true,
+          createdAt: true,
+          requestedFor: true,
+          notes: true,
+          customer: { select: { name: true } },
+          items: {
+            select: {
+              id: true,
+              productNameSnapshot: true,
+              quantity: true,
+              unitPriceCents: true,
+              lineTotalCents: true,
+              options: {
+                select: {
+                  groupNameSnapshot: true,
+                  optionNameSnapshot: true,
+                  priceDeltaCents: true
+                }
+              }
+            }
+          }
+        }
+      })
+      if (!row) return null
+      return {
+        id: row.id,
+        number: row.number,
+        channel: row.channel as OrderSummary['channel'],
+        states: {
+          orderState: row.orderState as OrderSummary['states']['orderState'],
+          preparationState:
+            row.preparationState as OrderSummary['states']['preparationState'],
+          fulfilmentState: row.fulfilmentState as OrderSummary['states']['fulfilmentState'],
+          paymentState: row.paymentState as OrderSummary['states']['paymentState']
+        },
+        totalCents: row.totalCents,
+        createdAt: row.createdAt,
+        customerName: row.customer?.name ?? null,
+        requestedFor: row.requestedFor,
+        notes: row.notes,
+        lines: row.items.map((item) => ({
+          id: item.id,
+          name: item.productNameSnapshot,
+          quantity: item.quantity,
+          unitPriceCents: item.unitPriceCents,
+          lineTotalCents: item.lineTotalCents,
+          options: item.options.map((option) => ({
+            groupName: option.groupNameSnapshot,
+            optionName: option.optionNameSnapshot,
+            priceDeltaCents: option.priceDeltaCents
+          }))
+        }))
+      }
     },
 
     async loadPublicProducts(tenantId, establishmentId, productIds) {

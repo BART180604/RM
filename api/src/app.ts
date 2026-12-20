@@ -296,6 +296,14 @@ export async function buildApp() {
         )
         await orderRepo.applyTransition(context.tenantId, context.establishmentId, orderId, transition)
       },
+      listOrders: async (query, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la commande')
+        return orderRepo.list(context.tenantId, context.establishmentId, query)
+      },
+      getOrder: async (orderId, context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la commande')
+        return orderRepo.findDetail(context.tenantId, context.establishmentId, orderId)
+      },
       createPublicOrder: async (input, slug, meta) => {
         const establishment = await siteRepo.resolvePublicEstablishment(slug)
         if (!establishment) throw fail.notFound('Restaurant introuvable')

@@ -5,6 +5,7 @@ import { fail } from '../../shared/errors/app-error'
 import { idParamSchema, parseOrThrow } from '../../shared/validation/schemas'
 import {
   createOrderSchema,
+  listOrdersQuerySchema,
   orderTransitionSchema,
   publicOrderParamsSchema,
   publicOrderSchema,
@@ -12,6 +13,9 @@ import {
 } from './orders.schema'
 import type {
   CreateOrderInput,
+  OrderDetail,
+  OrderState,
+  OrderSummary,
   PublicOrderInput,
   PublicOrderTrackingView,
   TransitionInput
@@ -20,6 +24,11 @@ import type {
 export interface OrderRoutesDependencies {
   createOrder(input: CreateOrderInput, context: TenantContext): Promise<{ id: string }>
   transitionOrder(orderId: string, input: TransitionInput, context: TenantContext): Promise<void>
+  listOrders(
+    query: { limit: number; orderState?: OrderState },
+    context: TenantContext
+  ): Promise<OrderSummary[]>
+  getOrder(orderId: string, context: TenantContext): Promise<OrderDetail | null>
   createPublicOrder(
     input: PublicOrderInput,
     slug: string,
@@ -29,6 +38,28 @@ export interface OrderRoutesDependencies {
 }
 
 export async function orderRoutes(app: FastifyInstance, deps: OrderRoutesDependencies): Promise<void> {
+  app.get(
+    '/orders',
+    { preHandler: [authenticate, requirePermissionFor('orders:read')] },
+    async (request) => {
+      const context = requireTenant(request)
+      const query = parseOrThrow(listOrdersQuerySchema, request.query)
+      return deps.listOrders(query, context)
+    }
+  )
+
+  app.get(
+    '/orders/:id',
+    { preHandler: [authenticate, requirePermissionFor('orders:read')] },
+    async (request) => {
+      const context = requireTenant(request)
+      const { id } = parseOrThrow(idParamSchema, request.params)
+      const order = await deps.getOrder(id, context)
+      if (!order) throw fail.notFound('Commande introuvable')
+      return order
+    }
+  )
+
   app.post(
     '/orders',
     { preHandler: [authenticate, requirePermissionFor('orders:create')] },

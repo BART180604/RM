@@ -99,6 +99,33 @@ export interface OrderDraft extends OrderTotals {
   source?: 'INTERNAL' | 'PUBLIC_SITE'
 }
 
+export interface OrderSummary {
+  id: string
+  number: number
+  channel: OrderChannel
+  states: OrderStateBundle
+  totalCents: number
+  createdAt: Date
+  customerName: string | null
+}
+
+export interface OrderDetail extends OrderSummary {
+  requestedFor: Date | null
+  notes: string | null
+  lines: Array<{
+    id: string
+    name: string
+    quantity: number
+    unitPriceCents: number
+    lineTotalCents: number
+    options: Array<{
+      groupName: string
+      optionName: string
+      priceDeltaCents: number
+    }>
+  }>
+}
+
 export interface PublicOrderLineInput {
   productId: string
   quantity: number

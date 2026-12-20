@@ -542,6 +542,21 @@ test('intégration DB (rollback): commande snapshot + idempotence + transition i
       ).map((entry) => entry.action).sort()
       assert.deepEqual(orderAudits, ['ORDER_CREATED', 'ORDER_TRANSITION'])
 
+      // Lecture : liste et détail restent bornés à l'établissement.
+      const summaries = await orderRepo.list(tenant.id, est.id, { limit: 10 })
+      assert.equal(summaries.some((entry) => entry.id === created.id), true)
+      const detail = await orderRepo.findDetail(tenant.id, est.id, created.id)
+      assert.equal(detail?.lines.length, 1)
+      assert.equal(detail?.lines[0]?.options[0]?.optionName, 'Piment')
+      assert.equal(
+        await orderRepo.findDetail(
+          tenant.id,
+          '00000000-0000-0000-0000-00000000dead',
+          created.id
+        ),
+        null
+      )
+
       // isolation tenant
       const cross = await orderRepo.findById('00000000-0000-0000-0000-00000000dead', est.id, created.id)
       assert.equal(cross, null)
