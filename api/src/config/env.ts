@@ -43,6 +43,19 @@ const envSchema = z
       (value) => (value === '' ? undefined : value),
       z.coerce.number().int().positive().max(1440).default(10)
     ),
+    // Commande publique : limite par tenant + IP et durée du suivi.
+    PUBLIC_ORDER_RATE_LIMIT: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().max(100).default(10)
+    ),
+    PUBLIC_ORDER_WINDOW_MINUTES: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().max(1440).default(10)
+    ),
+    PUBLIC_TRACKING_TTL_DAYS: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().max(90).default(7)
+    ),
     // Médias : stockage objet et taille maximale d'un fichier.
     MEDIA_DRIVER: z.enum(['disabled', 'cloudinary']).default('disabled'),
     MEDIA_MAX_BYTES: z.coerce

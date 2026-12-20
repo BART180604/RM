@@ -6,6 +6,9 @@ import {
   PREPARATION_STATES,
   type CreateOrderInput,
   type OrderCreationContext,
+  type OrderLineInput,
+  type PublicCatalogProduct,
+  type PublicOrderLineInput,
   type OrderDraft,
   type OrderLineSnapshot,
   type OrderStateBundle,
@@ -100,6 +103,63 @@ export function buildOrderDraft(
       paymentState: 'UNPAID'
     }
   }
+}
+
+/**
+ * Reconstruit les lignes d'une commande publique depuis le catalogue serveur :
+ * prix, noms et options viennent de la base, jamais du navigateur.
+ */
+export function buildPublicOrderLines(
+  lines: readonly PublicOrderLineInput[],
+  products: readonly PublicCatalogProduct[]
+): OrderLineInput[] {
+  const byId = new Map(products.map((product) => [product.id, product]))
+  return lines.map((line) => {
+    const product = byId.get(line.productId)
+    if (!product) {
+      throw fail.validation('Un plat de la commande est introuvable ou indisponible')
+    }
+    if (!Number.isSafeInteger(line.quantity) || line.quantity < 1 || line.quantity > 99) {
+      throw fail.validation('Quantité invalide (1 à 99)')
+    }
+    const optionIds = line.optionIds ?? []
+    const selected = new Set(optionIds)
+    if (selected.size !== optionIds.length) {
+      throw fail.validation('Une option ne peut être choisie qu une fois')
+    }
+    const chosen: { groupName: string; optionName: string; priceDeltaCents: number }[] = []
+    for (const group of product.groups) {
+      const picked = group.options.filter((option) => selected.has(option.id))
+      for (const option of picked) {
+        if (!option.isAvailable) {
+          throw fail.validation("Une option choisie n'est plus disponible")
+        }
+        chosen.push({
+          groupName: group.name,
+          optionName: option.name,
+          priceDeltaCents: option.priceDeltaCents
+        })
+      }
+      const minimum = group.isRequired ? Math.max(1, group.minSelections) : group.minSelections
+      if (picked.length < minimum || picked.length > group.maxSelections) {
+        throw fail.validation(`Choix invalides pour « ${group.name} »`)
+      }
+    }
+    const known = new Set(product.groups.flatMap((group) => group.options.map((option) => option.id)))
+    for (const optionId of selected) {
+      if (!known.has(optionId)) {
+        throw fail.validation('Une option choisie est inconnue pour ce plat')
+      }
+    }
+    return {
+      productId: product.id,
+      productNameSnapshot: product.name,
+      unitPriceCents: product.priceCents,
+      quantity: line.quantity,
+      instruction: line.instruction,
+      options: chosen
+    }
+  })
 }
 
 export function applyTransition(

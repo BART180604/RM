@@ -5,7 +5,9 @@ import { recordAuditInTx } from '../../shared/audit/audit.service'
 import type {
   OrderDraft,
   OrderPersistencePort,
-  OrderTransitionResult
+  OrderTransitionResult,
+  PublicCatalogProduct,
+  PublicOrderTracking
 } from '../../modules/orders/orders.types'
 
 type Db = PrismaClient | Prisma.TransactionClient
@@ -20,6 +22,17 @@ export interface OrderRepository extends OrderPersistencePort {
     totalCents: number
   } | null>
   findByIdempotencyKey(tenantId: string, establishmentId: string, key: string): Promise<{ id: string } | null>
+  loadPublicProducts(
+    tenantId: string,
+    establishmentId: string,
+    productIds: readonly string[]
+  ): Promise<PublicCatalogProduct[]>
+  findByTrackingToken(
+    tenantId: string,
+    establishmentId: string,
+    tokenHash: string,
+    now: Date
+  ): Promise<PublicOrderTracking | null>
   applyTransition(tenantId: string, establishmentId: string, orderId: string, transition: OrderTransitionResult): Promise<void>
 }
 
@@ -57,6 +70,100 @@ export function createPrismaOrderRepository(db: Db): OrderRepository {
       return row ?? null
     },
 
+    async loadPublicProducts(tenantId, establishmentId, productIds) {
+      if (productIds.length === 0) return []
+      const rows = await db.product.findMany({
+        where: {
+          tenantId,
+          establishmentId,
+          id: { in: [...productIds] },
+          isAvailable: true
+        },
+        select: {
+          id: true,
+          name: true,
+          priceCents: true,
+          modifierGroups: {
+            orderBy: { name: 'asc' },
+            select: {
+              id: true,
+              name: true,
+              isRequired: true,
+              minSelections: true,
+              maxSelections: true,
+              options: {
+                orderBy: { name: 'asc' },
+                select: {
+                  id: true,
+                  name: true,
+                  priceDeltaCents: true,
+                  isAvailable: true
+                }
+              }
+            }
+          }
+        }
+      })
+      return rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        priceCents: row.priceCents,
+        groups: row.modifierGroups
+      }))
+    },
+
+    async findByTrackingToken(tenantId, establishmentId, tokenHash, now) {
+      const order = await db.order.findFirst({
+        where: {
+          tenantId,
+          establishmentId,
+          trackingTokenHash: tokenHash,
+          trackingExpiresAt: { gt: now }
+        },
+        select: {
+          id: true,
+          number: true,
+          channel: true,
+          orderState: true,
+          preparationState: true,
+          fulfilmentState: true,
+          paymentState: true,
+          totalCents: true,
+          requestedFor: true,
+          createdAt: true,
+          items: {
+            select: {
+              productNameSnapshot: true,
+              quantity: true,
+              lineTotalCents: true
+            }
+          }
+        }
+      })
+      if (!order) return null
+      return {
+        id: order.id,
+        number: order.number,
+        channel: order.channel as PublicOrderTracking['channel'],
+        states: {
+          orderState: order.orderState as PublicOrderTracking['states']['orderState'],
+          preparationState:
+            order.preparationState as PublicOrderTracking['states']['preparationState'],
+          fulfilmentState:
+            order.fulfilmentState as PublicOrderTracking['states']['fulfilmentState'],
+          paymentState: order.paymentState as PublicOrderTracking['states']['paymentState']
+        },
+        totalCents: order.totalCents,
+        requestedFor: order.requestedFor,
+        createdAt: order.createdAt,
+        lines: order.items.map((item) => ({
+          name: item.productNameSnapshot,
+          quantity: item.quantity,
+          lineTotalCents: item.lineTotalCents
+        }))
+      }
+    },
+
     async create(draft: OrderDraft) {
       for (let attempt = 0; attempt < 3; attempt += 1) {
         try {
@@ -88,13 +195,38 @@ export function createPrismaOrderRepository(db: Db): OrderRepository {
             })
             const number = (last?.number ?? 0) + 1
 
+            // Commande publique : le contact client devient une fiche tenant-scopée.
+            let customerId: string | null = null
+            if (draft.customerPhone) {
+              const existingCustomer = await tx.customer.findFirst({
+                where: { tenantId: draft.tenantId, phone: draft.customerPhone },
+                select: { id: true }
+              })
+              customerId =
+                existingCustomer?.id ??
+                (
+                  await tx.customer.create({
+                    data: {
+                      tenantId: draft.tenantId,
+                      establishmentId: draft.establishmentId,
+                      name: draft.customerName,
+                      phone: draft.customerPhone
+                    },
+                    select: { id: true }
+                  })
+                ).id
+            }
+
             const order = await tx.order.create({
               data: {
                 tenantId: draft.tenantId,
                 establishmentId: draft.establishmentId,
                 createdByUserId: draft.createdByUserId,
+                customerId,
                 number,
-                source: 'INTERNAL',
+                source: draft.source ?? 'INTERNAL',
+                trackingTokenHash: draft.trackingTokenHash ?? null,
+                trackingExpiresAt: draft.trackingExpiresAt ?? null,
                 idempotencyKey: draft.idempotencyKey,
                 channel: draft.channel,
                 requestedFor: draft.requestedFor ? new Date(draft.requestedFor) : null,
@@ -142,12 +274,13 @@ export function createPrismaOrderRepository(db: Db): OrderRepository {
 
             await recordAuditInTx(tx, {
               tenantId: draft.tenantId,
-              actorId: draft.createdByUserId,
+              actorId: draft.createdByUserId ?? undefined,
               action: 'ORDER_CREATED',
               entityType: 'Order',
               entityId: order.id,
               after: {
                 channel: draft.channel,
+                source: draft.source ?? 'INTERNAL',
                 totalCents: draft.totalCents,
                 states: draft.states
               }

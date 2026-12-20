@@ -12,7 +12,11 @@ import { createPrismaEstablishmentRepository } from './infrastructure/establishm
 import { createPrismaCatalogRepository } from './infrastructure/catalog/prisma-catalog-repository'
 import { createPrismaOrderRepository } from './infrastructure/orders/prisma-order-repository'
 import { orderRoutes } from './modules/orders/orders.routes'
-import { applyTransition as applyOrderTransition, buildOrderDraft } from './modules/orders/orders.service'
+import {
+  applyTransition as applyOrderTransition,
+  buildOrderDraft,
+  buildPublicOrderLines
+} from './modules/orders/orders.service'
 
 import { createPrismaPaymentRepository } from './infrastructure/payments/prisma-payment-repository'
 import { createPrismaCashRepository } from './infrastructure/cash/prisma-cash-repository'
@@ -139,7 +143,11 @@ import {
   register as registerAccount
 } from './modules/identity/identity.service'
 import { createMailSender } from './infrastructure/notifications/mail-sender'
-import { createOpaqueToken } from './shared/utils/opaque-token'
+import {
+  createOpaqueToken,
+  deriveTrackingToken,
+  hashOpaqueToken
+} from './shared/utils/opaque-token'
 import { createRateLimiter } from './shared/utils/rate-limiter'
 import type { IdentityDependencies } from './modules/identity/identity.types'
 import { AppError, fail } from './shared/errors/app-error'
@@ -159,6 +167,10 @@ export async function buildApp() {
   const publicReservationLimiter = createRateLimiter(
     env.PUBLIC_RESERVATION_RATE_LIMIT,
     env.PUBLIC_RESERVATION_WINDOW_MINUTES * 60_000
+  )
+  const publicOrderLimiter = createRateLimiter(
+    env.PUBLIC_ORDER_RATE_LIMIT,
+    env.PUBLIC_ORDER_WINDOW_MINUTES * 60_000
   )
 
   await app.register(fastifyJwt, { secret: env.JWT_SECRET })
@@ -283,6 +295,83 @@ export async function buildApp() {
           context.userId
         )
         await orderRepo.applyTransition(context.tenantId, context.establishmentId, orderId, transition)
+      },
+      createPublicOrder: async (input, slug, meta) => {
+        const establishment = await siteRepo.resolvePublicEstablishment(slug)
+        if (!establishment) throw fail.notFound('Restaurant introuvable')
+        const decision = publicOrderLimiter.take(`${establishment.tenantId}:${meta.ip}`)
+        if (!decision.allowed) throw fail.rateLimited()
+
+        const tenant = await db.tenant.findFirst({
+          where: { id: establishment.tenantId },
+          select: { currency: true }
+        })
+        const currency =
+          tenant?.currency === 'EUR' || tenant?.currency === 'USD' ? tenant.currency : 'XOF'
+
+        const productIds = [...new Set(input.lines.map((line) => line.productId))]
+        const products = await orderRepo.loadPublicProducts(
+          establishment.tenantId,
+          establishment.establishmentId,
+          productIds
+        )
+        const lines = buildPublicOrderLines(input.lines, products)
+        const notes =
+          [
+            input.notes,
+            input.tableLabel ? `Table : ${input.tableLabel}` : null,
+            input.deliveryAddress ? `Livraison : ${input.deliveryAddress}` : null
+          ]
+            .filter((value): value is string => typeof value === "string" && value.length > 0)
+            .join('\n') || undefined
+
+        const draft = buildOrderDraft(
+          {
+            channel: input.channel,
+            requestedFor: input.requestedFor,
+            notes,
+            lines,
+            idempotencyKey: input.idempotencyKey
+          },
+          { ...establishment, userId: null },
+          currency
+        )
+        const trackingToken = deriveTrackingToken(
+          env.JWT_SECRET,
+          establishment.tenantId,
+          input.idempotencyKey
+        )
+        const created = await orderRepo.create({
+          ...draft,
+          customerName: input.customerName,
+          customerPhone: input.customerPhone,
+          trackingTokenHash: hashOpaqueToken(trackingToken),
+          trackingExpiresAt: new Date(
+            Date.now() + env.PUBLIC_TRACKING_TTL_DAYS * 24 * 3_600_000
+          ),
+          source: 'PUBLIC_SITE'
+        })
+        return {
+          id: created.id,
+          trackingToken,
+          trackingPath: `/r/${slug}/suivi/${trackingToken}`
+        }
+      },
+      getPublicOrder: async (slug, token) => {
+        const establishment = await siteRepo.resolvePublicEstablishment(slug)
+        if (!establishment) return null
+        const tracking = await orderRepo.findByTrackingToken(
+          establishment.tenantId,
+          establishment.establishmentId,
+          hashOpaqueToken(token),
+          new Date()
+        )
+        if (!tracking) return null
+        const tenant = await db.tenant.findFirst({
+          where: { id: establishment.tenantId },
+          select: { currency: true }
+        })
+        return { ...tracking, currency: tenant?.currency ?? 'XOF' }
       }
     })
 

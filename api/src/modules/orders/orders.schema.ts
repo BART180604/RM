@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idempotencyKeySchema, minorUnitsSchema, quantitySchema, signedMinorUnitsSchema, uuidSchema } from '../../shared/validation/schemas'
+import { idempotencyKeySchema, minorUnitsSchema, phoneSchema, quantitySchema, signedMinorUnitsSchema, uuidSchema } from '../../shared/validation/schemas'
 import { ORDER_CHANNELS, TRANSITION_DIMENSIONS } from './orders.types'
 
 const isoDateTimeSchema = z.string().regex(
@@ -47,3 +47,47 @@ export const orderTransitionSchema = z
     reason: z.string().min(3).max(500)
   })
   .strict()
+
+const publicSlugSchema = z
+  .string()
+  .trim()
+  .min(2)
+  .max(80)
+  .regex(/^[a-z0-9-]+$/, 'Slug invalide')
+
+export const publicOrderParamsSchema = z.object({ slug: publicSlugSchema }).strict()
+
+export const publicTrackingParamsSchema = z
+  .object({
+    slug: publicSlugSchema,
+    token: z.string().min(20).max(200)
+  })
+  .strict()
+
+const publicOrderLineSchema = z
+  .object({
+    productId: uuidSchema,
+    quantity: z.number().int().min(1).max(99),
+    optionIds: z.array(uuidSchema).max(20).default([]),
+    instruction: z.string().trim().max(500).optional()
+  })
+  .strict()
+
+/** Commande passée depuis le site public : aucun prix ni nom de plat reçu. */
+export const publicOrderSchema = z
+  .object({
+    channel: z.enum(ORDER_CHANNELS),
+    customerName: z.string().trim().min(2).max(120),
+    customerPhone: phoneSchema,
+    tableLabel: z.string().trim().max(40).optional(),
+    deliveryAddress: z.string().trim().max(300).optional(),
+    notes: z.string().trim().max(1000).optional(),
+    requestedFor: isoDateTimeSchema.optional(),
+    lines: z.array(publicOrderLineSchema).min(1).max(100),
+    idempotencyKey: idempotencyKeySchema
+  })
+  .strict()
+  .refine(
+    (value) => value.channel !== 'PREORDER' || value.requestedFor !== undefined,
+    'requestedFor requis pour une précommande'
+  )

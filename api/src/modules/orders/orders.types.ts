@@ -44,7 +44,8 @@ export interface CreateOrderInput {
 export interface OrderCreationContext {
   tenantId: string
   establishmentId: string | null
-  userId: string
+  /** Nul pour une commande passée depuis le site public, sans compte. */
+  userId: string | null
 }
 
 export interface OrderOptionSnapshot {
@@ -82,7 +83,7 @@ export interface OrderStateBundle {
 export interface OrderDraft extends OrderTotals {
   tenantId: string
   establishmentId: string
-  createdByUserId: string
+  createdByUserId: string | null
   channel: OrderChannel
   requestedFor: string | null
   notes: string | null
@@ -90,6 +91,73 @@ export interface OrderDraft extends OrderTotals {
   idempotencyKey: string
   lines: readonly OrderLineSnapshot[]
   states: OrderStateBundle
+  /** Renseigné pour une commande du site public : contact client et suivi. */
+  customerName?: string | null
+  customerPhone?: string | null
+  trackingTokenHash?: string | null
+  trackingExpiresAt?: Date | null
+  source?: 'INTERNAL' | 'PUBLIC_SITE'
+}
+
+export interface PublicOrderLineInput {
+  productId: string
+  quantity: number
+  optionIds?: readonly string[]
+  instruction?: string
+}
+
+export interface PublicOrderInput {
+  channel: OrderChannel
+  customerName: string
+  customerPhone: string
+  tableLabel?: string
+  deliveryAddress?: string
+  notes?: string
+  requestedFor?: string
+  lines: readonly PublicOrderLineInput[]
+  idempotencyKey: string
+}
+
+export interface PublicCatalogOption {
+  id: string
+  name: string
+  priceDeltaCents: number
+  isAvailable: boolean
+}
+
+export interface PublicCatalogGroup {
+  id: string
+  name: string
+  isRequired: boolean
+  minSelections: number
+  maxSelections: number
+  options: readonly PublicCatalogOption[]
+}
+
+export interface PublicCatalogProduct {
+  id: string
+  name: string
+  priceCents: number
+  groups: readonly PublicCatalogGroup[]
+}
+
+export interface PublicOrderTrackingView extends PublicOrderTracking {
+  currency: string
+}
+
+export interface PublicOrderTracking {
+  id: string
+  number: number
+  channel: OrderChannel
+  states: OrderStateBundle
+  totalCents: number
+  requestedFor: Date | null
+  createdAt: Date
+  lines: readonly {
+    name: string
+    quantity: number
+    lineTotalCents: number
+  }[]
 }
 
 export interface OrderStatusHistoryDraft {

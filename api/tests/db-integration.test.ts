@@ -23,6 +23,8 @@ import { createPrismaMediaRepository } from '../src/infrastructure/media/prisma-
 import { buildMediaDraft } from '../src/modules/media/media.service'
 import { buildServiceJournal, serviceDay } from '../src/modules/analytics/analytics.service'
 import { buildTenantDraft } from '../src/modules/tenants/tenants.service'
+import { buildOrderDraft, buildPublicOrderLines } from '../src/modules/orders/orders.service'
+import { deriveTrackingToken, hashOpaqueToken } from '../src/shared/utils/opaque-token'
 import { applyStockMovement, buildStockMovement } from '../src/modules/inventory/inventory.service'
 import { buildProductionPlan, confirmProductionPlan } from '../src/modules/production/production.service'
 import {
@@ -1815,6 +1817,120 @@ test('intégration DB (rollback): site brouillon → publication → lecture pub
       const isolated = await siteRepo.findConfig('00000000-0000-0000-0000-00000000dead', est.id)
       assert.equal(isolated.draft, null)
       assert.equal(isolated.published, null)
+
+      throw new Rollback('rollback')
+    })
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error
+  } finally {
+    await db.$disconnect()
+  }
+})
+
+test('intégration DB (rollback): commande publique sans compte, contact et suivi par jeton', async (t) => {
+  if (!(await canConnect())) {
+    t.skip('DATABASE_URL_TEST indisponible (test DB ignoré)')
+    return
+  }
+
+  const adapter = new PrismaPg({ connectionString: DATABASE_URL! })
+  const db = new PrismaClient({ adapter })
+
+  try {
+    await db.$transaction(async (tx) => {
+      const tdb = tx as unknown as PrismaClient
+      const tenantRepo = createPrismaTenantRepository(tdb)
+      const estRepo = createPrismaEstablishmentRepository(tdb)
+      const orderRepo = createPrismaOrderRepository(tdb)
+
+      const tenant = await tenantRepo.create(buildTenantDraft(
+        { name: 'Tenant Public', slug: `pub-${Date.now()}` },
+        { tenantId: '00000000-0000-0000-0000-000000000000', userId: '00000000-0000-0000-0000-000000000001' }
+      ))
+      const est = await estRepo.create({
+        tenantId: tenant.id,
+        name: 'Salle',
+        address: null,
+        phone: null,
+        taxRateBps: 0,
+        openingHours: null,
+        isActive: true,
+        createdByUserId: '00000000-0000-0000-0000-000000000001',
+        createdAt: new Date()
+      })
+      const category = await tdb.category.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, name: 'Plats', sortOrder: 1, isOpen: true },
+        select: { id: true }
+      })
+      const product = await tdb.product.create({
+        data: { tenantId: tenant.id, establishmentId: est.id, categoryId: category.id, name: 'Poulet public', priceCents: 3000, isAvailable: true },
+        select: { id: true }
+      })
+      const group = await tdb.modifierGroup.create({
+        data: { tenantId: tenant.id, productId: product.id, name: 'Sauce', isRequired: true, minSelections: 1, maxSelections: 1 },
+        select: { id: true }
+      })
+      const option = await tdb.modifierOption.create({
+        data: { tenantId: tenant.id, groupId: group.id, name: 'Piment', priceDeltaCents: 200, isAvailable: true },
+        select: { id: true }
+      })
+
+      const products = await orderRepo.loadPublicProducts(tenant.id, est.id, [product.id])
+      assert.equal(products.length, 1)
+      assert.equal(products[0]?.groups[0]?.options[0]?.name, 'Piment')
+
+      const lines = buildPublicOrderLines(
+        [{ productId: product.id, quantity: 2, optionIds: [option.id] }],
+        products
+      )
+      const draft = buildOrderDraft(
+        { channel: 'TAKEAWAY', lines, idempotencyKey: 'public-order-1' },
+        { tenantId: tenant.id, establishmentId: est.id, userId: null },
+        'XOF'
+      )
+      const trackingToken = deriveTrackingToken('secret-db-test-32-caracteres-minimum', tenant.id, 'public-order-1')
+      const trackingTokenHash = hashOpaqueToken(trackingToken)
+      const created = await orderRepo.create({
+        ...draft,
+        customerName: 'Client Public',
+        customerPhone: '2290199999999',
+        trackingTokenHash,
+        trackingExpiresAt: new Date(Date.now() + 3_600_000),
+        source: 'PUBLIC_SITE'
+      })
+
+      const row = await tdb.order.findUnique({
+        where: { id: created.id },
+        include: { customer: true }
+      })
+      assert.equal(row?.source, 'PUBLIC_SITE')
+      assert.equal(row?.createdByUserId, null)
+      assert.equal(row?.trackingTokenHash, trackingTokenHash)
+      assert.equal(row?.customer?.phone, '2290199999999')
+      assert.equal(row?.totalCents, 2 * (3000 + 200))
+
+      const tracking = await orderRepo.findByTrackingToken(
+        tenant.id,
+        est.id,
+        trackingTokenHash,
+        new Date()
+      )
+      assert.equal(tracking?.number, row?.number)
+      assert.equal(tracking?.totalCents, row?.totalCents)
+      assert.equal(tracking?.lines[0]?.quantity, 2)
+      assert.equal(
+        await orderRepo.findByTrackingToken(tenant.id, est.id, hashOpaqueToken('mauvais-jeton'), new Date()),
+        null
+      )
+      assert.equal(
+        await orderRepo.findByTrackingToken(
+          tenant.id,
+          est.id,
+          trackingTokenHash,
+          new Date(Date.now() + 2 * 3_600_000)
+        ),
+        null
+      )
 
       throw new Rollback('rollback')
     })
