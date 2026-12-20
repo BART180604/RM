@@ -66,6 +66,22 @@ export interface PublicMenu {
       priceCents: number
       photoUrl: string | null
       allergens: string | null
+      prepMinutes: number
+      available: boolean
+      availabilityReason: string | null
+      modifierGroups: Array<{
+        id: string
+        name: string
+        isRequired: boolean
+        minSelections: number
+        maxSelections: number
+        options: Array<{
+          id: string
+          name: string
+          priceDeltaCents: number
+          isAvailable: boolean
+        }>
+      }>
     }>
   }>
 }

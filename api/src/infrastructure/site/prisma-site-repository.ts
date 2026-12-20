@@ -128,7 +128,6 @@ export function createPrismaSiteRepository(db: Db): SiteRepository {
           id: true,
           name: true,
           products: {
-            where: { isAvailable: true },
             orderBy: { name: 'asc' },
             select: {
               id: true,
@@ -136,7 +135,29 @@ export function createPrismaSiteRepository(db: Db): SiteRepository {
               description: true,
               priceCents: true,
               photoUrl: true,
-              allergens: true
+              allergens: true,
+              prepTimeMinutes: true,
+              isAvailable: true,
+              disabledReason: true,
+              modifierGroups: {
+                orderBy: { name: 'asc' },
+                select: {
+                  id: true,
+                  name: true,
+                  isRequired: true,
+                  minSelections: true,
+                  maxSelections: true,
+                  options: {
+                    orderBy: { name: 'asc' },
+                    select: {
+                      id: true,
+                      name: true,
+                      priceDeltaCents: true,
+                      isAvailable: true
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -150,7 +171,18 @@ export function createPrismaSiteRepository(db: Db): SiteRepository {
           .map((category) => ({
             id: category.id,
             name: category.name,
-            items: category.products
+            items: category.products.map((product) => ({
+              id: product.id,
+              name: product.name,
+              description: product.description,
+              priceCents: product.priceCents,
+              photoUrl: product.photoUrl,
+              allergens: product.allergens,
+              prepMinutes: product.prepTimeMinutes ?? 0,
+              available: product.isAvailable,
+              availabilityReason: product.disabledReason,
+              modifierGroups: product.modifierGroups
+            }))
           }))
       }
     },

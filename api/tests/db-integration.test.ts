@@ -1795,7 +1795,14 @@ test('intégration DB (rollback): site brouillon → publication → lecture pub
       assert.equal(publicMenu?.tenantName, 'Tenant Site')
       assert.equal(publicMenu?.currency, 'XOF')
       assert.equal(publicMenu?.categories.length, 1)
-      assert.deepEqual(publicMenu?.categories[0]?.items.map((item) => item.name), ['Poulet braisé'])
+      assert.deepEqual(
+        publicMenu?.categories[0]?.items.filter((item) => item.available).map((item) => item.name),
+        ['Poulet braisé']
+      )
+      assert.deepEqual(
+        publicMenu?.categories[0]?.items.filter((item) => !item.available).map((item) => item.name),
+        ['Plat épuisé']
+      )
       assert.equal(await siteRepo.findPublicMenu(`inconnu-${Date.now()}`), null)
 
       // Sans brouillon, publier est refusé.
