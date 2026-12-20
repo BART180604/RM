@@ -595,6 +595,10 @@ export async function buildApp() {
     })
 
     await app.register(cashRoutes, {
+      listSessions: async (context) => {
+        if (context.establishmentId === null) throw fail.validation('Établissement requis pour la caisse')
+        return cashRepo.listSessionsByEstablishment(context.tenantId, context.establishmentId)
+      },
       openSession: async (input, context) => {
         if (context.establishmentId === null) throw fail.validation('Établissement requis pour la caisse')
         const draft = buildCashSessionDraft(input, context)

@@ -3,9 +3,14 @@ import { authenticate, requirePermissionFor } from '../../shared/authorization/a
 import { requireTenant, type TenantContext } from '../../shared/authorization/context'
 import { idParamSchema, parseOrThrow } from '../../shared/validation/schemas'
 import { closeCashSessionSchema, openCashSessionSchema } from './cash.schema'
-import type { CloseCashSessionInput, OpenCashSessionInput } from './cash.types'
+import type {
+  CashSessionRecord,
+  CloseCashSessionInput,
+  OpenCashSessionInput
+} from './cash.types'
 
 export interface CashRoutesDependencies {
+  listSessions(context: TenantContext): Promise<CashSessionRecord[]>
   openSession(input: OpenCashSessionInput, context: TenantContext): Promise<{ id: string }>
   closeSession(
     sessionId: string,
@@ -18,6 +23,15 @@ export async function cashRoutes(
   app: FastifyInstance,
   deps: CashRoutesDependencies
 ): Promise<void> {
+  app.get(
+    '/cash/sessions',
+    { preHandler: [authenticate, requirePermissionFor('cash:read')] },
+    async (request) => {
+      const context = requireTenant(request)
+      return deps.listSessions(context)
+    }
+  )
+
   app.post(
     '/cash/sessions',
     { preHandler: [authenticate, requirePermissionFor('cash:open')] },

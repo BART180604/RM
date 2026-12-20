@@ -1101,6 +1101,10 @@ test('intégration DB (rollback): dépense annulée sans suppression, caisse esp
       const flow = await cashRepo.getCashFlow(tenant.id, est.id, record!)
       assert.equal(flow.cashExpensesCents, 1000) // dépense mobile money et annulée exclues
 
+      // Lecture des sessions du tenant, utilisée par GET /cash/sessions.
+      const sessions = await cashRepo.listSessionsByEstablishment(tenant.id, est.id)
+      assert.equal(sessions.some((entry) => entry.id === session.id), true)
+
       // isolation tenant / établissement
       assert.equal(await expenseRepo.findExpense('00000000-0000-0000-0000-00000000dead', est.id, cashExpense.id), null)
       assert.equal(await expenseRepo.findExpense(tenant.id, '00000000-0000-0000-0000-00000000dead', cashExpense.id), null)

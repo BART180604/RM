@@ -20,6 +20,7 @@ export const PERMISSIONS = [
   'payments:record',
   'payments:confirm',
   'payments:refund',
+  'cash:read',
   'cash:open',
   'cash:close',
   'expenses:record',
@@ -44,7 +45,7 @@ export const ROLE_PERMISSIONS: Record<string, ReadonlyArray<Permission>> = {
   WAITER: ['catalog:read', 'customers:read', 'customers:manage', 'orders:read', 'orders:create', 'orders:modify', 'reservations:read', 'reservations:manage'],
   COOK: ['catalog:read', 'orders:read', 'production:read', 'production:plan', 'waste:declare', 'inventory:read'],
   COURIER: ['orders:read', 'deliveries:read', 'deliveries:update'],
-  CASHIER: ['catalog:read', 'orders:read', 'payments:read', 'payments:record', 'cash:open', 'cash:close', 'expenses:record']
+  CASHIER: ['catalog:read', 'orders:read', 'payments:read', 'payments:record', 'cash:read', 'cash:open', 'cash:close', 'expenses:record']
 }
 
 export function can(permissions: ReadonlySet<string>, permission: Permission): boolean {
