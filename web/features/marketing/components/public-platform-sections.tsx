@@ -9,7 +9,6 @@ import {
   publicBuilderPoints,
   publicEntryLinks,
   publicFaqItems,
-  publicProblems,
   publicProfiles,
   publicSolutions,
 } from "../services/public-content";
@@ -20,20 +19,6 @@ export function PublicProblems() {
       <PublicManifesto href={publicEntryLinks.capabilities} />
       <PublicFeatureBand />
       <PublicOriginStory />
-      <LedgerSection
-        eyebrow="Le quotidien"
-        title="Ce qui coince dans un service."
-        description="Des problèmes connus de tous les restaurateurs, pas des slogans."
-      >
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {publicProblems.map((problem) => (
-            <li key={problem.id} className="border-l-[3px] border-brand bg-surface p-4">
-              <p className="text-sm font-bold text-ink">{problem.title}</p>
-              <p className="mt-1 text-sm leading-6 text-ink-soft">{problem.detail}</p>
-            </li>
-          ))}
-        </ul>
-      </LedgerSection>
     </>
   );
 }
