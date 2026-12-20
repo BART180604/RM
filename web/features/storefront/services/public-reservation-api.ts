@@ -1,9 +1,5 @@
 import type { PublicReservationInput } from "../types/reservation.types";
-
-const apiUrl =
-  process.env.API_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "http://localhost:4000";
+import { publicApiUrl } from "./public-api";
 
 /**
  * Appel serveur à l'API publique du restaurant. Aucun jeton n'est manipulé
@@ -15,7 +11,7 @@ export async function createPublicReservation(
 ): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
   try {
     const response = await fetch(
-      `${apiUrl}/site/public/${encodeURIComponent(slug)}/reservations`,
+      `${publicApiUrl()}/site/public/${encodeURIComponent(slug)}/reservations`,
       {
         method: "POST",
         headers: { "content-type": "application/json" },
