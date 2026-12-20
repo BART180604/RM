@@ -23,6 +23,7 @@ export function storefrontNavigationLinks(slug: string): SiteNavigationLink[] {
   return [
     { label: "La maison", href: `/r/${slug}#maison` },
     { label: "La carte", href: `/r/${slug}/menu` },
+    { label: "Réserver", href: `/r/${slug}/reservation` },
     { label: "Contact", href: `/r/${slug}#contact` },
     { label: "Panier", href: `/r/${slug}/panier` },
   ];

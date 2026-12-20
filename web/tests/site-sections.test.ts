@@ -53,8 +53,9 @@ describe("sections du storefront", () => {
 
   it("propose une navigation absolue, valable sur toutes les pages", () => {
     const links = storefrontNavigationLinks("rive-dore");
-    assert.equal(links.length, 4);
+    assert.equal(links.length, 5);
     assert.equal(links.every((link) => link.href.startsWith("/r/rive-dore")), true);
     assert.equal(links.some((link) => link.href === "/r/rive-dore/menu"), true);
+    assert.equal(links.some((link) => link.href === "/r/rive-dore/reservation"), true);
   });
 });
