@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRightIcon, CheckIcon } from "@/shared/components/icons";
 import { PublicFeatureBand } from "./public-feature-band";
 import { PublicManifesto } from "./public-manifesto";
+import { PublicOriginStory } from "./public-origin-story";
 import { FoodFrame, LedgerSection } from "@/shared/components/ui";
 import {
   publicBuilderPoints,
@@ -17,6 +18,7 @@ export function PublicProblems() {
     <>
       <PublicManifesto href={publicEntryLinks.capabilities} />
       <PublicFeatureBand />
+      <PublicOriginStory />
       <LedgerSection
         eyebrow="Le quotidien"
         title="Ce qui coince dans un service."

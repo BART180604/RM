@@ -8444,3 +8444,80 @@ html[data-theme="dark"] .border-ink {
   line-height: 1.7;
   color: var(--ink-soft);
 }
+
+/* Origine : le métier d'abord, l'outil ensuite. */
+.origin-story {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.origin-story__grid {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .origin-story__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 6rem);
+  }
+}
+
+.origin-story__media {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-soft-token);
+}
+
+.origin-story__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.origin-story__copy {
+  max-width: 34rem;
+}
+
+.origin-story__title {
+  font-family: var(--display-family);
+  font-size: clamp(2.3rem, 4.6vw, 4rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.origin-story__title em {
+  font-style: italic;
+  color: var(--brand);
+}
+
+.origin-story__text {
+  margin-top: 1.4rem;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.origin-story__signature {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.origin-story__monogram {
+  font-family: var(--display-family);
+  font-size: 2.6rem;
+  font-style: italic;
+  line-height: 1;
+  color: var(--brand);
+}
