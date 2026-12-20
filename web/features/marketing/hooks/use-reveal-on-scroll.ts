@@ -31,7 +31,7 @@ export function useRevealOnScroll<T extends HTMLElement>() {
             ],
             {
               duration: 760,
-              delay: index * 80,
+              delay: Math.min(index, 8) * 80,
               easing: "cubic-bezier(0.22, 0.8, 0.24, 1)",
               fill: "both",
             },

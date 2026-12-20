@@ -642,7 +642,7 @@ export const publicFaqItems: PublicFaqItem[] = [
     id: "donnees",
     question: "Où sont conservées mes données ?",
     answer:
-      "Sur cet appareil dans la version d'aperçu. Aucune saisie n'est envoyée à un service en ligne.",
+      "Vos données sont enregistrées dans votre espace, isolées par restaurant. Le site public ne montre que ce que vous décidez de publier.",
   },
   {
     id: "paiement",

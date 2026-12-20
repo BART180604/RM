@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon } from "@/shared/components/icons";
+import { CheckIcon } from "@/shared/components/icons";
+import { PublicClosing } from "./public-closing";
 import { PublicFeatureBand } from "./public-feature-band";
 import { PublicManifesto } from "./public-manifesto";
 import { PublicOriginStory } from "./public-origin-story";
@@ -209,25 +210,5 @@ export function PublicVoices() {
 }
 
 export function PublicFaq() {
-  return (
-    <LedgerSection
-      eyebrow="Questions"
-      title="Ce qu'on nous demande souvent."
-      description="Des réponses courtes, sans jargon."
-    >
-      <div className="divide-y divide-border/70">
-        {publicFaqItems.map((item) => (
-          <details key={item.id} className="group py-4">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
-              <span className="font-display text-xl leading-tight text-ink">{item.question}</span>
-              <span className="mt-1 text-brand transition-transform group-open:rotate-90">
-                <ArrowRightIcon className="h-5 w-5" />
-              </span>
-            </summary>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-soft">{item.answer}</p>
-          </details>
-        ))}
-      </div>
-    </LedgerSection>
-  );
+  return <PublicClosing items={publicFaqItems} href={publicEntryLinks.onboarding} />;
 }
