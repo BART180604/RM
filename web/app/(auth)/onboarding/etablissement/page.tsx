@@ -3,7 +3,7 @@ import { AuthShell } from "@/shared/components/auth-shell";
 import { OnboardingEstablishmentForm } from "@features/identity/components/onboarding-establishment-form";
 
 export const metadata: Metadata = {
-  title: "Établissement — RestauManager",
+  title: "Établissement — Mijora",
 };
 
 export default function OnboardingEstablishmentPage() {

@@ -19,25 +19,19 @@ export function PublicShell({
         Aller au contenu
       </a>
 
-      <div className="ticker justify-center text-center">
-        <span>Restaurant · Service · Caisse</span>
-        <span aria-hidden="true">·</span>
-        <span>F CFA sans décimale</span>
-      </div>
-
       <header className="sticky top-0 z-30 border-b border-border/70 bg-canvas/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/"
               className="flex min-h-11 items-center gap-2.5"
-              aria-label="RestauManager, retour à l'accueil"
+              aria-label="Mijora, retour à l'accueil"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand/20 bg-brand text-white shadow-soft">
-                <span className="font-display text-lg leading-none">R</span>
+                <span className="font-display text-lg leading-none">M</span>
               </span>
               <span className="flex flex-col">
-                <span className="font-display text-lg leading-tight text-ink">RestauManager</span>
+                <span className="font-display text-lg leading-tight text-ink">Mijora</span>
                 <span className="text-[0.72rem] font-semibold text-ink-soft">
                   Le service, sans le flou
                 </span>
@@ -84,7 +78,7 @@ export function PublicShell({
       <footer className="border-t-[3px] border-ink bg-forest text-white">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-8">
           <div className="max-w-xl">
-            <p className="font-display text-3xl leading-none">RestauManager</p>
+            <p className="font-display text-3xl leading-none">Mijora</p>
             <p className="mt-3 text-sm leading-6 text-white/80">
               Des repères utiles au service, à la cuisine et à la caisse. Le restaurant garde la
               main sur les décisions.

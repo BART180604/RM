@@ -32,10 +32,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "RestauManager",
-    template: "%s | RestauManager",
+    default: "Mijora",
+    template: "%s | Mijora",
   },
-  applicationName: "RestauManager",
+  applicationName: "Mijora",
   description: "Gestion des commandes, de la production, des livraisons et de la caisse",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "RestauManager",
+    title: "Mijora",
     statusBarStyle: "default",
   },
 };

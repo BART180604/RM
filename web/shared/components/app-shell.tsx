@@ -195,7 +195,7 @@ function BrandMark({
           </span>
           {mobile ? null : (
             <span className="eyebrow text-sidebar-accent">
-              RestauManager
+              Mijora
             </span>
           )}
         </span>

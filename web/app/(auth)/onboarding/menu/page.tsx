@@ -3,7 +3,7 @@ import { OnboardingMenuForm } from "@features/onboarding/components/onboarding-m
 import { OnboardingShell } from "@features/onboarding/components/onboarding-shell";
 
 export const metadata: Metadata = {
-  title: "Premiers plats — RestauManager",
+  title: "Premiers plats — Mijora",
 };
 
 export default function OnboardingMenuPage() {

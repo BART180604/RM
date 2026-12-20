@@ -33,7 +33,7 @@ export function PublicSolutions() {
   return (
     <LedgerSection
       eyebrow="La réponse"
-      title="Ce que RestauManager fait autrement."
+      title="Ce que Mijora fait autrement."
       description="Quatre choix tenus, pas une promesse de tout automatiser."
     >
       <ul className="grid gap-4 sm:grid-cols-2">
@@ -144,7 +144,7 @@ export function PublicBuilder() {
             </li>
           </ol>
           <p className="mt-4 border-t border-border/70 pt-3 text-xs leading-5 text-ink-soft">
-            Cette page présente RestauManager. Le site de chaque restaurant est un espace séparé,
+            Cette page présente Mijora. Le site de chaque restaurant est un espace séparé,
             avec ses propres couleurs et son propre menu.
           </p>
         </div>
@@ -158,7 +158,7 @@ export function PublicPricing() {
     <LedgerSection
       eyebrow="Tarification"
       title="Le prix se discutera avec la maison."
-      description="RestauManager se prépare avec un restaurant pilote. Aucun montant n'est annoncé avant validation."
+      description="Mijora se prépare avec un restaurant pilote. Aucun montant n'est annoncé avant validation."
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="service-card p-5">

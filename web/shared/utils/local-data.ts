@@ -231,7 +231,7 @@ export async function exportLocalData(): Promise<string> {
   }
   return JSON.stringify(
     {
-      application: "RestauManager",
+      application: "Mijora",
       exportedAt: new Date().toISOString(),
       note: "Export local. Aucune donnée n'a quitté cet appareil.",
       stores,

@@ -15,7 +15,7 @@ export function SystemNotice({
   return (
     <div className="min-h-screen bg-canvas">
       <div className="ticker justify-center text-center">
-        <span>RestauManager</span>
+        <span>Mijora</span>
         <span aria-hidden="true">·</span>
         <span>Information de service</span>
       </div>
@@ -24,13 +24,13 @@ export function SystemNotice({
           href="/"
           className="page-reveal__item flex min-h-11 w-fit items-center gap-2.5"
           style={{ animationDelay: "40ms" }}
-          aria-label="RestauManager, retour à l'accueil"
+          aria-label="Mijora, retour à l'accueil"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand/20 bg-brand text-white shadow-soft">
-            <span className="font-display text-lg leading-none">R</span>
+            <span className="font-display text-lg leading-none">M</span>
           </span>
           <span className="flex flex-col">
-            <span className="font-display text-lg leading-tight text-ink">RestauManager</span>
+            <span className="font-display text-lg leading-tight text-ink">Mijora</span>
             <span className="text-[0.72rem] font-semibold text-ink-soft">
               Le service, sans le flou
             </span>

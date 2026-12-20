@@ -23,80 +23,113 @@ import { PublicShell } from "./public-shell";
 export function PublicHome() {
   return (
     <PublicShell active="/">
-      <section className="mx-auto grid w-full max-w-7xl gap-10 px-4 pb-12 pt-10 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-16 lg:pt-16">
+      <section className="mx-auto grid w-full max-w-7xl gap-12 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-16 lg:px-8 lg:pb-20 lg:pt-16">
         <div>
-          <p className="eyebrow text-brand page-reveal__item" style={{ animationDelay: "60ms" }}>Gestion de restaurant · Bénin / UEMOA</p>
-          <h1 className="mt-3 font-display text-5xl leading-[0.98] text-ink sm:text-6xl lg:text-7xl page-reveal__item" style={{ animationDelay: "130ms" }}>
-            Le service file <em className="marker-terracotta font-display italic text-brand">droit.</em>
+          <h1
+            className="font-display text-[2.9rem] leading-[0.95] text-ink sm:text-6xl lg:text-[4.4rem] page-reveal__item"
+            style={{ animationDelay: "60ms" }}
+          >
+            Vous tenez la maison.
+            <br />
+            <em className="font-display italic text-brand">On tient le reste.</em>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft page-reveal__item" style={{ animationDelay: "200ms" }}>
-            Commandes, cuisine, invendus, livraisons et caisse dans une seule application pensée
-            pour le téléphone. Les prix restent en francs entiers, les états restent séparés, et
-            c&apos;est vous qui tranchez.
+          <p
+            className="mt-6 max-w-xl text-base leading-7 text-ink-soft page-reveal__item"
+            style={{ animationDelay: "150ms" }}
+          >
+            Mijora réunit le service, la cuisine, la caisse et les livraisons dans une application
+            pensée pour le téléphone. Les prix restent en francs entiers, les états restent séparés,
+            et c&apos;est vous qui tranchez.
           </p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row page-reveal__item" style={{ animationDelay: "270ms" }}>
-            <Link
-              href={publicEntryLinks.preview}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-brand-strong"
-            >
-              Mon espace
-            </Link>
+          <div
+            className="mt-7 flex flex-col gap-3 sm:flex-row page-reveal__item"
+            style={{ animationDelay: "220ms" }}
+          >
             <Link
               href={publicEntryLinks.capabilities}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink/20 bg-surface px-6 text-base font-semibold text-ink transition-colors hover:bg-sun-soft"
+              className="inline-flex min-h-12 items-center justify-center rounded-pill bg-brand px-6 text-base font-semibold text-white shadow-soft transition-[transform,background-color,box-shadow] duration-ui ease-editorial hover:-translate-y-0.5 hover:bg-brand-strong hover:shadow-lift"
             >
               Découvrir les espaces
             </Link>
+            <Link
+              href={publicEntryLinks.preview}
+              className="inline-flex min-h-12 items-center justify-center rounded-pill border border-ink/15 bg-surface px-6 text-base font-semibold text-ink shadow-soft transition-[transform,background-color,box-shadow] duration-ui ease-editorial hover:-translate-y-0.5 hover:bg-sun-soft hover:shadow-lift"
+            >
+              Ouvrir l&apos;aperçu
+            </Link>
           </div>
-          <p className="mt-4 text-xs font-semibold text-ink-soft page-reveal__item" style={{ animationDelay: "320ms" }}>
-            Parcourez les écrans sans compte. Les exemples sont signalés.
+          <p
+            className="mt-4 text-xs font-semibold text-ink-soft page-reveal__item"
+            style={{ animationDelay: "280ms" }}
+          >
+            Sans compte pour parcourir. Les exemples sont signalés.
           </p>
 
-          <dl className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-y-2 border-ink py-4 page-reveal__item" style={{ animationDelay: "380ms" }}>
+          <dl
+            className="mt-9 grid max-w-lg grid-cols-3 gap-3 border-t border-border/70 pt-5 page-reveal__item"
+            style={{ animationDelay: "340ms" }}
+          >
             <div>
-              <dt className="eyebrow text-ink-soft">États suivis</dt>
+              <dt className="text-xs font-semibold text-ink-soft">États suivis</dt>
               <dd className="mt-1 font-display text-3xl leading-none text-ink tabular-nums">4</dd>
             </div>
             <div className="border-l border-border pl-3">
-              <dt className="eyebrow text-ink-soft">Étapes</dt>
+              <dt className="text-xs font-semibold text-ink-soft">Étapes</dt>
               <dd className="mt-1 font-display text-3xl leading-none text-ink tabular-nums">7</dd>
             </div>
             <div className="border-l border-border pl-3">
-              <dt className="eyebrow text-ink-soft">Devise</dt>
+              <dt className="text-xs font-semibold text-ink-soft">Devise</dt>
               <dd className="mt-1 font-display text-2xl leading-none text-ink">F CFA</dd>
             </div>
           </dl>
         </div>
 
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none page-reveal__image">
+        <div className="relative mx-auto w-full max-w-md pb-10 lg:max-w-none page-reveal__image">
           <FoodFrame
             src="/images/auth-hero.webp"
-            alt="Illustration d'une cuisine de restaurant en service"
+            alt="Cuisine de restaurant en service"
             sizes="(max-width: 1024px) 92vw, 38vw"
             shape="arch"
             preload
-            className="h-[22rem] sm:h-[26rem] lg:h-[30rem]"
-            caption={<span>Image d&apos;illustration</span>}
+            className="h-[24rem] sm:h-[28rem] lg:h-[32rem]"
+            caption={<span>Aperçu illustratif</span>}
           />
-          <div className="service-card service-card--sun absolute -bottom-6 left-3 right-6 z-10 p-4 sm:left-6 sm:right-10">
+
+          <div className="absolute -right-1 top-4 z-10 hidden rounded-2xl border border-border/70 bg-surface px-3.5 py-2.5 shadow-float sm:block">
+            <p className="text-xs font-semibold text-ink">Commande n° 24</p>
+            <p className="text-[0.7rem] text-ink-soft">Prête pour le comptoir</p>
+          </div>
+
+          <div className="service-card absolute -bottom-2 left-2 right-6 z-10 p-4 sm:left-6 sm:right-10">
             <div className="flex items-center justify-between gap-3">
-              <p className="eyebrow text-brand">Un service bien orchestré</p>
-              <span className="stamp text-forest-text">Exemple</span>
+              <p className="text-xs font-semibold text-ink-soft">Le service du soir</p>
+              <span className="stamp text-forest-text">Aperçu</span>
             </div>
-            <p className="mt-2 font-display text-xl leading-tight text-ink">
-              Commande n° 24 · Poulet braisé, alloco
-            </p>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-ink-soft">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-3.5 w-3.5 text-success" /> En cuisine
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-3.5 w-3.5 text-success" /> Paiement espèces reçu
+            <div className="mt-3 flex items-end justify-between gap-3">
+              <div>
+                <p className="font-display text-3xl leading-none text-ink tabular-nums">38</p>
+                <p className="mt-1 text-xs font-semibold text-ink-soft">couverts attendus</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                En cours
               </span>
             </div>
-            <p className="mt-2 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink-soft">
-              Données illustratives · aucune commande n&apos;est transmise.
-            </p>
+            <div className="mt-3 flex h-9 items-end gap-1" aria-hidden="true">
+              {[38, 62, 45, 78, 56, 88, 70, 94, 64, 82].map((height, index) => (
+                <span
+                  key={index}
+                  className="flex-1 rounded-full bg-brand/25"
+                  style={{ height: `${height}%` }}
+                />
+              ))}
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2 text-xs font-semibold text-ink-soft">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckIcon className="h-3.5 w-3.5 text-success" /> Caisse clôturée sans écart
+              </span>
+              <span className="text-ink tabular-nums">0 F</span>
+            </div>
           </div>
         </div>
       </section>

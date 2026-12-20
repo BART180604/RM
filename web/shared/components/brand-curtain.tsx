@@ -5,8 +5,8 @@
  * `prefers-reduced-motion` et à l'impression (voir globals.css).
  */
 export function BrandCurtain({
-  monogram = "R",
-  label = "RestauManager",
+  monogram = "M",
+  label = "Mijora",
 }: {
   monogram?: string;
   label?: string;

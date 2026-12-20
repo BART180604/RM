@@ -3,7 +3,7 @@ import { OnboardingPaymentForm } from "@features/onboarding/components/onboardin
 import { OnboardingShell } from "@features/onboarding/components/onboarding-shell";
 
 export const metadata: Metadata = {
-  title: "Moyens de paiement — RestauManager",
+  title: "Moyens de paiement — Mijora",
 };
 
 export default function OnboardingPaymentPage() {

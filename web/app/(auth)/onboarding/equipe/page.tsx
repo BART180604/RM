@@ -3,7 +3,7 @@ import { OnboardingShell } from "@features/onboarding/components/onboarding-shel
 import { OnboardingTeamForm } from "@features/onboarding/components/onboarding-team-form";
 
 export const metadata: Metadata = {
-  title: "Équipe — RestauManager",
+  title: "Équipe — Mijora",
 };
 
 export default function OnboardingTeamPage() {

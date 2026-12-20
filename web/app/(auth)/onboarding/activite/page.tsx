@@ -3,7 +3,7 @@ import { OnboardingActivityForm } from "@features/onboarding/components/onboardi
 import { OnboardingShell } from "@features/onboarding/components/onboarding-shell";
 
 export const metadata: Metadata = {
-  title: "Activité — RestauManager",
+  title: "Activité — Mijora",
 };
 
 export default function OnboardingActivityPage() {

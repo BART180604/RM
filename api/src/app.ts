@@ -728,7 +728,7 @@ export async function buildApp() {
         if (result.activationRequired && draft.email !== null) {
           await mailSender.send({
             to: draft.email,
-            subject: 'Activez votre accès RestauManager',
+            subject: 'Activez votre accès Mijora',
             text: [
               `Bonjour ${draft.name},`,
               '',
@@ -798,7 +798,7 @@ export async function buildApp() {
     void reply.status(500).send({ error: { code: 'INTERNAL_ERROR', message: 'Erreur interne' } })
   })
 
-  app.get('/health', async () => ({ status: 'ok', app: 'RestauManager API', version: '2.0.0' }))
+  app.get('/health', async () => ({ status: 'ok', app: 'Mijora API', version: '2.0.0' }))
 
   app.get('/health/ready', async (_request, reply) => {
     try {

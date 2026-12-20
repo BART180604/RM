@@ -13,7 +13,7 @@ export function AuthShell({
   return (
     <div className="min-h-screen bg-canvas">
       <div className="ticker justify-center text-center">
-        <span>RestauManager</span>
+        <span>Mijora</span>
         <span aria-hidden="true">·</span>
         <span>Espace de gestion</span>
       </div>
@@ -21,9 +21,9 @@ export function AuthShell({
         <div className="flex flex-col justify-center">
           <div className="mb-8 flex items-center gap-3 lg:hidden page-reveal__item" style={{ animationDelay: "40ms" }}>
             <span className="flex h-11 w-11 -rotate-3 items-center justify-center rounded-2xl border border-border/70 bg-brand text-white shadow-[0_10px_24px_-18px_rgba(20,20,20,0.45)]">
-              <span className="font-display text-xl leading-none">R</span>
+              <span className="font-display text-xl leading-none">M</span>
             </span>
-            <span className="font-display text-xl text-ink">RestauManager</span>
+            <span className="font-display text-xl text-ink">Mijora</span>
           </div>
           <div className="mx-auto w-full max-w-md rounded-[1.5rem] border border-border/70 bg-surface p-6 shadow-[0_24px_48px_-40px_rgba(20,20,20,0.5)] sm:p-8 page-reveal__item" style={{ animationDelay: "80ms" }}>
             <h1 className="font-display text-3xl leading-[1.02] text-ink sm:text-4xl page-reveal__item" style={{ animationDelay: "170ms" }}>{title}</h1>

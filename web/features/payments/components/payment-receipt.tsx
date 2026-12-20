@@ -101,7 +101,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         <header className="border-b-2 border-ink pb-5 text-center">
           <p className="eyebrow text-ink-soft page-reveal__item" style={{ animationDelay: "120ms" }}>Reçu de paiement</p>
           <h1 className="mt-2 font-display text-3xl text-ink page-reveal__item" style={{ animationDelay: "170ms" }}>
-            {restaurant.displayName || "RestauManager"}
+            {restaurant.displayName || "Mijora"}
           </h1>
           <p className="mt-1 text-sm text-ink-soft page-reveal__item" style={{ animationDelay: "220ms" }}>
             {restaurant.address || "Adresse à compléter"}

@@ -4,7 +4,7 @@ import { AuthShell } from "@/shared/components/auth-shell";
 import { OnboardingModeForm } from "@features/identity/components/onboarding-mode-form";
 
 export const metadata: Metadata = {
-  title: "Configuration — RestauManager",
+  title: "Configuration — Mijora",
 };
 
 export default function OnboardingModePage() {

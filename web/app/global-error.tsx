@@ -11,7 +11,7 @@ export default function GlobalError({
   return (
     <html lang="fr">
       <body className="min-h-screen bg-canvas text-ink antialiased">
-        <title>Erreur — RestauManager</title>
+        <title>Erreur — Mijora</title>
         <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center px-4 py-12">
           <div className="service-card p-6 sm:p-10 page-reveal__item" style={{ animationDelay: "100ms" }}>
             <p className="stamp text-brand page-reveal__item" style={{ animationDelay: "160ms" }}>Erreur inattendue</p>

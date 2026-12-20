@@ -12,7 +12,7 @@ import { resolveTenantBySlug } from "@/features/tenants/services/tenants.service
 type SiteParams = { params: Promise<{ slug: string }> };
 
 export const metadata: Metadata = {
-  title: "Aperçu du site · RestauManager",
+  title: "Aperçu du site · Mijora",
   robots: { index: false, follow: false },
 };
 

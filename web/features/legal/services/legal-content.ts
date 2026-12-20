@@ -52,7 +52,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
     lede: "Les informations d'identification de l'éditeur et de l'hébergement du site.",
     updatedAt: "6 décembre 2026",
     summary: [
-      "RestauManager est une application de gestion de restaurant en cours de développement.",
+      "Mijora est une application de gestion de restaurant en cours de développement.",
       "Aucune donnée métier n'est envoyée à un serveur depuis l'application.",
       "Les coordonnées complètes de l'éditeur restent à compléter avant mise en ligne.",
     ],
@@ -63,7 +63,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
         blocks: [
           {
             kind: "paragraph",
-            text: "Le site et l'application RestauManager sont édités par [À compléter : raison sociale], [forme juridique], immatriculée sous le numéro [RCCM / IFU], dont le siège se situe à [adresse complète], Bénin.",
+            text: "Le site et l'application Mijora sont édités par [À compléter : raison sociale], [forme juridique], immatriculée sous le numéro [RCCM / IFU], dont le siège se situe à [adresse complète], Bénin.",
           },
           {
             kind: "paragraph",
@@ -89,7 +89,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
         blocks: [
           {
             kind: "paragraph",
-            text: "L'interface, les textes, les composants visuels et le code de RestauManager restent protégés par le droit de la propriété intellectuelle. Une ressource est réutilisable seulement avec l'accord écrit de l'éditeur ou dans les cas prévus par la loi.",
+            text: "L'interface, les textes, les composants visuels et le code de Mijora restent protégés par le droit de la propriété intellectuelle. Une ressource est réutilisable seulement avec l'accord écrit de l'éditeur ou dans les cas prévus par la loi.",
           },
           {
             kind: "paragraph",
@@ -281,7 +281,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
     slug: "conditions-generales",
     eyebrow: "Le cadre · conditions générales",
     title: "Un aperçu, pas une promesse de logiciel fini.",
-    lede: "Conditions générales d'utilisation et de vente : le cadre de l'usage de l'aperçu RestauManager.",
+    lede: "Conditions générales d'utilisation et de vente : le cadre de l'usage de l'aperçu Mijora.",
     updatedAt: "6 décembre 2026",
     summary: [
       "L'aperçu est mis à disposition pour découvrir les écrans et les règles métier.",
@@ -295,7 +295,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
         blocks: [
           {
             kind: "paragraph",
-            text: "Les présentes conditions régissent l'utilisation de l'aperçu RestauManager, application de gestion de restaurant (commandes, production, stocks, livraisons, caisse) éditée par [À compléter]. En utilisant l'aperçu, vous acceptez ces conditions ; si vous ne les acceptez pas, quittez simplement le site.",
+            text: "Les présentes conditions régissent l'utilisation de l'aperçu Mijora, application de gestion de restaurant (commandes, production, stocks, livraisons, caisse) éditée par [À compléter]. En utilisant l'aperçu, vous acceptez ces conditions ; si vous ne les acceptez pas, quittez simplement le site.",
           },
         ],
       },
@@ -478,7 +478,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
         blocks: [
           {
             kind: "paragraph",
-            text: "À l'attention de RestauManager, [adresse à compléter], [adresse électronique à compléter] :",
+            text: "À l'attention de Mijora, [adresse à compléter], [adresse électronique à compléter] :",
           },
           {
             kind: "list",
@@ -515,7 +515,7 @@ export const legalDocuments: Record<string, LegalDocument> = {
         blocks: [
           {
             kind: "paragraph",
-            text: "RestauManager ne dépose aucun cookie : ni mesure d'audience, ni publicité, ni bouton social, ni identifiant de visiteur. C'est pourquoi aucun choix « accepter / refuser » n'est demandé : il n'y aurait rien à accepter.",
+            text: "Mijora ne dépose aucun cookie : ni mesure d'audience, ni publicité, ni bouton social, ni identifiant de visiteur. C'est pourquoi aucun choix « accepter / refuser » n'est demandé : il n'y aurait rien à accepter.",
           },
           {
             kind: "paragraph",

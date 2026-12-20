@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "RestauManager",
-    short_name: "RestauManager",
+    name: "Mijora",
+    short_name: "Mijora",
     description: "Gestion des commandes, de la production, des livraisons et de la caisse",
     start_url: "/connexion",
     display: "standalone",

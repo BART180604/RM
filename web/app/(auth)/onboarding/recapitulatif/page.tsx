@@ -3,7 +3,7 @@ import { OnboardingShell } from "@features/onboarding/components/onboarding-shel
 import { OnboardingSummary } from "@features/onboarding/components/onboarding-summary";
 
 export const metadata: Metadata = {
-  title: "Fin de configuration — RestauManager",
+  title: "Fin de configuration — Mijora",
 };
 
 export default function OnboardingSummaryPage() {

@@ -108,7 +108,7 @@ export function ProfileMenu({ accountEmail }: { accountEmail?: string | null }) 
         aria-label="Profil, apparence et déconnexion"
         className="flex min-h-11 items-center gap-1.5 rounded-xl border border-brand/20 bg-brand px-2 text-sm font-bold text-white rotate-2 shadow-soft transition-transform duration-quick hover:rotate-0"
       >
-        RM
+        MJ
         <ChevronDownIcon
           className={`h-3.5 w-3.5 transition-transform duration-ui ${open ? "rotate-180" : ""}`}
         />

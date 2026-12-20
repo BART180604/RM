@@ -21,7 +21,7 @@ function BrandMark() {
         <circle cx="24" cy="12.4" r="1.8" />
       </svg>
       <span className="login-brand__name">
-        Restau<em>Manager</em>
+        Mi<em>jora</em>
       </span>
     </span>
   );
