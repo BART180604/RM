@@ -42,6 +42,8 @@ export interface SiteConfigSnapshot {
 }
 
 export interface PublicSiteConfig {
+  tenantId: string
+  establishmentId: string | null
   tenantName: string
   tenantSlug: string
   templateId: string

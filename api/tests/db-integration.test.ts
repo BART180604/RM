@@ -1764,6 +1764,8 @@ test('intégration DB (rollback): site brouillon → publication → lecture pub
 
       const publicSite = await siteRepo.findPublicConfig(slug)
       assert.equal(publicSite?.tenantName, 'Tenant Site')
+      assert.equal(publicSite?.tenantId, tenant.id)
+      assert.equal(publicSite?.establishmentId, est.id)
       assert.deepEqual(publicSite?.document, { hero: { title: 'Bienvenue au Palmier' } })
       assert.equal(await siteRepo.findPublicConfig(`inconnu-${Date.now()}`), null)
 

@@ -72,11 +72,13 @@ export function createPrismaSiteRepository(db: Db): SiteRepository {
       const config = await db.siteConfig.findFirst({
         where: { tenantId: tenant.id, publishedVersionId: { not: null } },
         orderBy: { updatedAt: 'desc' },
-        select: { publishedVersion: true }
+        select: { establishmentId: true, publishedVersion: true }
       })
       const version = config?.publishedVersion
       if (!version) return null
       return {
+        tenantId: tenant.id,
+        establishmentId: config.establishmentId,
         tenantName: tenant.name,
         tenantSlug: slug,
         templateId: version.templateId,
