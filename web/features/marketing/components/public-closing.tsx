@@ -30,7 +30,7 @@ export function PublicClosing({
               jamais. Parlons de votre établissement et trouvons la bonne formule.
             </p>
             <Link href={href} className="closing__cta">
-              Parlons de votre projet
+              Commencer la mise en route
             </Link>
           </div>
         </div>
@@ -47,7 +47,7 @@ export function PublicClosing({
             </p>
             <Link href={href} className="faq__contact" data-reveal>
               <ChatIcon className="h-4 w-4" />
-              Parlons de votre projet
+              Poser une question
             </Link>
           </div>
 

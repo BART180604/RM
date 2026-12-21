@@ -29,7 +29,7 @@ export function PublicManifesto({ href }: { href: string }) {
             retrouver du temps en salle — et l&apos;esprit libre en cuisine.
           </p>
           <Link href={href} className="manifesto__link" data-reveal>
-            Rencontrer votre nouvel allié
+            Voir comment Mijora s&apos;organise
           </Link>
         </div>
       </div>

@@ -34,11 +34,11 @@ export function PublicHome() {
             className="marketing-hero__actions page-reveal__item"
             style={{ animationDelay: "250ms" }}
           >
-            <Link href={publicEntryLinks.capabilities} className="marketing-hero__primary">
-              Découvrir la plateforme
-            </Link>
-            <Link href={publicEntryLinks.preview} className="marketing-hero__secondary">
+            <Link href={publicEntryLinks.preview} className="marketing-hero__primary">
               Ouvrir l&apos;aperçu
+            </Link>
+            <Link href={publicEntryLinks.capabilities} className="marketing-hero__secondary">
+              Voir les espaces
             </Link>
           </div>
           <div className="marketing-hero__proof page-reveal__item" style={{ animationDelay: "320ms" }}>
