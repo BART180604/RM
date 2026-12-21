@@ -133,12 +133,11 @@ describe("site public — contenu", () => {
     assert.equal(publicEntryLinks.capabilities, "/fonctionnalites");
     const navigationHrefs = publicNavigation.map((link) => link.href);
     assert.ok(navigationHrefs.includes("/"));
-    assert.ok(navigationHrefs.includes("/fonctionnalites"));
+    assert.ok(!navigationHrefs.includes("/fonctionnalites"));
     assert.ok(navigationHrefs.includes("/#identite"));
     assert.ok(navigationHrefs.includes("/onboarding"));
     assert.deepEqual(publicNavigation.map((link) => link.label), [
       "Accueil",
-      "La plateforme",
       "Votre identité",
       "Mise en route",
     ]);
@@ -147,6 +146,17 @@ describe("site public — contenu", () => {
       "utf8",
     );
     assert.match(proof, /id="identite"/);
+  });
+
+  it("rend le changement de thème visible depuis le header public", () => {
+    const header = readFileSync(
+      new URL("../features/marketing/components/public-header.tsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(header, /useThemePreference/);
+    assert.match(header, /saveThemePreference/);
+    assert.match(header, /public-header__theme/);
+    assert.match(header, /aria-label=\{isDark/);
   });
 
   it("garde les trois états lisibles en toutes lettres", () => {

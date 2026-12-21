@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRightIcon } from "@/shared/components/icons";
 import { publicEntryLinks } from "../services/public-content";
 import { PublicFaq, PublicProblems } from "./public-platform-sections";
 import { PublicShell } from "./public-shell";
@@ -10,8 +9,8 @@ export function PublicHome() {
     <PublicShell active="/">
       <section className="marketing-hero" aria-labelledby="marketing-hero-title">
         <div className="marketing-hero__copy">
-          <p className="marketing-hero__eyebrow page-reveal__item" style={{ animationDelay: "40ms" }}>
-            Le quotidien, mieux cuisiné
+          <p className="marketing-hero__note page-reveal__item" style={{ animationDelay: "40ms" }}>
+            Pour les maisons qui servent.
           </p>
           <h1
             id="marketing-hero-title"
@@ -36,27 +35,21 @@ export function PublicHome() {
             style={{ animationDelay: "250ms" }}
           >
             <Link href={publicEntryLinks.capabilities} className="marketing-hero__primary">
-              Découvrir les espaces
-              <ArrowRightIcon className="h-4 w-4" />
+              Découvrir la plateforme
             </Link>
             <Link href={publicEntryLinks.preview} className="marketing-hero__secondary">
-              <span className="marketing-hero__play" aria-hidden="true">▶</span>
               Ouvrir l&apos;aperçu
             </Link>
           </div>
-          <p className="marketing-hero__note page-reveal__item" style={{ animationDelay: "290ms" }}>
-            Sans compte pour parcourir · Les exemples sont signalés
-          </p>
-          <div className="marketing-hero__proof page-reveal__item" style={{ animationDelay: "340ms" }}>
-            <div className="marketing-hero__proof-mark" aria-hidden="true">
-              <span>4</span>
-              <span>7</span>
-              <span>XOF</span>
-            </div>
-            <p>
-              Des repères nets pour votre service.
-              <span>4 états distincts · 7 étapes guidées · Montants en francs entiers</span>
+          <div className="marketing-hero__proof page-reveal__item" style={{ animationDelay: "320ms" }}>
+            <p className="marketing-hero__proof-line">
+              <span>4 états distincts</span>
+              <span aria-hidden="true" className="marketing-hero__proof-sep" />
+              <span>7 étapes guidées</span>
+              <span aria-hidden="true" className="marketing-hero__proof-sep" />
+              <span>Montants en francs entiers</span>
             </p>
+            <p className="marketing-hero__proof-note">Sans compte pour parcourir. Les exemples sont signalés.</p>
           </div>
         </div>
 
@@ -103,16 +96,14 @@ export function PublicHome() {
         </div>
       </section>
 
-      <div className="ticker justify-center text-center">
-        <span>Prix en F CFA</span>
-        <span aria-hidden="true">·</span>
-        <span>Quatre états séparés</span>
-        <span aria-hidden="true">·</span>
-        <span>Décision humaine</span>
-        <span aria-hidden="true">·</span>
-        <span>Pensé pour le téléphone</span>
-        <span aria-hidden="true">·</span>
-        <span>Saisies conservées sur l&apos;appareil</span>
+      <div className="landing-thread" aria-label="Repères de la plateforme">
+        <div className="landing-thread__inner">
+          <span className="landing-thread__item">Prix en F CFA</span>
+          <span className="landing-thread__item">Quatre états séparés</span>
+          <span className="landing-thread__item">Décision humaine</span>
+          <span className="landing-thread__item">Pensé pour le téléphone</span>
+          <span className="landing-thread__item">Données sur l&apos;appareil</span>
+        </div>
       </div>
 
       <div className="mx-auto w-full max-w-7xl space-y-14 px-4 py-14 sm:px-6 sm:space-y-20 lg:px-8 lg:py-20">

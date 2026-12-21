@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { publicEntryLinks, publicNavigation } from "../services/public-content";
+import { PublicHeader } from "./public-header";
 
 export function PublicShell({
   active,
@@ -19,103 +20,37 @@ export function PublicShell({
         Aller au contenu
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-canvas/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div className="flex items-center justify-between gap-3">
-            <Link
-              href="/"
-              className="flex min-h-11 items-center gap-2.5"
-              aria-label="Mijora, retour à l'accueil"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand/20 bg-brand text-white shadow-soft">
-                <span className="font-display text-lg leading-none">M</span>
-              </span>
-              <span className="flex flex-col">
-                <span className="font-display text-lg leading-tight text-ink">Mijora</span>
-                <span className="text-[0.72rem] font-semibold text-ink-soft">
-                  Le service, sans le flou
-                </span>
-              </span>
-            </Link>
-            <Link
-              href={publicEntryLinks.preview}
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-strong lg:hidden"
-            >
-              Mon espace
-            </Link>
-          </div>
-
-          <nav aria-label="Navigation publique" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {publicNavigation.map((link) => {
-              const current = active === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={current ? "page" : undefined}
-                  className={`inline-flex min-h-9 items-center border-b-[3px] text-sm font-bold transition-colors ${
-                    current
-                      ? "border-brand text-brand"
-                      : "border-transparent text-ink-soft hover:border-sun hover:text-forest-text"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            <Link
-              href={publicEntryLinks.preview}
-              className="ml-auto hidden min-h-11 items-center gap-2 rounded-pill bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-strong lg:inline-flex"
-            >
-              Mon espace
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader active={active} />
 
       <main id="contenu">{children}</main>
 
-      <footer className="border-t-[3px] border-ink bg-forest text-white">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-8">
-          <div className="max-w-xl">
-            <p className="font-display text-3xl leading-none">Mijora</p>
-            <p className="mt-3 text-sm leading-6 text-white/80">
+      <footer className="public-footer">
+        <div className="public-footer__inner">
+          <div className="public-footer__brand">
+            <p className="public-footer__wordmark">Mijora</p>
+            <p className="public-footer__line">
               Des repères utiles au service, à la cuisine et à la caisse. Le restaurant garde la
               main sur les décisions.
             </p>
-            <p className="stamp mt-4 text-sun-soft">Le restaurant garde la main</p>
+            <p className="public-footer__signature">Le restaurant garde la main.</p>
           </div>
-          <div className="flex flex-col gap-6 sm:flex-row sm:gap-12">
-            <nav aria-label="Liens de pied de page" className="flex flex-col gap-y-1">
-              <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-sun-soft">
-                Découvrir
-              </p>
+          <div className="public-footer__cols">
+            <nav aria-label="Liens de pied de page" className="public-footer__col">
+              <p className="public-footer__label">Découvrir</p>
               {publicNavigation.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
-                >
+                <Link key={link.href} href={link.href} className="public-footer__link">
                   {link.label}
                 </Link>
               ))}
-              <Link
-                href={publicEntryLinks.preview}
-                className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
-              >
+              <Link href={publicEntryLinks.preview} className="public-footer__link">
                 Connexion
               </Link>
-              <Link
-                href={publicEntryLinks.help}
-                className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
-              >
+              <Link href={publicEntryLinks.help} className="public-footer__link">
                 Aide
               </Link>
             </nav>
-            <nav aria-label="Informations légales" className="flex flex-col gap-y-1">
-              <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-sun-soft">
-                Le cadre
-              </p>
+            <nav aria-label="Informations légales" className="public-footer__col">
+              <p className="public-footer__label">Le cadre</p>
               {[
                 { href: "/mentions-legales", label: "Mentions légales" },
                 { href: "/confidentialite", label: "Confidentialité" },
@@ -123,16 +58,16 @@ export function PublicShell({
                 { href: "/retractation", label: "Rétractation" },
                 { href: "/cookies", label: "Cookies et stockage" },
               ].map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="inline-flex min-h-9 items-center text-sm font-semibold text-white/80 transition-colors hover:text-sun-soft"
-                >
+                <Link key={link.href} href={link.href} className="public-footer__link">
                   {link.label}
                 </Link>
               ))}
             </nav>
           </div>
+        </div>
+        <div className="public-footer__bottom">
+          <span>© 2026 Mijora</span>
+          <span>Conçu pour les maisons qui servent.</span>
         </div>
       </footer>
     </div>
